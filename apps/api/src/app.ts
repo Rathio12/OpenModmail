@@ -52,7 +52,7 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
         : { level: "info", redact: ["req.headers.authorization", "req.headers.cookie"] },
     // Trust exactly N proxy hops (nginx = 1) so clients cannot spoof their IP via X-Forwarded-For.
     trustProxy:
-      env.TRUST_PROXY === 0 ? false : (_addr: string, hop: number) => hop <= env.TRUST_PROXY,
+      env.TRUST_PROXY === 0 ? false : (_addr: string, hop: number) => hop < env.TRUST_PROXY,
     bodyLimit: 1_048_576,
   });
   app.decorate("env", env);

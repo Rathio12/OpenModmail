@@ -62,6 +62,29 @@ The role matrix is described in [Permissions and roles](permissions.md).
 > [!NOTE]
 > Discord role mapping only affects OpenModmail permissions. Removing a Discord role takes effect the next time the mapping is evaluated for that member.
 
+## 8. Bot status and slash commands
+
+Under **Settings > Discord integration** you can set the bot's presence (online, idle, do not disturb, invisible), an activity type and a status text. The text accepts `{open}` (open tickets) and `{servers}` (servers the bot is in), refreshed every 10 minutes. The default is `DM me for support · {open} open tickets`. Leave the text empty to show no status line. This is a plain status line, not Discord Rich Presence.
+
+Slash commands registered in each linked server:
+
+| Command     | Effect                           |
+| ----------- | -------------------------------- |
+| `/claim`    | Claim the ticket in this channel |
+| `/unclaim`  | Release it                       |
+| `/close`    | Close it                         |
+| `/reopen`   | Reopen it                        |
+| `/note`     | Add an internal note             |
+| `/priority` | Set the priority                 |
+| `/assign`   | Assign it to a staff member      |
+
+## 9. Link your Discord account
+
+Staff can link a Discord account under **Profile > Discord**. The linked username is shown in the Staff list so your team can see which Discord account belongs to which staff member, and the account can be used to sign in. Unlinking is refused when Discord is the account's only sign-in; set a password first.
+
+> [!WARNING]
+> The bot has not yet been tested against a live Discord server. If you hit a problem, see [Troubleshooting](../troubleshooting.md) and open an issue.
+
 ## Related
 
 - [Environment variables](environment.md)

@@ -1,8 +1,10 @@
 # API reference
 
-The OpenModmail HTTP API is served under the base path `/api/v1`. The interactive OpenAPI reference is available on your instance at `/api/docs`.
+The OpenModmail HTTP API is served under `/api/v1`. Every instance also serves an interactive OpenAPI reference at `/api/docs` and the raw document at `/api/docs/json`. This page covers the concepts; the OpenAPI reference lists every request and response schema.
 
-In these examples, `APP_URL` is the public URL of your instance and `OMK_KEY` is an API key.
+**On this page:** [Authentication](#authentication) · [Conventions](#conventions) · [Endpoints](#endpoints) · [Examples](#examples) · [Realtime](#realtime)
+
+In the examples, `APP_URL` is the public URL of your instance and `OMK_KEY` is an API key:
 
 ```bash
 export APP_URL=https://support.example.com
@@ -11,55 +13,178 @@ export OMK_KEY=omk_your_api_key
 
 ## Authentication
 
-The API accepts two kinds of credentials:
+| Method             | Used by                  | How to send it                                                            |
+| ------------------ | ------------------------ | ------------------------------------------------------------------------- |
+| **API key**        | Integrations and scripts | `Authorization: Bearer omk_...`                                           |
+| **Session cookie** | The dashboard            | Session cookie, plus the `x-csrf-token` header on state-changing requests |
 
-| Method             | Used by                  | How to send it                                               |
-| ------------------ | ------------------------ | ------------------------------------------------------------ |
-| **API key**        | Integrations and scripts | `Authorization: Bearer omk_...`                              |
-| **Session cookie** | The dashboard            | Session cookie, with a CSRF token on state-changing requests |
+### API keys
 
-API keys start with `omk_`. Create them in the dashboard, give each key a clear name, and revoke keys you no longer use. A key has the permissions of the role it was issued for. See [Permissions and roles](../configuration/permissions.md).
+- Create keys under **Configuration > API management**, or with `POST /api-keys`. The full key is shown **once**.
+- Each key carries **scopes**, which are permission names such as `tickets.read` or `tickets.reply` (see [Permissions](../configuration/permissions.md)). A key can never be given a scope that its creator does not hold.
+- Keys are stored hashed. Revoke a key with `DELETE /api-keys/:id`.
+- Keep keys out of source control and browser code.
 
-Keep keys out of source control and client-side code.
+### Sessions and CSRF
 
-## Health check
+Browser sessions use an HTTP-only cookie. Requests that change state must send the session's CSRF token in `x-csrf-token`, and the request `Origin` must be your `APP_URL` (or listed in `ALLOWED_ORIGINS`). API-key requests are not subject to CSRF checks.
 
-The health endpoint does not require authentication:
+## Conventions
 
-```bash
-curl -s "$APP_URL/api/v1/health"
+### Pagination
+
+List endpoints accept `page` (default `1`) and `pageSize` (default `25`, maximum `100`) and return:
+
+```json
+{ "items": [], "total": 0, "page": 1, "pageSize": 25 }
 ```
+
+### Ticket filters
+
+`GET /tickets` accepts these query parameters:
+
+| Parameter                            | Values                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| `status`                             | Comma-separated: `OPEN`, `PENDING`, `WAITING_FOR_USER`, `RESOLVED`, `CLOSED` |
+| `priority`                           | `LOW`, `NORMAL`, `HIGH`, `URGENT`                                            |
+| `assignee`                           | A user id, `me`, or `unassigned`                                             |
+| `teamId`, `categoryId`, `customerId` | Filter by id                                                                 |
+
+Other parameters, including text search, are listed in the OpenAPI reference.
+
+### Errors
+
+```json
+{ "error": { "code": "forbidden", "message": "Missing permission: tickets.reply" } }
+```
+
+| Code           | HTTP | Meaning                                              |
+| -------------- | ---- | ---------------------------------------------------- |
+| `bad_request`  | 400  | Invalid input                                        |
+| `unauthorized` | 401  | Missing or invalid credentials                       |
+| `forbidden`    | 403  | The caller lacks a permission or an untrusted origin |
+| `not_found`    | 404  | The resource does not exist in your workspace        |
+| `conflict`     | 409  | The change conflicts with the current state          |
+| `rate_limited` | 429  | Too many requests                                    |
+| `internal`     | 500  | Unexpected server error                              |
+
+`error.code` is stable and safe to branch on. `error.message` is for humans; do not parse it.
+
+### Rate limits
+
+The API allows 600 requests per minute per client IP overall. Login, registration and password-reset routes use a stricter limit (`AUTH_RATE_LIMIT_MAX`, default 10 per minute). When limited you receive `429`; back off and retry.
+
+### Idempotency
+
+`POST /tickets/:id/reply` accepts an `Idempotency-Key` header. A repeated key returns the original message with status `200` instead of creating a second one (`201` is returned for the first). Use one key per logical reply and reuse it only when retrying that reply.
+
+### Delivery status
+
+Messages carry a `deliveryStatus`: `PENDING`, `DELIVERED`, `FAILED` or `NOT_APPLICABLE` (internal notes and system messages). A reply is stored immediately and delivered to Discord asynchronously by the bot, so `PENDING` is normal for a moment. Retry a failed message with `POST /messages/:id/retry`.
+
+### Hidden names
+
+Each message stores `authorName` (the real staff name, for your team) and `publicName` (what the customer saw: the staff member's hidden name if set, otherwise the real name).
 
 ## Endpoints
 
-| Method | Path                         | Permission       | Description                       |
-| ------ | ---------------------------- | ---------------- | --------------------------------- |
-| `GET`  | `/api/v1/tickets`            | `tickets.read`   | List tickets                      |
-| `GET`  | `/api/v1/tickets/:id`        | `tickets.read`   | Get one ticket                    |
-| `POST` | `/api/v1/tickets/:id/reply`  | `tickets.reply`  | Send a reply to the user          |
-| `POST` | `/api/v1/tickets/:id/close`  | `tickets.close`  | Close a ticket                    |
-| `POST` | `/api/v1/tickets/:id/assign` | `tickets.assign` | Assign a ticket to a staff member |
-| `GET`  | `/api/v1/customers/:id`      | `customers.read` | Get a customer                    |
-| `GET`  | `/api/v1/staff`              | `staff.read`     | List staff members                |
-| `GET`  | `/api/v1/health`             | None             | Health check                      |
+Permissions shown are the ones required for the caller (or the key's scopes).
 
-Request and response bodies are described in the OpenAPI reference at `/api/docs`.
+### Tickets and messages
 
-### List tickets
+| Method   | Path                    | Description                                                       |
+| -------- | ----------------------- | ----------------------------------------------------------------- |
+| `GET`    | `/tickets`              | List tickets (filter, search, paginate)                           |
+| `GET`    | `/tickets/:id`          | Get a ticket                                                      |
+| `PATCH`  | `/tickets/:id`          | Update priority, status, subject, tags or category                |
+| `DELETE` | `/tickets/:id`          | Permanently delete a ticket (`tickets.delete`, Owner only)        |
+| `GET`    | `/tickets/:id/messages` | List messages                                                     |
+| `POST`   | `/tickets/:id/reply`    | Reply to the customer, or add an internal note (`internal: true`) |
+| `POST`   | `/tickets/:id/claim`    | Claim a ticket                                                    |
+| `POST`   | `/tickets/:id/unclaim`  | Release a ticket                                                  |
+| `POST`   | `/tickets/:id/assign`   | Assign or transfer to a staff member and/or team                  |
+| `POST`   | `/tickets/:id/close`    | Close a ticket                                                    |
+| `POST`   | `/tickets/:id/reopen`   | Reopen a ticket                                                   |
+| `POST`   | `/tickets/:id/read`     | Mark as read for the current user                                 |
+| `GET`    | `/tickets/:id/events`   | Ticket audit history                                              |
+| `POST`   | `/messages/:id/retry`   | Retry delivery of a failed message                                |
+| `POST`   | `/uploads`              | Upload a file (multipart); returns a descriptor for `/reply`      |
+| `GET`    | `/uploads/:name`        | Download an uploaded file                                         |
+
+### Customers
+
+| Method  | Path             | Description                        |
+| ------- | ---------------- | ---------------------------------- |
+| `GET`   | `/customers`     | List customers                     |
+| `GET`   | `/customers/:id` | Get a customer with ticket history |
+| `PATCH` | `/customers/:id` | Update notes or blocked state      |
+
+### Staff, teams and roles
+
+| Method           | Path             | Description                                                     |
+| ---------------- | ---------------- | --------------------------------------------------------------- |
+| `GET`            | `/staff`         | List staff (includes hidden name and linked Discord username)   |
+| `POST`           | `/staff`         | Grant an existing account access, or create one with a password |
+| `PATCH`          | `/staff/:userId` | Change a staff member's role or team                            |
+| `DELETE`         | `/staff/:userId` | Remove a staff member                                           |
+| `GET`/`POST`     | `/teams`         | List or create teams                                            |
+| `DELETE`         | `/teams/:id`     | Delete a team                                                   |
+| `GET`/`POST`     | `/roles`         | List roles or create a custom role                              |
+| `PATCH`/`DELETE` | `/roles/:id`     | Edit or delete a custom role                                    |
+
+You can only manage or grant roles whose permissions you hold.
+
+### Settings and categories
+
+| Method           | Path              | Description                                                  |
+| ---------------- | ----------------- | ------------------------------------------------------------ |
+| `GET`            | `/settings`       | Workspace settings and branding                              |
+| `PATCH`          | `/settings`       | Update settings, branding and the bot status                 |
+| `GET`/`POST`     | `/categories`     | List or create ticket categories (with optional form fields) |
+| `PATCH`/`DELETE` | `/categories/:id` | Edit or delete a category                                    |
+
+### Integrations
+
+| Method           | Path                       | Description                                           |
+| ---------------- | -------------------------- | ----------------------------------------------------- |
+| `GET`            | `/integrations`            | Integration status and the integration catalog        |
+| `PATCH`          | `/guilds/:id`              | Configure a linked server (ticket category, role map) |
+| `GET`/`POST`     | `/api-keys`                | List or create API keys                               |
+| `DELETE`         | `/api-keys/:id`            | Revoke an API key                                     |
+| `GET`/`POST`     | `/webhooks`                | List or create webhooks (the secret is shown once)    |
+| `PATCH`/`DELETE` | `/webhooks/:id`            | Edit or delete a webhook                              |
+| `GET`            | `/webhooks/:id/deliveries` | Recent deliveries                                     |
+
+### Analytics, audit and notifications
+
+| Method | Path                  | Description                                   |
+| ------ | --------------------- | --------------------------------------------- |
+| `GET`  | `/analytics/overview` | Dashboard overview statistics                 |
+| `GET`  | `/analytics/trends`   | Time series, workload and category breakdowns |
+| `GET`  | `/audit`              | Workspace audit log                           |
+| `GET`  | `/notifications`      | Your notifications                            |
+| `POST` | `/notifications/read` | Mark all read                                 |
+
+### Account and authentication
+
+`/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/profile`, `/auth/preferences`, `/auth/password`, `/auth/sessions`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/config`, and the Discord routes `/auth/discord` (start login or link, and `DELETE` to unlink) and `/auth/discord/callback`. These serve the dashboard; scripts normally use API keys instead.
+
+### System
+
+| Method | Path      | Auth | Description  |
+| ------ | --------- | ---- | ------------ |
+| `GET`  | `/health` | None | Health check |
+
+## Examples
+
+### List open tickets
 
 ```bash
-curl -s -H "Authorization: Bearer $OMK_KEY" "$APP_URL/api/v1/tickets"
-```
-
-### Get a ticket
-
-```bash
-curl -s -H "Authorization: Bearer $OMK_KEY" "$APP_URL/api/v1/tickets/<ticket-id>"
+curl -s -H "Authorization: Bearer $OMK_KEY" \
+  "$APP_URL/api/v1/tickets?status=OPEN&pageSize=10"
 ```
 
 ### Reply to a ticket
-
-Replies accept an `Idempotency-Key` header, so a retried request does not send the message twice.
 
 ```bash
 curl -s -X POST \
@@ -70,37 +195,24 @@ curl -s -X POST \
   "$APP_URL/api/v1/tickets/<ticket-id>/reply"
 ```
 
-Use one unique key per logical reply, and reuse the same key only when retrying that same reply.
+### Add an internal note
 
-## Pagination
+Internal notes are visible to staff only and are never delivered to Discord:
 
-List endpoints return results in pages. Check the OpenAPI reference at `/api/docs` for the query parameters and the shape of the paging information in each response.
-
-## Errors
-
-Errors use one consistent JSON shape:
-
-```json
-{
-  "error": {
-    "code": "FORBIDDEN",
-    "message": "You do not have permission to perform this action."
-  }
-}
+```bash
+curl -s -X POST \
+  -H "Authorization: Bearer $OMK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Checked billing, refund issued.", "internal": true}' \
+  "$APP_URL/api/v1/tickets/<ticket-id>/reply"
 ```
 
-- `error.code` is a stable, machine-readable identifier.
-- `error.message` is a human-readable description. Do not parse it.
+## Realtime
 
-## Rate limits
+The dashboard connects with Socket.IO at `/socket.io`, authenticated by the session cookie (or an API key). Connections are checked against the allowed origins and can only join rooms their permissions allow: `ws:` for workspace-wide ticket events, `ticket:` for a conversation and `user:` for personal notifications.
 
-The API applies rate limits. When a limit is reached, the request is rejected with an error response. Back off and retry after a short delay rather than retrying immediately.
-
-## Idempotency
-
-`POST` requests that change state, such as replies, accept an `Idempotency-Key` header. Requests with the same key are processed once. Use a new key for each new action.
-
-## Related
+## See also
 
 - [Webhooks](webhooks.md)
-- [Architecture](../development/architecture.md)
+- [Permissions and roles](../configuration/permissions.md)
+- [Architecture](../../ARCHITECTURE.md)

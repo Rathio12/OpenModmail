@@ -1,8 +1,125 @@
-# Architecture Decisions
+# Architecture
 
-- **Stack:** Node/TS, Fastify, discord.js, Prisma + PostgreSQL, Redis, React + Vite, Socket.IO (per master spec). Date: 2026-12-21.
-- **Dependency rule:** `core` has no dependency on discord.js or React. Adapters (bot, API, dashboard) call core services only; no ticket logic in Discord event handlers.
-- **Single message service:** every message from every source goes through one core service (idempotency key per source event, internal notes never delivered to Discord).
-- **Permissions:** string permissions in `@openmodmail/permissions`; enforced server-side on every operation; default roles Owner/Admin/Staff/Viewer. Only Owner holds `tickets.delete`.
-- **Workspace packages** export TS source directly (`main: ./src/index.ts`) until a build step is needed.
-- **License:** custom "Attribution, No-Resale" license (not MIT, per owner): commercial use of things built with it is allowed, credit to github.com/Rathio12/OpenModmail required, selling the software itself is forbidden. Contributions via forks/PRs, no merge guarantee. Date: 2026-12-21.
+This document records how OpenModmail is put together and why. For a shorter tour aimed at contributors, see [docs/development/architecture.md](docs/development/architecture.md).
+
+**On this page:** [Principles](#principles) · [Components](#components) · [Data flow](#data-flow) · [Delivery and reliability](#delivery-and-reliability) · [Events and realtime](#events-and-realtime) · [Auth model](#auth-model) · [Data model](#data-model) · [Decisions](#decisions)
+
+## Principles
+
+1. **One message service.** Every message, from every surface, is written by `packages/core`. There is exactly one history per ticket.
+2. **Adapters stay thin.** The bot, the API and the dashboard contain no ticket logic. `core` has no dependency on discord.js or React.
+3. **Permissions on the server.** Each core operation takes an `Actor` and authorizes it. The client never decides what a user may do.
+4. **Idempotent and at-least-once.** Inbound events and outbound deliveries are safe to retry.
+5. **Internal notes never leave.** Notes are stored with `deliveryStatus = NOT_APPLICABLE` and are never claimed by the delivery worker.
+
+## Components
+
+```mermaid
+flowchart LR
+    subgraph Clients
+      D["Dashboard (React, Vite)"]
+      S["Scripts (API keys)"]
+      DC["Discord"]
+    end
+    subgraph Services
+      A["apps/api (Fastify, Socket.IO)"]
+      B["apps/bot (discord.js)"]
+    end
+    C["packages/core"]
+    P[("PostgreSQL")]
+    R[("Redis pub/sub")]
+    D --> A
+    S --> A
+    DC <--> B
+    A --> C
+    B --> C
+    C --> P
+    C --> R
+    R --> A
+    R --> B
+```
+
+| Component               | Responsibility                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `apps/api`              | REST v1, OpenAPI, sessions, CSRF, API keys, uploads, Socket.IO, maintenance job, webhook worker                 |
+| `apps/bot`              | DM intake, category and form prompts, staff channels, slash commands, delivery worker, branding and status sync |
+| `apps/dashboard`        | React SPA served by nginx; talks to the API only                                                                |
+| `packages/core`         | Tickets, messages, customers, staff and roles, delivery outbox, notifications, webhooks, analytics, audit       |
+| `packages/database`     | Prisma schema, migrations and client                                                                            |
+| `packages/permissions`  | Permission names and the default role matrix                                                                    |
+| `packages/config`       | Validated environment (zod)                                                                                     |
+| `packages/integrations` | Integration registry (Discord, HTTP API, webhooks)                                                              |
+| `packages/ui`           | Design tokens and components                                                                                    |
+
+Workspace packages export TypeScript source directly (`main: ./src/index.ts`) until a build step is needed.
+
+## Data flow
+
+### Inbound: a member sends a DM
+
+1. The bot receives the DM. If the member has no open ticket it asks for a category (select menu) and form answers (modal) when configured.
+2. The bot calls `receiveCustomerMessage` with an idempotency key derived from the Discord message id. A duplicate delivery of the same Discord event returns the existing message.
+3. Core creates or continues the ticket in one transaction, stores the message, then emits `ticket.created` and `message.created`.
+4. Redis fans the event out. The API pushes it to dashboards over Socket.IO, the bot mirrors it to the staff channel, and matching webhooks are enqueued.
+
+### Outbound: staff reply
+
+1. A dashboard or API request reaches `postStaffMessage`; a staff channel message or slash command reaches the same function through the bot.
+2. Core authorizes the actor, stores the message with `authorName` (real name) and `publicName` (hidden name or real name), and sets `deliveryStatus = PENDING` unless it is an internal note.
+3. The bot's delivery worker claims pending messages, sends the DM using `publicName`, and marks them `DELIVERED`, or records the error and schedules a retry.
+
+## Delivery and reliability
+
+- **Claiming:** `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED)` sets a 60-second lease and increments the attempt count, so several workers never send the same message at once.
+- **Retries:** failures back off exponentially and the message is marked `FAILED` after repeated attempts. Staff can retry from the ticket view.
+- **Guarantee:** delivery is **at-least-once**. A crash between sending a DM and marking it delivered can send the message twice. Exactly-once is not possible across Discord and the database without a distributed transaction.
+- **Idempotency keys:** `Message.idempotencyKey` is unique. Customer messages use the Discord id; API replies accept an `Idempotency-Key` header.
+- **Webhooks:** `WebhookDelivery` rows use the same lease pattern. Up to six attempts with doubling backoff, signed with HMAC SHA-256 over `${timestamp}.${body}`, with an SSRF guard on the target URL.
+
+## Events and realtime
+
+- `emitEvent` publishes a `DomainEvent` on the Redis channel `openmail:events` (a `LocalEventBus` is used in tests or when Redis is not configured) and enqueues webhooks for subscribed endpoints.
+- Event types: `ticket.created`, `ticket.updated`, `ticket.assigned`, `ticket.closed`, `ticket.deleted`, `message.created`, `notification.created`, `workspace.branding_updated`.
+- Socket.IO authenticates with the session cookie or an API key, checks the `Origin`, and lets a socket join only rooms its permissions allow: `ws:<workspace>`, `ticket:<id>` and `user:<id>`.
+- `workspace.branding_updated` also fires when the bot status changes. The bot debounces it and re-applies branding and presence.
+
+> [!NOTE]
+> The `message.created` realtime payload does not carry author or attachment details, so the dashboard refetches the conversation.
+
+## Auth model
+
+- **Passwords:** Argon2id. **Lockout:** five failed logins lock the account for 15 minutes.
+- **Sessions:** a random token in an HTTP-only cookie; only its SHA-256 hash is stored. Each session has a CSRF token, required in `x-csrf-token` for state-changing cookie requests, together with an `Origin` allow-list.
+- **API keys:** `omk_<prefix>_<secret>`, stored hashed, with permission scopes. A key cannot hold a scope its creator lacks.
+- **Rate limiting:** keyed by client IP. `TRUST_PROXY` sets how many proxy hops to trust; the bundled nginx overwrites `X-Forwarded-For`.
+- **Discord:** login matches by Discord id only. There is no email auto-link, because emails are unverified and linking by email would allow account takeover through pre-registration. Linking is an explicit action from a signed-in session, and unlinking is refused when Discord is the only sign-in.
+- **Role escalation:** `assertOutranks` ensures you can only manage or grant roles whose permissions you hold. Only the Owner holds `tickets.delete`.
+- **Password reset:** the flow runs in the background so response timing does not reveal whether an account exists. Without `SMTP_URL`, the reset link is written to the API log.
+
+## Data model
+
+Main tables (see `packages/database/prisma/schema.prisma`):
+
+| Group    | Models                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Identity | `User`, `Session`, `PasswordResetToken`, `Membership`, `Role`, `Team`                                       |
+| Support  | `Customer`, `Category`, `Ticket`, `Message`, `Attachment`, `TicketEvent`, `TicketReadState`                 |
+| Platform | `Workspace`, `GuildLink`, `Integration`, `ApiKey`, `Webhook`, `WebhookDelivery`, `Notification`, `AuditLog` |
+
+`User` carries an optional `alias` (hidden name) and `discordUsername`. `Message` carries `authorName` and `publicName`.
+
+## Decisions
+
+| Decision                                                                                  | Why                                                                                                |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Stack: Node, TypeScript, Fastify, discord.js, Prisma, PostgreSQL, Redis, React, Socket.IO | One language across services; proven libraries; matches the product spec.                          |
+| Single workspace by default                                                               | Self-hosted deployments serve one community; the default workspace is created lazily.              |
+| Database outbox for Discord delivery                                                      | Survives restarts, supports multiple workers, and keeps the API fast and independent of Discord.   |
+| Capability URLs for uploads                                                               | Discord users need to open attachments without logging in; names are unguessable.                  |
+| Custom license, not MIT                                                                   | Commercial use of things built with it is allowed with credit; selling the software itself is not. |
+
+## See also
+
+- [TECHNICAL_NOTES.md](TECHNICAL_NOTES.md)
+- [docs/development/architecture.md](docs/development/architecture.md)
+- [DEVELOPMENT.md](DEVELOPMENT.md)

@@ -12,6 +12,18 @@ These are editable in the dashboard:
 
 Saving updates the bot's Discord avatar and banner to match. Discord may take a short time to show the new avatar or banner everywhere.
 
+### What changes where
+
+| Setting       | Dashboard | Bot profile | DM embeds    |
+| ------------- | :-------: | :---------: | ------------ |
+| Name          |    Yes    |             | Footer text  |
+| Accent colour |    Yes    |             | Embed colour |
+| Logo          |    Yes    |   Avatar    | Footer icon  |
+| Banner        |           |   Banner    |              |
+
+> [!IMPORTANT]
+> Discord accepts **PNG, JPEG or GIF** (up to 8 MB) for the bot avatar and banner. SVG files are rejected. If the image cannot be applied, the error appears on **Discord integration**.
+
 > [!NOTE]
 > If a change does not appear on Discord, check the bot logs with `docker compose logs bot`.
 

@@ -59,10 +59,16 @@ The first account registered on a new installation becomes the Owner.
 - API keys carry the permissions of the role they are issued for, so use the lowest role that does the job.
 - Internal notes (`tickets.note`) are visible to staff only. They are never sent to the user in Discord.
 
+## Granting and hidden names
+
+- **You can only manage or grant roles whose permissions you hold.** An Admin cannot create or assign an Owner role, and cannot demote or remove an Owner.
+- **API key scopes** are permission names. A key can never carry a scope its creator does not hold.
+- **Hidden names:** any staff member can set an optional alias in **Profile**. Customers see the alias instead of the real name, and staff with `staff.read` still see the real name and the alias in the Staff list.
+
 ## Recommendations
 
 - Keep the number of Owners small. Admins can manage staff and settings but cannot delete tickets.
-- Give integrations a Staff or Viewer key unless they must change settings.
+- Create API keys with only the scopes an integration needs, for example `tickets.read` for a reporting script.
 - Review staff roles when someone leaves the team, and check the audit log.
 
 ## Related

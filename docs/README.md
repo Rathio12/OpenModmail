@@ -28,11 +28,18 @@ Welcome to the OpenModmail documentation. Start with the section that matches wh
 
 The interactive OpenAPI reference is served by your instance at `/api/docs`.
 
+## Help
+
+| Guide                                 | Use it to                                     |
+| ------------------------------------- | --------------------------------------------- |
+| [Troubleshooting](troubleshooting.md) | Fix common install, Discord and dev problems  |
+| [FAQ](faq.md)                         | Quick answers about scope, licensing, privacy |
+
 ## Development
 
 | Guide                                                 | Use it to                                                         |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| [Architecture](development/architecture.md)           | Understand the message service, events, delivery, and permissions |
+| [Architecture](../ARCHITECTURE.md)                    | Understand the message service, events, delivery, and permissions |
 | [Contributing code](development/contributing-code.md) | Set up a development environment and follow project conventions   |
 
 For community guidelines, see [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md), and [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md).

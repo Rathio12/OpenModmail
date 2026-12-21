@@ -32,51 +32,75 @@
 
 ---
 
-OpenModmail is a self-hostable modmail and support system for Discord communities. Users send a direct message to your bot, and staff answer from Discord, the web dashboard, or the HTTP API. Every channel writes to one central message service, so each ticket keeps a single, complete history.
+OpenModmail is a self-hostable modmail and support platform for Discord communities. Members message your bot in a direct message, staff answer from Discord, the web dashboard or the HTTP API, and every conversation is kept as one complete ticket history. You run it yourself with Docker Compose, and you own the data.
+
+> [!IMPORTANT]
+> The bot adapter is covered by unit tests but has **not yet been tested against a live Discord server**. The API, dashboard and database layers are tested end to end (see [Project status](#project-status)).
+
+## Contents
+
+- [Features](#features) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Configuration](#configuration)
+- [Dashboard](#dashboard) · [Discord bot](#discord-bot) · [Roles and permissions](#roles-and-permissions) · [API and webhooks](#api-and-webhooks)
+- [Architecture](#architecture) · [Security](#security) · [Project structure](#project-structure) · [Development](#development)
+- [Project status](#project-status) · [Documentation](#documentation) · [Credits](#credits) · [License](#license) · [Contributing](#contributing) · [Support & author](#support--author)
 
 ## Features
 
-- **Discord DM tickets:** users open a conversation by messaging the bot; staff reply from the same ticket.
-- **Web dashboard:** an inbox and conversation view built with React and Vite.
-- **HTTP API:** REST endpoints under `/api/v1`, with an OpenAPI reference at `/api/docs`.
-- **One message history:** Discord, dashboard, and API messages all pass through one message service.
-- **Real-time updates:** dashboard updates are pushed with Socket.IO.
-- **Roles and permissions:** Owner, Admin, Staff, and Viewer roles, enforced on the server for every operation.
-- **Webhooks:** signed event deliveries with HMAC SHA-256 and automatic retries.
-- **API keys:** Bearer tokens (`omk_...`) for integrations.
-- **Self-hosted with Docker Compose:** PostgreSQL, Redis, API, bot, and dashboard run as one stack.
+| Area                     | What you get                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tickets**              | One ticket per conversation, with status (open, pending, waiting for user, resolved, closed), priority, tags, assignee, team, claim and reopen.               |
+| **Categories and forms** | Customers pick a category in Discord, and can be asked up to five form questions in a modal. Answers are stored with the ticket.                              |
+| **One message history**  | Discord, dashboard and API messages all go through one message service. Internal notes are never delivered to Discord.                                        |
+| **Reliable delivery**    | Replies to Discord are queued in a database outbox with leases, retries and exponential backoff. Failed deliveries can be retried from the dashboard.         |
+| **Staff tools**          | Staff, teams, custom roles, per-staff **hidden name** (alias shown to customers), and a linked **Discord username** for tracking.                             |
+| **Analytics**            | Overview statistics, time series, workload per staff member and category breakdowns, plus a searchable **audit log**.                                         |
+| **Realtime**             | Socket.IO pushes ticket and message updates to the dashboard, with presence.                                                                                  |
+| **Integrations**         | Scoped **API keys** (`omk_...`), HMAC-signed **webhooks** with retries, and an OpenAPI reference at `/api/docs`.                                              |
+| **Branding**             | Workspace name, accent colour, logo and banner from the dashboard. The bot avatar, banner and DM embeds follow them, and the bot status line is configurable. |
+| **Operations**           | Hourly maintenance (auto-close, retention, cleanup), optional SMTP for password resets, uploads with capability URLs, and Docker Compose packaging.           |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    DM["Discord DM"] --> MS
-    DASH["Dashboard"] --> MS
-    API["HTTP API"] --> MS
-    MS["Message Service"] --> PG[("PostgreSQL")]
-    MS --> RD[("Redis")]
-    RD --> RT["Realtime updates"]
+    U["Member (Discord DM)"] --> BOT["Bot adapter"]
+    ST["Staff (Discord)"] --> BOT
+    DASH["Dashboard (React)"] --> API["API (Fastify)"]
+    EXT["Your scripts"] --> API
+    BOT --> CORE["Message service (packages/core)"]
+    API --> CORE
+    CORE --> PG[("PostgreSQL")]
+    CORE --> RD[("Redis event bus")]
+    RD --> API
+    RD --> BOT
+    API -. Socket.IO .-> DASH
+    CORE -. signed POST .-> WH["Your webhooks"]
 ```
 
-All three entry points call the same message service in `packages/core`. Tickets and messages are stored in PostgreSQL. Redis carries realtime events to connected dashboards. See [Architecture](docs/development/architecture.md) for details.
+1. A member sends a DM to the bot. The bot creates or continues a ticket through the message service (asking for a category and form answers if you configured them).
+2. The ticket appears in the dashboard inbox in real time, and in a staff channel in Discord if you linked a server.
+3. Staff reply from any surface. Replies are stored first, then delivered to the member's DM by the bot's delivery worker.
+4. Internal notes stay inside OpenModmail and are never sent to the member.
+
+Details are in [Architecture](ARCHITECTURE.md).
 
 ## Quick start
 
 ### Docker Compose
 
-**Requirements:** Docker with the Compose plugin, and a Discord application (see [Discord setup](docs/configuration/discord.md)).
+**Requirements:** Docker with the Compose plugin. A Discord application is only needed once you connect the bot (see [Discord setup](docs/configuration/discord.md)); the dashboard and API run without it.
 
 ```bash
 cp .env.example .env
-# Edit .env and set POSTGRES_PASSWORD, SESSION_SECRET, DISCORD_TOKEN,
-# DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and APP_URL.
+# Set POSTGRES_PASSWORD and SESSION_SECRET (openssl rand -hex 32).
+# Add DISCORD_TOKEN, DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET when you are ready.
 docker compose up -d --build
 ```
 
-Open **http://localhost:8080** and register the first account. That account becomes the **Owner**.
+Open **http://localhost:8080** and register the first account. That account becomes the **Owner**. Set `REGISTRATION_ENABLED=false` afterwards if you do not want public sign-ups.
 
 > [!NOTE]
-> The Compose project is named `openmail`. Its containers and volumes are prefixed with `openmail`, and data persists in the `openmail_postgres_data`, `openmail_redis_data`, and `openmail_uploads` volumes.
+> The Compose project is named `openmail`. Containers and volumes carry that prefix, and data persists in `openmail_postgres_data`, `openmail_redis_data` and `openmail_uploads`.
 
 <details>
 <summary><strong>Services started by Compose</strong></summary>
@@ -87,96 +111,183 @@ Open **http://localhost:8080** and register the first account. That account beco
 | `redis`     | `openmail-redis`     | Redis 7 with append-only persistence                          |
 | `migrate`   | `openmail-migrate`   | Applies Prisma migrations, then exits                         |
 | `api`       | `openmail-api`       | HTTP API on port 3000 inside the network                      |
-| `bot`       | `openmail-bot`       | Discord bot adapter                                           |
-| `dashboard` | `openmail-dashboard` | Web dashboard, published on `DASHBOARD_PORT` (default `8080`) |
+| `bot`       | `openmail-bot`       | Discord bot adapter; stays idle without `DISCORD_TOKEN`       |
+| `dashboard` | `openmail-dashboard` | nginx serving the dashboard and proxying `/api` and Socket.IO |
 
 </details>
 
-Configuration reference: [Environment variables](docs/configuration/environment.md). Backups: [Backups and restore](docs/installation/backups.md).
+Next: [Docker guide](docs/installation/docker.md), [backups](docs/installation/backups.md), [manual installation](docs/installation/manual.md), [troubleshooting](docs/troubleshooting.md).
 
-### Local development
+## Configuration
 
-**Requirements:** Node.js 20 or newer, pnpm, and Docker (for PostgreSQL and Redis).
+Docker Compose and local development share **one** root `.env` file, created from [`.env.example`](.env.example). It is gitignored; never commit it.
 
-```bash
-pnpm install
-docker compose -f docker-compose.dev.yml up -d
-pnpm --filter @openmodmail/database exec prisma migrate deploy
-pnpm dev
-```
+| Variable                                                      | Purpose                                                          |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `SESSION_SECRET`                                              | At least 32 random characters. Required in production.           |
+| `POSTGRES_PASSWORD`, `APP_URL`, `DASHBOARD_PORT`              | Docker Compose database password, public URL and published port. |
+| `DATABASE_URL`, `REDIS_URL`                                   | Used by `pnpm dev` (Compose wires its own internally).           |
+| `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional Discord bot token and OAuth credentials.                |
+| `REGISTRATION_ENABLED`                                        | Allow or block public sign-ups (default `true`).                 |
 
-The development infrastructure exposes PostgreSQL on port `5432` and Redis on host port `6390`. Services run from TypeScript source with `tsx`, so there is no build step during development.
+The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload limits, is in [Environment variables](docs/configuration/environment.md).
 
-For manual installation without Docker, see [Manual installation](docs/installation/manual.md).
+## Dashboard
 
-## Project structure
+| Section           | Pages                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Workspace**     | Overview, Inbox, Tickets (with conversation view), Customers (with ticket history)                                             |
+| **Management**    | Staff, Teams, Roles                                                                                                            |
+| **Analytics**     | Analytics, Activity logs (audit)                                                                                               |
+| **Configuration** | General settings and ticket categories, Discord integration and bot status, API management, Webhooks, Customization (branding) |
+| **Account**       | Profile (display name, hidden name, Discord link), Security (password, sessions), Preferences                                  |
 
-| Path                    | Description                                                     |
-| ----------------------- | --------------------------------------------------------------- |
-| `apps/api`              | Fastify HTTP API: REST v1, sessions, API keys, webhooks         |
-| `apps/bot`              | discord.js adapter for Direct Messages and staff replies        |
-| `apps/dashboard`        | React + Vite web dashboard                                      |
-| `packages/core`         | Ticket and message services; no Discord or React dependencies   |
-| `packages/database`     | Prisma schema, migrations, and database client (PostgreSQL)     |
-| `packages/shared`       | Shared ticket, message, and delivery enums                      |
-| `packages/permissions`  | Permission list, default role matrix, and check helpers         |
-| `packages/integrations` | Integration code                                                |
-| `packages/config`       | Shared configuration                                            |
-| `packages/ui`           | Shared UI components and design tokens                          |
-| `infrastructure/`       | Docker and deployment files                                     |
-| `docs/`                 | Installation, configuration, API, and development documentation |
+> [!NOTE]
+> Screenshots will be added here. Until then, run the stack locally to see the interface.
+
+## Discord bot
+
+- **DM to ticket:** members message the bot; the first message opens a ticket, later messages continue it.
+- **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`.
+- **Staff channels:** per-ticket channels mirror the conversation for staff who work in Discord. Replies typed there are sent to the member.
+- **Role mapping:** map Discord roles to OpenModmail roles in **Discord integration**.
+- **Branding sync:** the workspace logo and banner are applied to the bot's avatar and banner; the accent colour and logo appear on DM embeds.
+- **Status line:** set the bot's presence and a status text in **Discord integration**. `{open}` and `{servers}` are replaced with live counts and refreshed every 10 minutes.
+- **Hidden names:** a staff member can set an optional alias. Members see the alias instead of the staff member's real name, including when the reply is sent from Discord. Your team always sees the real name.
+
+Setup steps are in [Discord setup](docs/configuration/discord.md).
 
 ## Roles and permissions
 
-Every operation is checked on the server against the caller's permissions. The default roles are:
+Every operation is checked on the server against the caller's permissions, whichever surface it came from. You can only grant or manage roles whose permissions you hold yourself.
 
 | Permission            | Owner | Admin | Staff | Viewer |
 | --------------------- | :---: | :---: | :---: | :----: |
-| `tickets.read`        |  ✅   |  ✅   |  ✅   |   ✅   |
-| `tickets.reply`       |  ✅   |  ✅   |  ✅   |        |
-| `tickets.note`        |  ✅   |  ✅   |  ✅   |        |
-| `tickets.claim`       |  ✅   |  ✅   |  ✅   |        |
-| `tickets.close`       |  ✅   |  ✅   |  ✅   |        |
-| `tickets.assign`      |  ✅   |  ✅   |       |        |
-| `tickets.delete`      |  ✅   |       |       |        |
-| `customers.read`      |  ✅   |  ✅   |  ✅   |   ✅   |
-| `staff.read`          |  ✅   |  ✅   |  ✅   |   ✅   |
-| `staff.manage`        |  ✅   |  ✅   |       |        |
-| `roles.manage`        |  ✅   |  ✅   |       |        |
-| `settings.manage`     |  ✅   |  ✅   |       |        |
-| `integrations.manage` |  ✅   |  ✅   |       |        |
-| `analytics.read`      |  ✅   |  ✅   |  ✅   |   ✅   |
-| `audit.read`          |  ✅   |  ✅   |       |        |
+| `tickets.read`        |  Yes  |  Yes  |  Yes  |  Yes   |
+| `tickets.reply`       |  Yes  |  Yes  |  Yes  |        |
+| `tickets.note`        |  Yes  |  Yes  |  Yes  |        |
+| `tickets.claim`       |  Yes  |  Yes  |  Yes  |        |
+| `tickets.close`       |  Yes  |  Yes  |  Yes  |        |
+| `tickets.assign`      |  Yes  |  Yes  |       |        |
+| `tickets.delete`      |  Yes  |       |       |        |
+| `customers.read`      |  Yes  |  Yes  |  Yes  |  Yes   |
+| `staff.read`          |  Yes  |  Yes  |  Yes  |  Yes   |
+| `staff.manage`        |  Yes  |  Yes  |       |        |
+| `roles.manage`        |  Yes  |  Yes  |       |        |
+| `settings.manage`     |  Yes  |  Yes  |       |        |
+| `integrations.manage` |  Yes  |  Yes  |       |        |
+| `analytics.read`      |  Yes  |  Yes  |  Yes  |  Yes   |
+| `audit.read`          |  Yes  |  Yes  |       |        |
 
-Only the **Owner** can delete tickets. Full details are in [Permissions](docs/configuration/permissions.md).
+Custom roles can combine any of these permissions. See [Permissions](docs/configuration/permissions.md).
 
-## API overview
+## API and webhooks
 
-- **Base path:** `/api/v1`
-- **Authentication:** Bearer API keys (`Authorization: Bearer omk_...`) for integrations, or a session cookie with a CSRF token for the dashboard.
-- **Reference:** interactive OpenAPI documentation at `/api/docs`.
-- **Errors:** every error response uses the shape `{ "error": { "code": "...", "message": "..." } }`.
-- **Idempotency:** `POST` reply requests accept an `Idempotency-Key` header.
+- **Base path:** `/api/v1`. Interactive reference at `/api/docs` on your instance.
+- **Authentication:** `Authorization: Bearer omk_...` for integrations, or a session cookie plus CSRF token for the dashboard.
+- **Errors:** `{ "error": { "code": "...", "message": "..." } }` with codes `bad_request`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited` and `internal`.
+- **Idempotency:** replies accept an `Idempotency-Key` header.
 
 ```bash
-curl -s http://localhost:8080/api/v1/health   # replace with your APP_URL
+curl -s -H "Authorization: Bearer $OMK_KEY" "$APP_URL/api/v1/tickets?status=OPEN&pageSize=10"
 ```
 
-Endpoints, examples, and error codes are documented in the [API reference](docs/api/README.md).
+Webhooks send `ticket.created`, `ticket.updated`, `ticket.assigned`, `ticket.closed`, `ticket.deleted` and `message.created`, signed with HMAC SHA-256 and retried up to six times. See the [API reference](docs/api/README.md) and [Webhooks](docs/api/webhooks.md).
 
-### Webhooks
+## Architecture
 
-Webhook deliveries are signed with HMAC SHA-256. Each request includes these headers:
+A pnpm monorepo of three apps and several packages. Adapters (bot, API, dashboard) never contain ticket logic; they call `packages/core`, which owns messages, tickets, permissions, delivery and webhooks.
 
-- `x-openmodmail-signature`
-- `x-openmodmail-timestamp`
-- `x-openmodmail-event`
+```mermaid
+flowchart TB
+    subgraph apps
+      API["apps/api"]
+      BOT["apps/bot"]
+      DASH["apps/dashboard"]
+    end
+    subgraph packages
+      CORE["core"]
+      DB["database (Prisma)"]
+      PERM["permissions"]
+      CFG["config"]
+      INT["integrations"]
+      UI["ui"]
+    end
+    API --> CORE
+    BOT --> CORE
+    DASH --> UI
+    CORE --> DB
+    CORE --> PERM
+    API --> CFG
+    BOT --> CFG
+    API --> INT
+```
 
-Verify the signature before you trust a payload. See [Webhooks](docs/api/webhooks.md) for the event list and a Node.js verification example.
+Design decisions and data flows are written up in [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/development/architecture.md](docs/development/architecture.md).
 
-## Screenshots
+## Security
 
-Dashboard screenshots coming soon.
+- Passwords are hashed with Argon2id; sessions use random tokens stored as SHA-256 hashes.
+- State-changing cookie requests need a per-session CSRF token and a trusted `Origin`.
+- Login lockout after repeated failures, and rate limiting keyed by client IP.
+- API keys are hashed at rest, shown once, and limited to the scopes you choose (never more than you hold).
+- Webhook targets are checked against private addresses (SSRF guard) unless `ALLOW_PRIVATE_WEBHOOKS=true`.
+- Discord login matches by Discord ID only, never by email. Linking is an explicit action from a signed-in session.
+- Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
+
+## Project structure
+
+| Path                    | Description                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| `apps/api`              | Fastify HTTP API: REST v1, sessions, API keys, Socket.IO      |
+| `apps/bot`              | discord.js adapter for DMs, staff channels and slash commands |
+| `apps/dashboard`        | React + Vite web dashboard                                    |
+| `packages/core`         | Ticket, message, delivery, webhook and maintenance services   |
+| `packages/database`     | Prisma schema, migrations and client (PostgreSQL)             |
+| `packages/shared`       | Shared ticket, message and delivery enums                     |
+| `packages/permissions`  | Permission list, default role matrix and check helpers        |
+| `packages/integrations` | Integration registry and catalog                              |
+| `packages/config`       | Environment validation                                        |
+| `packages/ui`           | Design system components and tokens                           |
+| `infrastructure/`       | Dockerfile and nginx configuration                            |
+| `docs/`                 | Documentation and the GitHub Pages landing page               |
+
+## Development
+
+**Requirements:** Node.js 20 or newer, pnpm, Docker (for PostgreSQL and Redis).
+
+```bash
+pnpm install
+cp .env.example .env                                   # same file Docker uses
+docker compose -f docker-compose.dev.yml up -d          # Postgres :5432, Redis :6390
+pnpm --filter @openmodmail/database exec prisma migrate deploy
+pnpm dev                                                # api + bot + dashboard (tsx watch, vite)
+```
+
+The dashboard runs at http://localhost:5173 and proxies `/api` and `/socket.io` to the API on port 3000.
+
+| Script            | Purpose                                             |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Run the API, bot and dashboard in watch mode        |
+| `pnpm typecheck`  | Strict TypeScript check across the workspace        |
+| `pnpm lint`       | ESLint                                              |
+| `pnpm test`       | Vitest (integration tests need `TEST_DATABASE_URL`) |
+| `pnpm build`      | Production builds                                   |
+| `pnpm db:migrate` | Create a Prisma migration                           |
+
+Integration tests run only when `TEST_DATABASE_URL` points at a database whose name ends in `_test`, because the suite truncates its tables. See [Contributing code](docs/development/contributing-code.md).
+
+## Project status
+
+| Area                         | Status                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Core services, API, database | Implemented; integration tests run against a real PostgreSQL database                     |
+| Dashboard                    | All pages implemented; checked in a browser against the real API                          |
+| Docker Compose stack         | Built and smoke-tested: all services healthy, first user becomes Owner                    |
+| Discord bot                  | Implemented with unit tests for the pure logic; **not yet tested against live Discord**   |
+| Known limits                 | At-least-once DM delivery, no sortable ticket columns, no focus trap in the mobile drawer |
+
+Progress and open work are tracked in [DEVELOPMENT.md](DEVELOPMENT.md) and [TODO.md](TODO.md).
 
 ## Documentation
 
@@ -192,7 +303,9 @@ Dashboard screenshots coming soon.
 | Branding              | [docs/configuration/branding.md](docs/configuration/branding.md)               |
 | API reference         | [docs/api/README.md](docs/api/README.md)                                       |
 | Webhooks              | [docs/api/webhooks.md](docs/api/webhooks.md)                                   |
-| Architecture          | [docs/development/architecture.md](docs/development/architecture.md)           |
+| Architecture          | [ARCHITECTURE.md](ARCHITECTURE.md)                                             |
+| Troubleshooting       | [docs/troubleshooting.md](docs/troubleshooting.md)                             |
+| FAQ                   | [docs/faq.md](docs/faq.md)                                                     |
 | Code contributions    | [docs/development/contributing-code.md](docs/development/contributing-code.md) |
 
 ## Credits

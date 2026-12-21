@@ -19,19 +19,24 @@ Every event uses the same envelope:
 
 ```json
 {
-  "id": "evt_01HZX...",
+  "id": "clx1delivery...",
   "type": "ticket.created",
-  "ticketId": "tkt_01HZX...",
+  "ticketId": "clx1ticket...",
   "data": {}
 }
 ```
 
-| Field      | Description                     |
-| ---------- | ------------------------------- |
-| `id`       | Unique identifier of the event  |
-| `type`     | Event name from the table above |
-| `ticketId` | The ticket the event relates to |
-| `data`     | Event-specific details          |
+| Field      | Description                                                 |
+| ---------- | ----------------------------------------------------------- |
+| `id`       | Identifier of this delivery. Use it to deduplicate retries. |
+| `type`     | Event name from the table above                             |
+| `ticketId` | The ticket the event relates to, or `null`                  |
+| `data`     | Event-specific details                                      |
+
+Subscribe to specific events when you create the webhook (or use `*` for all events).
+
+> [!WARNING]
+> `message.created` events include internal staff notes: the payload's `data` has `isInternal: true` and the note `content`. Internal notes are never sent to Discord, but they **are** sent to your webhook endpoints. Only point webhooks at systems your staff trust, and drop events where `data.isInternal` is `true` if you forward messages to customers or public channels.
 
 ## Headers
 
@@ -95,8 +100,8 @@ const event = JSON.parse(req.rawBody);
 ## Responses and retries
 
 - Respond quickly with a `2xx` status once you have accepted the event. Do heavy processing afterwards.
-- If delivery fails, OpenModmail retries with exponential backoff. A delivery is attempted up to **6 times** in total.
-- Handle duplicates: the same event `id` can be delivered more than once, so make your handler idempotent by checking `id`.
+- If delivery fails, OpenModmail retries with exponential backoff (the delay doubles from 10 seconds). A delivery is attempted up to **6 times** in total, and its status is visible under **Webhooks** in the dashboard.
+- Handle duplicates: the same delivery `id` can be delivered more than once, so make your handler idempotent by checking `id`.
 
 ## Related
 

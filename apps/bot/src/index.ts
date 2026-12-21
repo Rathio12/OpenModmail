@@ -3,7 +3,8 @@ import { prisma } from "@openmodmail/database";
 import { ChannelType, Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { loadConfig } from "./config";
 import { loadChannelCache } from "./discord/channelCache";
-import { applyBranding, cancelBranding } from "./discord/branding";
+import { applyBranding, cancelBranding, startStatus, stopStatus } from "./discord/branding";
+import { handleCategorySelect, handleFormSubmit } from "./discord/categories";
 import { handleCommand, registerGuildCommands } from "./discord/commands";
 import type { BotContext } from "./discord/context";
 import { startDeliveryWorker } from "./discord/delivery";
@@ -33,6 +34,7 @@ async function main(): Promise<void> {
     if (idleTimer) clearInterval(idleTimer);
     stopDelivery?.();
     cancelBranding();
+    stopStatus();
     await handles.client?.destroy();
     await prisma.$disconnect().catch(() => undefined);
     await getEventBus()
@@ -73,6 +75,7 @@ async function main(): Promise<void> {
       await getEventBus().subscribe((event) => handleEvent(ctx, event));
       stopDelivery = startDeliveryWorker(ctx);
       await applyBranding(ctx);
+      startStatus(ctx);
     })().catch((e: unknown) => log.error("startup failed", e));
   });
 
@@ -90,6 +93,8 @@ async function main(): Promise<void> {
 
   bot.on(Events.InteractionCreate, (interaction) => {
     if (interaction.isChatInputCommand()) void handleCommand(ctx, interaction);
+    else if (interaction.isStringSelectMenu()) void handleCategorySelect(ctx, interaction);
+    else if (interaction.isModalSubmit()) void handleFormSubmit(ctx, interaction);
   });
 
   bot.on(Events.Error, (e) => log.error("discord client error", e));

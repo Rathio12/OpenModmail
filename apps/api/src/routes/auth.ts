@@ -21,6 +21,7 @@ import {
   resetPassword,
   upsertDiscordUser,
   linkDiscord,
+  unlinkDiscord,
 } from "../auth/service";
 
 const email = z.string().email().max(200);
@@ -52,6 +53,8 @@ async function me(req: FastifyRequest) {
       displayName: s.user.displayName,
       avatarUrl: s.user.avatarUrl,
       discordLinked: Boolean(s.user.discordId),
+      discordUsername: s.user.discordUsername,
+      alias: s.user.alias,
       preferences: s.user.preferences,
     },
     workspace: membership?.workspace ?? null,
@@ -142,17 +145,19 @@ export async function authRoutes(app: FastifyInstance) {
     },
     async (req) => {
       const { email: addr } = parse(forgotBody, req.body);
-      const token = await createPasswordReset(addr);
-      if (token) {
-        const link = `${env.APP_URL}/reset-password?token=${token}`;
+      // Run in the background so response time does not reveal whether the account exists.
+      void (async () => {
         try {
+          const token = await createPasswordReset(addr);
+          if (!token) return;
+          const link = `${env.APP_URL}/reset-password?token=${token}`;
           const sent = await sendPasswordReset(env, addr, link);
           // Without SMTP the operator can copy the link from the server log.
           if (!sent) req.log.warn(`SMTP not configured. Password reset link for ${addr}: ${link}`);
         } catch (e) {
-          req.log.error(e, "failed to send password reset email");
+          req.log.error(e, "password reset request failed");
         }
-      }
+      })();
       return { ok: true }; // identical response whether or not the account exists
     },
   );
@@ -213,18 +218,37 @@ export async function authRoutes(app: FastifyInstance) {
     },
   );
 
-  const profileBody = z.object({ displayName: z.string().trim().min(1).max(60) });
+  const profileBody = z.object({
+    displayName: z.string().trim().min(1).max(60),
+    /** Optional hidden name shown to customers instead of the real display name. null/empty clears it. */
+    alias: z.string().trim().max(60).nullish(),
+  });
   app.patch(
     "/auth/profile",
     { schema: doc("Auth", "Update my profile", { body: profileBody }) },
     async (req) => {
       if (!req.session) throw new AppError("unauthorized", "Session required");
       const b = parse(profileBody, req.body);
-      await prisma.user.update({ where: { id: req.session.userId }, data: b });
-      req.session = { ...req.session, user: { ...req.session.user, ...b } };
+      // Only touch the alias when the client sent the key, so older clients don't clear it.
+      const data = {
+        displayName: b.displayName,
+        ...(b.alias !== undefined ? { alias: b.alias ? b.alias : null } : {}),
+      };
+      await prisma.user.update({ where: { id: req.session.userId }, data });
+      req.session = { ...req.session, user: { ...req.session.user, ...data } };
       return me(req);
     },
   );
+
+  app.delete("/auth/discord", { schema: doc("Auth", "Unlink my Discord account") }, async (req) => {
+    if (!req.session) throw new AppError("unauthorized", "Session required");
+    await unlinkDiscord(req.session.userId);
+    req.session = {
+      ...req.session,
+      user: { ...req.session.user, discordId: null, discordUsername: null },
+    };
+    return me(req);
+  });
 
   const prefsBody = z.object({
     theme: z.enum(["dark", "light", "system"]).optional(),

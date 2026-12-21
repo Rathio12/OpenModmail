@@ -16,6 +16,8 @@ export async function listStaff(actor: Actor) {
           email: true,
           avatarUrl: true,
           discordId: true,
+          discordUsername: true,
+          alias: true,
           lastSeenAt: true,
           isActive: true,
         },

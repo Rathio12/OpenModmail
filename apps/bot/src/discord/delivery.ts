@@ -17,7 +17,7 @@ async function deliverBatch(ctx: BotContext): Promise<void> {
         embeds: [
           brandEmbed(
             formatCustomerDelivery({
-              staffName: m.authorName,
+              staffName: m.publicName ?? m.authorName,
               content: m.content,
               attachments: m.attachments,
             }),

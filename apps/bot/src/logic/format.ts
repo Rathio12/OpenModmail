@@ -6,7 +6,7 @@ export interface EmbedData {
   description?: string;
   color?: number;
   author?: { name: string };
-  footer?: { text: string };
+  footer?: { text: string; icon_url?: string };
   fields?: { name: string; value: string; inline?: boolean }[];
   timestamp?: string;
 }

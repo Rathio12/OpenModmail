@@ -48,6 +48,8 @@ model User {
   displayName    String
   avatarUrl      String?
   discordId      String?   @unique
+  discordUsername String?
+  alias          String?
   isActive       Boolean   @default(true)
   failedLogins   Int       @default(0)
   lockedUntil    DateTime?
@@ -233,6 +235,7 @@ model Message {
   authorCustomer   Customer?      @relation(fields: [authorCustomerId], references: [id], onDelete: SetNull)
   authorApiKeyId   String?
   authorName       String?
+  publicName       String?
   content          String
   source           MessageSource
   isInternal       Boolean        @default(false)

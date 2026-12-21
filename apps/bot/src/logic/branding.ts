@@ -48,6 +48,8 @@ export function brandEmbed(embed: EmbedData, b: Branding, opts: { footer: boolea
   const out: EmbedData = { ...embed, color: hexToInt(b.accentColor) };
   if (opts.footer && b.name) {
     out.footer = { text: embed.footer ? `${embed.footer.text} · ${b.name}` : b.name };
+    // The workspace logo doubles as the footer icon so DMs match the bot's avatar.
+    if (b.logoUrl && /^https?:\/\//i.test(b.logoUrl)) out.footer.icon_url = b.logoUrl;
   }
   return out;
 }

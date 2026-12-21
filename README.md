@@ -12,6 +12,7 @@
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](docs/installation/docker.md)
 [![discord.js](https://img.shields.io/badge/discord.js-powered-5865F2?logo=discord&logoColor=white)](docs/configuration/discord.md)
 [![Docker ready](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](docs/installation/docker.md)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/derechtealec)
 [![CI](https://github.com/Rathio12/OpenModmail/actions/workflows/ci.yml/badge.svg)](https://github.com/Rathio12/OpenModmail/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-read-6c7cff)](docs/README.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome%20via%20fork-brightgreen)](CONTRIBUTING.md)
@@ -221,3 +222,9 @@ Contributions are welcome through forks and pull requests:
 2. Commit your own work and open a pull request.
 
 Maintainers cannot guarantee that any change or idea will be merged. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, scripts, and the pull request checklist. Please also read the [Code of Conduct](CODE_OF_CONDUCT.md) and report vulnerabilities through [SECURITY.md](SECURITY.md).
+
+## Support & author
+
+OpenModmail is built and maintained by [Rathio12](https://github.com/Rathio12). If it helps you, you can [support the project on Ko-fi](https://ko-fi.com/derechtealec).
+
+Also from the author: [CorlBot](https://corlbot.net).

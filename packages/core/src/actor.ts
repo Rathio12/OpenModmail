@@ -10,6 +10,8 @@ export interface Actor {
   workspaceId: string;
   permissions: readonly string[];
   name: string;
+  /** Optional hidden name: customers see this instead of `name`; staff-only views keep the real name. */
+  alias?: string;
   userId?: string;
   apiKeyId?: string;
   discordId?: string;

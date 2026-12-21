@@ -12,6 +12,7 @@ COPY apps/dashboard/package.json apps/dashboard/
 COPY packages/config/package.json packages/config/
 COPY packages/core/package.json packages/core/
 COPY packages/database/package.json packages/database/
+COPY packages/integrations/package.json packages/integrations/
 COPY packages/permissions/package.json packages/permissions/
 COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/

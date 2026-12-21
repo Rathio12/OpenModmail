@@ -1,0 +1,39 @@
+import { useState, type ReactNode } from "react";
+import { cx } from "@openmodmail/ui";
+import { ErrorBlock, LoadingBlock } from "../../components/QueryState";
+import { useTicket } from "./hooks";
+import { TicketConversation } from "./TicketConversation";
+import { TicketDetails } from "./TicketDetails";
+import styles from "./Conversation.module.css";
+
+/** Conversation + details sidebar for a ticket id. Used by Inbox (embedded) and /tickets/:ticketId. */
+export function TicketView({ ticketId, backSlot }: { ticketId: string; backSlot?: ReactNode }) {
+  const ticket = useTicket(ticketId);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  if (ticket.isPending) return <LoadingBlock label="Loading ticket" />;
+  if (ticket.isError)
+    return (
+      <ErrorBlock
+        error={ticket.error}
+        onRetry={() => void ticket.refetch()}
+        title="Couldn’t load this ticket"
+      />
+    );
+
+  return (
+    <div className={styles.view}>
+      <TicketConversation
+        ticket={ticket.data}
+        backSlot={backSlot}
+        onToggleDetails={() => setDetailsOpen((v) => !v)}
+      />
+      <aside
+        className={cx(styles.side, detailsOpen && styles.sideOpen)}
+        aria-label="Ticket details"
+      >
+        <TicketDetails ticket={ticket.data} />
+      </aside>
+    </div>
+  );
+}

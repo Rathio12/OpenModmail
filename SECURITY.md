@@ -29,7 +29,7 @@ Only the latest code on the `main` branch is supported. Fixes are made on `main`
 
 **Out of scope**
 
-- Vulnerabilities in third-party services, including Discord, or in dependencies that have no OpenModmail-specific impact (report those upstream; Dependabot alerts are tracked separately)
+- Vulnerabilities in third-party services, including Discord, or in dependencies that have no OpenModmail-specific impact (report those upstream)
 - Issues that require physical access to a server or a compromised administrator account
 - Denial-of-service testing against infrastructure you do not own or operate
 - Social engineering of maintainers or users

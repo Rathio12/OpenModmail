@@ -19,6 +19,10 @@ const schema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().positive().default(8),
   ALLOW_PRIVATE_WEBHOOKS: bool.default("false"),
   /** Extra browser origins allowed to call the API with cookies (comma separated). */
+  /** Number of reverse-proxy hops in front of the API (nginx = 1). Use 0 when exposed directly. */
+  /** Max login/register/reset attempts per IP per minute. */
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   ALLOWED_ORIGINS: z.string().default(""),
 });
 

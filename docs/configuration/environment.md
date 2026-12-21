@@ -62,3 +62,11 @@ The development infrastructure in `docker-compose.dev.yml` uses these values:
 - [Discord setup](discord.md)
 - [Docker Compose installation](../installation/docker.md)
 - [Manual installation](../installation/manual.md)
+
+## Security-related settings
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TRUST_PROXY` | `1` | Number of reverse-proxy hops in front of the API (the bundled nginx is 1). Use `0` if the API is exposed directly. Controls how the client IP is derived for rate limiting. The API must only be reachable through your proxy. |
+| `AUTH_RATE_LIMIT_MAX` | `10` | Maximum login, register and password-reset requests per IP per minute. |
+| `ALLOWED_ORIGINS` | empty | Extra browser origins (comma separated) allowed to call the API with cookies. `APP_URL` is always allowed. |

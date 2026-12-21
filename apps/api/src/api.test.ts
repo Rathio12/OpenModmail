@@ -24,6 +24,7 @@ describe.skipIf(!enabled)("API integration", () => {
         DATABASE_URL: url,
         UPLOAD_DIR: "./.local/test-uploads",
         REGISTRATION_ENABLED: "true",
+        AUTH_RATE_LIMIT_MAX: "1000",
       }),
     );
   });
@@ -186,6 +187,50 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(
       (await call(viewer, "POST", "/api-keys", { name: "k", scopes: ["tickets.read"] })).statusCode,
     ).toBe(403);
+  });
+
+  it("admins cannot demote, remove or create owners", async () => {
+    const owner = await register("owner@example.com", "Owner");
+    const me = (await call(owner, "GET", "/auth/me")).json();
+    const roles = await db.prisma.role.findMany({ where: { workspaceId: me.workspace.id } });
+    const byKey = (k: string) => roles.find((r) => r.systemKey === k)!;
+    const admin = await register("admin@example.com", "Admin");
+    const adminId = (await call(admin, "GET", "/auth/me")).json().user.id as string;
+    await db.prisma.membership.create({
+      data: { userId: adminId, workspaceId: me.workspace.id, roleId: byKey("ADMIN").id },
+    });
+    // A second owner so the "last owner" guard is not what blocks the admin.
+    const owner2 = await register("owner2@example.com", "Owner Two");
+    const owner2Id = (await call(owner2, "GET", "/auth/me")).json().user.id as string;
+    await db.prisma.membership.create({
+      data: { userId: owner2Id, workspaceId: me.workspace.id, roleId: byKey("OWNER").id },
+    });
+
+    expect(
+      (await call(admin, "PATCH", `/staff/${owner2Id}`, { roleId: byKey("VIEWER").id })).statusCode,
+    ).toBe(403);
+    expect((await call(admin, "DELETE", `/staff/${owner2Id}`)).statusCode).toBe(403);
+    expect(
+      (await call(admin, "PATCH", `/staff/${adminId}`, { roleId: byKey("OWNER").id })).statusCode,
+    ).toBe(403);
+    // Owners can still manage admins.
+    expect(
+      (await call(owner, "PATCH", `/staff/${adminId}`, { roleId: byKey("STAFF").id })).statusCode,
+    ).toBe(200);
+  });
+
+  it("does not link Discord accounts by email", async () => {
+    const { upsertDiscordUser } = await import("./auth/service");
+    await register("owner@example.com", "Owner");
+    const victim = await register("victim@example.com", "Victim");
+    const victimId = (await call(victim, "GET", "/auth/me")).json().user.id as string;
+    const discordUser = await upsertDiscordUser({
+      id: "d-1",
+      username: "someone",
+      global_name: "Someone",
+    });
+    expect(discordUser.id).not.toBe(victimId);
+    expect(discordUser.email).toBeNull();
   });
 
   it("API keys are scoped and tenant-isolated", async () => {

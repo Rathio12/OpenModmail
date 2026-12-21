@@ -34,6 +34,12 @@ export async function listStaff(actor: Actor) {
   return members.map((m) => ({ ...m, openTickets: counts.get(m.userId) ?? 0 }));
 }
 
+function assertOutranks(actor: Actor, target: readonly string[]): void {
+  if (actor.kind === "system") return;
+  if (target.some((p) => !actor.permissions.includes(p)))
+    throw new AppError("forbidden", "You cannot manage a role more powerful than your own");
+}
+
 async function ownerCount(workspaceId: string) {
   return prisma.membership.count({ where: { workspaceId, role: { systemKey: "OWNER" } } });
 }
@@ -49,10 +55,10 @@ export async function setMemberRole(actor: Actor, userId: string, roleId: string
   ]);
   if (!m) throw notFound("Staff member");
   if (!role) throw notFound("Role");
-  // Only owners may create or demote owners; prevents privilege escalation by admins.
-  const touchesOwner = role.systemKey === "OWNER" || m.role.systemKey === "OWNER";
-  if (touchesOwner && !actor.permissions.includes("roles.manage") && actor.kind !== "system")
-    throw new AppError("forbidden", "Only owners can change owner roles");
+  // You may only change members whose role is no more powerful than yours, and only grant roles
+  // no more powerful than yours. Admins hold roles.manage but not tickets.delete, so owners stay out of reach.
+  assertOutranks(actor, m.role.permissions);
+  assertOutranks(actor, role.permissions);
   if (
     m.role.systemKey === "OWNER" &&
     role.systemKey !== "OWNER" &&
@@ -84,12 +90,9 @@ export async function removeMember(actor: Actor, userId: string) {
     include: { role: true },
   });
   if (!m) throw notFound("Staff member");
-  if (m.role.systemKey === "OWNER") {
-    if (!actor.permissions.includes("roles.manage") && actor.kind !== "system")
-      throw new AppError("forbidden", "Only owners can remove owners");
-    if ((await ownerCount(actor.workspaceId)) <= 1)
-      throw new AppError("conflict", "Cannot remove the last owner");
-  }
+  assertOutranks(actor, m.role.permissions);
+  if (m.role.systemKey === "OWNER" && (await ownerCount(actor.workspaceId)) <= 1)
+    throw new AppError("conflict", "Cannot remove the last owner");
   await prisma.membership.delete({ where: { id: m.id } });
   await prisma.ticket.updateMany({
     where: { workspaceId: actor.workspaceId, assigneeId: userId },

@@ -52,14 +52,12 @@ export async function uploadRoutes(app: FastifyInstance) {
         throw new AppError("bad_request", `File exceeds ${app.env.MAX_UPLOAD_MB} MB`);
       const name = `${randomBytes(24).toString("base64url")}${ext.match(/^\.[a-z0-9]{1,10}$/) ? ext : ""}`;
       await writeFile(join(dir, name), buf);
-      return reply
-        .status(201)
-        .send({
-          filename: file.filename.slice(0, 200),
-          url: `${app.env.APP_URL}/api/v1/uploads/${name}`,
-          contentType: file.mimetype,
-          size: buf.length,
-        });
+      return reply.status(201).send({
+        filename: file.filename.slice(0, 200),
+        url: `${app.env.APP_URL}/api/v1/uploads/${name}`,
+        contentType: file.mimetype,
+        size: buf.length,
+      });
     },
   );
 

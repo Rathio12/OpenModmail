@@ -246,18 +246,16 @@ export async function adminRoutes(app: FastifyInstance) {
       const a = requireActor(req);
       authorize(a, "settings.manage");
       const b = parse(catBody, req.body);
-      return reply
-        .status(201)
-        .send(
-          await prisma.category.create({
-            data: {
-              workspaceId: a.workspaceId,
-              name: b.name,
-              description: b.description,
-              formFields: b.formFields ?? [],
-            },
-          }),
-        );
+      return reply.status(201).send(
+        await prisma.category.create({
+          data: {
+            workspaceId: a.workspaceId,
+            name: b.name,
+            description: b.description,
+            formFields: b.formFields ?? [],
+          },
+        }),
+      );
     },
   );
   app.patch(

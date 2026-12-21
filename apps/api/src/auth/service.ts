@@ -166,34 +166,26 @@ function loadMembership(userId: string) {
   });
 }
 
-export async function upsertDiscordUser(d: {
+type DiscordProfile = {
   id: string;
   username: string;
   global_name?: string | null;
   avatar?: string | null;
-  email?: string | null;
-  verified?: boolean;
-}) {
-  const avatarUrl = d.avatar ? `https://cdn.discordapp.com/avatars/${d.id}/${d.avatar}.png` : null;
-  const byDiscord = await prisma.user.findUnique({ where: { discordId: d.id } });
-  if (byDiscord) return prisma.user.update({ where: { id: byDiscord.id }, data: { avatarUrl } });
-  // Only link to an existing account by email when Discord says the email is verified.
-  if (d.email && d.verified) {
-    const byEmail = await prisma.user.findUnique({ where: { email: d.email.toLowerCase() } });
-    if (byEmail && !byEmail.discordId)
-      return prisma.user.update({
-        where: { id: byEmail.id },
-        data: { discordId: d.id, avatarUrl },
-      });
-  }
+};
+const discordAvatar = (d: DiscordProfile) =>
+  d.avatar ? `https://cdn.discordapp.com/avatars/${d.id}/${d.avatar}.png` : null;
+
+/**
+ * Sign in (or create an account) by Discord id only. We never match on email: addresses here are
+ * unverified, so linking by email would let someone pre-register a victim's address and inherit their account.
+ */
+export async function upsertDiscordUser(d: DiscordProfile) {
+  const avatarUrl = discordAvatar(d);
+  const existing = await prisma.user.findUnique({ where: { discordId: d.id } });
+  if (existing) return prisma.user.update({ where: { id: existing.id }, data: { avatarUrl } });
   const first = (await prisma.user.count()) === 0;
   const user = await prisma.user.create({
-    data: {
-      discordId: d.id,
-      displayName: d.global_name ?? d.username,
-      avatarUrl,
-      email: d.verified && d.email ? d.email.toLowerCase() : null,
-    },
+    data: { discordId: d.id, displayName: d.global_name ?? d.username, avatarUrl },
   });
   if (first) {
     const ws = await ensureDefaultWorkspace();
@@ -205,4 +197,15 @@ export async function upsertDiscordUser(d: {
     });
   }
   return user;
+}
+
+/** Explicitly link Discord to the account that is currently signed in. */
+export async function linkDiscord(userId: string, d: DiscordProfile) {
+  const taken = await prisma.user.findUnique({ where: { discordId: d.id } });
+  if (taken && taken.id !== userId)
+    throw new AppError("conflict", "This Discord account is linked to another user");
+  await prisma.user.update({
+    where: { id: userId },
+    data: { discordId: d.id, avatarUrl: discordAvatar(d) },
+  });
 }

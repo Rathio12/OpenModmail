@@ -19,6 +19,7 @@ import {
   registerUser,
   resetPassword,
   upsertDiscordUser,
+  linkDiscord,
 } from "../auth/service";
 
 const email = z.string().email().max(200);
@@ -28,8 +29,6 @@ const registerBody = z.object({
   displayName: z.string().trim().min(1).max(60),
 });
 const loginBody = z.object({ email, password: z.string().min(1).max(200) });
-
-const authLimit = { rateLimit: { max: 10, timeWindow: "1 minute" } };
 
 function setSessionCookie(app: FastifyInstance, reply: FastifyReply, token: string) {
   reply.setCookie(SESSION_COOKIE, token, {
@@ -66,6 +65,7 @@ async function me(req: FastifyRequest) {
 
 export async function authRoutes(app: FastifyInstance) {
   const env = app.env;
+  const authLimit = { rateLimit: { max: env.AUTH_RATE_LIMIT_MAX, timeWindow: "1 minute" } };
 
   app.get(
     "/auth/config",
@@ -268,7 +268,7 @@ export async function authRoutes(app: FastifyInstance) {
         client_id: env.DISCORD_CLIENT_ID,
         redirect_uri: redirectUri,
         response_type: "code",
-        scope: "identify email",
+        scope: "identify",
         state,
         prompt: "none",
       }).toString();
@@ -316,6 +316,13 @@ export async function authRoutes(app: FastifyInstance) {
         });
         if (!meRes.ok) return fail("profile_fetch_failed");
         const profile = (await meRes.json()) as Parameters<typeof upsertDiscordUser>[0];
+        // Already signed in? Then this is an explicit "link Discord" action, not a login.
+        const sessionToken = req.cookies[SESSION_COOKIE];
+        const current = sessionToken ? await findSession(sessionToken) : null;
+        if (current) {
+          await linkDiscord(current.userId, profile);
+          return reply.redirect(`${env.APP_URL}/account/profile?discord=linked`);
+        }
         const user = await upsertDiscordUser(profile);
         const { token } = await createSession(user.id, env.SESSION_TTL_DAYS, {
           ip: req.ip,

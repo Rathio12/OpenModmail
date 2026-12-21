@@ -50,7 +50,9 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
       env.NODE_ENV === "test"
         ? false
         : { level: "info", redact: ["req.headers.authorization", "req.headers.cookie"] },
-    trustProxy: true,
+    // Trust exactly N proxy hops (nginx = 1) so clients cannot spoof their IP via X-Forwarded-For.
+    trustProxy:
+      env.TRUST_PROXY === 0 ? false : (_addr: string, hop: number) => hop <= env.TRUST_PROXY,
     bodyLimit: 1_048_576,
   });
   app.decorate("env", env);
@@ -63,10 +65,6 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
     global: true,
     max: 600,
     timeWindow: "1 minute",
-    keyGenerator: (req) => {
-      const h = req.headers.authorization;
-      return h?.startsWith("Bearer ") ? `key:${h.slice(7, 24)}` : req.ip;
-    },
   });
   await app.register(multipart, {
     limits: { fileSize: env.MAX_UPLOAD_MB * 1024 * 1024, files: 1 },
@@ -131,29 +129,25 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
 
   app.setErrorHandler((err: unknown, req, reply) => {
     if (err instanceof AppError) {
-      return reply
-        .status(err.status)
-        .send({
-          error: {
-            code: err.code,
-            message: err.message,
-            ...(err.details ? { details: err.details } : {}),
-          },
-        });
+      return reply.status(err.status).send({
+        error: {
+          code: err.code,
+          message: err.message,
+          ...(err.details ? { details: err.details } : {}),
+        },
+      });
     }
     if (err instanceof ZodError) {
       return reply.status(400).send({ error: { code: "bad_request", message: "Invalid request" } });
     }
     const e = err as { statusCode?: number; message?: string; code?: string };
     if (e.statusCode && e.statusCode < 500) {
-      return reply
-        .status(e.statusCode)
-        .send({
-          error: {
-            code: e.statusCode === 429 ? "rate_limited" : "bad_request",
-            message: e.message ?? "Request failed",
-          },
-        });
+      return reply.status(e.statusCode).send({
+        error: {
+          code: e.statusCode === 429 ? "rate_limited" : "bad_request",
+          message: e.message ?? "Request failed",
+        },
+      });
     }
     req.log.error(err);
     return reply

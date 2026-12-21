@@ -1,11 +1,9 @@
 # TODO
 
-- [ ] packages/database Prisma schema + migrations
-- [ ] packages/core: ticket + message services (idempotent, transactional)
-- [ ] Design tokens CSS (dark/light)
-- [ ] apps/api: Fastify, sessions, Argon2id, rate limiting, CSRF
-- [ ] apps/dashboard: AuthLayout, DashboardLayout, route guards
-- [ ] Ticket UI (inbox, conversation), Socket.IO
-- [ ] apps/bot: discord.js adapter
-- [ ] REST API v1 + OpenAPI, API keys, webhooks
-- [ ] Docker Compose, CI, community docs (README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT)
+- [x] Database schema, core services, API, bot, docs, CI
+- [ ] Dashboard shell + core pages (in progress)
+- [ ] Dashboard: customers, staff, teams, roles, analytics, activity, settings, account
+- [ ] Build and smoke-test Docker Compose stack
+- [ ] SMTP support for password reset emails
+- [ ] Real-Discord end-to-end test of the bot
+- [ ] Screenshots for the README

@@ -16,7 +16,7 @@
 [![CI](https://github.com/Rathio12/OpenModmail/actions/workflows/ci.yml/badge.svg)](https://github.com/Rathio12/OpenModmail/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-read-6c7cff)](docs/README.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome%20via%20fork-brightgreen)](CONTRIBUTING.md)
-[![GitHub stars](https://img.shields.io/github/stars/Rathio12/OpenModmail?style=social)](https://github.com/Rathio12/OpenModmail)
+[![GitHub stars](https://img.shields.io/github/stars/Rathio12/OpenModmail?style=flat&logo=github&label=Stars)](https://github.com/Rathio12/OpenModmail)
 
 <h3>Open-source Discord modmail &amp; support platform</h3>
 

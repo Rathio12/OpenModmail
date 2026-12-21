@@ -41,3 +41,14 @@ export const isHttpUrl = (s: string): boolean => {
     return false;
   }
 };
+
+/**
+ * Uploaded files are stored with the public APP_URL in their address. The bot talks to the API
+ * directly, so rewrite those to the internal API address. Without this, a bot that cannot reach the
+ * public URL (for example when `pnpm dev` runs on other ports) fails with "fetch failed".
+ */
+export function resolveAssetUrl(url: string, appUrl: string, apiUrl: string): string {
+  const prefix = `${appUrl.replace(/\/+$/, "")}/api/v1/uploads/`;
+  if (!url.startsWith(prefix)) return url;
+  return `${apiUrl.replace(/\/+$/, "")}/api/v1/uploads/${url.slice(prefix.length)}`;
+}

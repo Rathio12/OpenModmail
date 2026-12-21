@@ -1,7 +1,8 @@
 import { prisma } from "@openmodmail/database";
 import { type Client, Routes } from "discord.js";
 import { type Branding, imageHash, parseBranding } from "../logic/branding";
-import { isHttpUrl, MAX_IMAGE_BYTES, sniffImage, toDataUri } from "../logic/image";
+import { loadConfig } from "../config";
+import { isHttpUrl, MAX_IMAGE_BYTES, resolveAssetUrl, sniffImage, toDataUri } from "../logic/image";
 import { ActivityType } from "discord.js";
 import { type BotStatus, parseStatus, renderStatusText } from "../logic/status";
 import { log } from "../log";
@@ -14,8 +15,10 @@ let current: Branding = {};
 export const getBranding = (): Branding => current;
 
 async function download(
-  url: string,
+  rawUrl: string,
 ): Promise<{ buf: Buffer; mime: NonNullable<ReturnType<typeof sniffImage>> }> {
+  const cfg = loadConfig();
+  const url = resolveAssetUrl(rawUrl, cfg.appUrl, cfg.apiUrl);
   if (!isHttpUrl(url)) throw new Error("Branding image URL must be http(s)");
   const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Image download failed (${res.status})`);

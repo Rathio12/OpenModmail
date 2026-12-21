@@ -142,8 +142,22 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 | **Configuration** | General settings and ticket categories, Discord integration and bot status, API management, Webhooks, Customization (branding) |
 | **Account**       | Profile (display name, hidden name, Discord link), Security (password, sessions), Preferences                                  |
 
-> [!NOTE]
-> Screenshots will be added here. Until then, run the stack locally to see the interface.
+<table>
+  <tr>
+    <td width="50%"><a href="docs/assets/screenshots/ticket.png"><img src="docs/assets/screenshots/ticket.png" alt="Ticket conversation with internal note, hidden staff name and delivery status"></a><br><sub><b>Ticket conversation.</b> Customer messages, staff replies with delivery status, internal notes, and the "Sent as" badge for hidden names.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/inbox.png"><img src="docs/assets/screenshots/inbox.png" alt="Inbox with filters"></a><br><sub><b>Inbox.</b> Search and filter by status, priority and assignee.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/assets/screenshots/overview.png"><img src="docs/assets/screenshots/overview.png" alt="Overview with live statistics"></a><br><sub><b>Overview.</b> Ticket counts, recent activity and staff workload.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/analytics.png"><img src="docs/assets/screenshots/analytics.png" alt="Analytics charts"></a><br><sub><b>Analytics.</b> Ticket volume, first response and resolution time.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/assets/screenshots/staff.png"><img src="docs/assets/screenshots/staff.png" alt="Staff list with roles and linked Discord accounts"></a><br><sub><b>Staff.</b> Roles, teams, hidden names and linked Discord usernames.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/tickets.png"><img src="docs/assets/screenshots/tickets.png" alt="Tickets table"></a><br><sub><b>Tickets.</b> Every conversation in one filterable table.</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots show the dark theme with demo data. The dashboard also has a light theme.</sub>
 
 ## Discord bot
 

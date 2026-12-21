@@ -1,0 +1,5 @@
+/* App-level global styles. Components use CSS Modules; tokens live in @openmodmail/ui. */
+#root {
+  display: flex;
+  flex-direction: column;
+}

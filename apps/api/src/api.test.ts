@@ -233,6 +233,38 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(discordUser.email).toBeNull();
   });
 
+  it("maintenance auto-closes stale tickets and enforces retention", async () => {
+    const owner = await register("owner@example.com");
+    const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;
+    await db.prisma.workspace.update({
+      where: { id: ws },
+      data: { settings: { autoCloseDays: 2, retentionDays: 30 } },
+    });
+    const { ticketId } = await seedTicket(ws);
+    const old = new Date(Date.now() - 3 * 86_400_000);
+    await db.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { status: "WAITING_FOR_USER", lastMessageAt: old },
+    });
+    const fresh = await seedTicket(ws).catch(() => null); // same customer: reuses the open ticket
+    expect(fresh).not.toBeNull();
+    await db.prisma.ticket.update({ where: { id: ticketId }, data: { lastMessageAt: old } });
+
+    const r1 = await core.runMaintenance();
+    expect(r1.autoClosed).toBe(1);
+    const closed = await db.prisma.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+    expect(closed.status).toBe("CLOSED");
+    const notice = await db.prisma.message.findFirst({ where: { ticketId, authorType: "SYSTEM" } });
+    expect(notice?.deliveryStatus).toBe("PENDING");
+
+    await db.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { closedAt: new Date(Date.now() - 40 * 86_400_000) },
+    });
+    const r2 = await core.runMaintenance();
+    expect(r2.deletedTickets).toBe(1);
+  });
+
   it("API keys are scoped and tenant-isolated", async () => {
     const owner = await register("owner@example.com");
     const me = (await call(owner, "GET", "/auth/me")).json();

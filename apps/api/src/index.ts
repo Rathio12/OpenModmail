@@ -3,6 +3,7 @@ import {
   RedisEventBus,
   ensureDefaultWorkspace,
   setEventBus,
+  startMaintenance,
   startWebhookWorker,
 } from "@openmodmail/core";
 import { prisma } from "@openmodmail/database";
@@ -20,12 +21,14 @@ await ensureDefaultWorkspace();
 const app = await buildApp(env);
 const io = await attachRealtime(app);
 const stopWebhooks = startWebhookWorker();
+const stopMaintenance = startMaintenance();
 
 await app.listen({ host: env.HOST, port: env.PORT });
 
 async function shutdown(signal: string) {
   app.log.info(`${signal} received, shutting down`);
   stopWebhooks();
+  stopMaintenance();
   io.close();
   await app.close();
   await bus?.close();

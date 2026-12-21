@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@openmodmail/database";
 import { AppError } from "@openmodmail/core";
 import { doc, parse } from "../lib/http";
+import { sendPasswordReset } from "../lib/mail";
 import {
   SESSION_COOKIE,
   createSession,
@@ -143,10 +144,14 @@ export async function authRoutes(app: FastifyInstance) {
       const { email: addr } = parse(forgotBody, req.body);
       const token = await createPasswordReset(addr);
       if (token) {
-        // No mail transport is built in yet: the link is written to the server log for the operator.
-        req.log.warn(
-          `Password reset link for ${addr}: ${env.APP_URL}/reset-password?token=${token}`,
-        );
+        const link = `${env.APP_URL}/reset-password?token=${token}`;
+        try {
+          const sent = await sendPasswordReset(env, addr, link);
+          // Without SMTP the operator can copy the link from the server log.
+          if (!sent) req.log.warn(`SMTP not configured. Password reset link for ${addr}: ${link}`);
+        } catch (e) {
+          req.log.error(e, "failed to send password reset email");
+        }
       }
       return { ok: true }; // identical response whether or not the account exists
     },

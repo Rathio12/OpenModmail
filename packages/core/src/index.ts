@@ -13,3 +13,4 @@ export * from "./apikeys";
 export * from "./webhooks";
 export * from "./webhooks-admin";
 export * from "./analytics";
+export * from "./maintenance";

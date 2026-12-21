@@ -12,6 +12,9 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   REGISTRATION_ENABLED: bool.default("true"),
+  /** Optional SMTP for password-reset emails, e.g. smtps://user:pass@smtp.example.com:465 */
+  SMTP_URL: z.string().optional(),
+  SMTP_FROM: z.string().default("OpenModmail <no-reply@localhost>"),
   DISCORD_TOKEN: z.string().optional(),
   DISCORD_CLIENT_ID: z.string().optional(),
   DISCORD_CLIENT_SECRET: z.string().optional(),

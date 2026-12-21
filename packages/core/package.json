@@ -12,6 +12,6 @@
     "@openmodmail/database": "workspace:*",
     "@openmodmail/permissions": "workspace:*",
     "@openmodmail/shared": "workspace:*",
-    "ioredis": "^5.4.0"
+    "ioredis": "^6.2.0"
   }
 }

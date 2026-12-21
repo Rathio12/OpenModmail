@@ -5,6 +5,7 @@ x-app-env: &app-env
   NODE_ENV: production
   DATABASE_URL: postgresql://openmail:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/openmail
   REDIS_URL: redis://redis:6379
+  API_INTERNAL_URL: http://api:3000
   SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
   APP_URL: ${APP_URL:-http://localhost:8080}
   DISCORD_TOKEN: ${DISCORD_TOKEN:-}

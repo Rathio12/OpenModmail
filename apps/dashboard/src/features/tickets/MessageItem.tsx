@@ -115,6 +115,9 @@ export function MessageItem({ message: m, canRetry, retrying, onRetry }: Message
       <div className={styles.bubbleCol}>
         <header className={styles.meta}>
           <strong className={styles.author}>{name}</strong>
+          {m.authorType === "STAFF" && !m.isInternal && m.publicName && m.publicName !== name && (
+            <Badge tone="neutral">Sent as “{m.publicName}”</Badge>
+          )}
           {m.isInternal && (
             <Badge tone="warning" icon={<Lock />}>
               Internal note

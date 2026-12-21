@@ -40,8 +40,9 @@ export const resetPassword = (token: string, password: string) =>
 
 export const updatePreferences = (prefs: UserPreferences) =>
   api<Me>("/auth/preferences", { method: "PATCH", body: prefs });
-export const updateProfile = (displayName: string) =>
-  api<Me>("/auth/profile", { method: "PATCH", body: { displayName } });
+export const updateProfile = (displayName: string, alias: string | null) =>
+  api<Me>("/auth/profile", { method: "PATCH", body: { displayName, alias } });
+export const unlinkDiscord = () => api<Me>("/auth/discord", { method: "DELETE" });
 export const changePassword = (currentPassword: string, newPassword: string) =>
   api<{ ok: true }>("/auth/password", { method: "POST", body: { currentPassword, newPassword } });
 export const listSessions = () => api<SessionInfo[]>("/auth/sessions");

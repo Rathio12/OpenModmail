@@ -104,6 +104,16 @@ export default function PreferencesPage() {
             />
           </div>
         </Card>
+        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+          Enjoying OpenModmail?{" "}
+          <a href="https://ko-fi.com/derechtealec" target="_blank" rel="noopener noreferrer">
+            Support the project on Ko-fi
+          </a>
+          {" · "}From the author:{" "}
+          <a href="https://corlbot.net" target="_blank" rel="noopener noreferrer">
+            CorlBot
+          </a>
+        </p>
       </div>
     </Page>
   );

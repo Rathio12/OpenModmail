@@ -95,6 +95,7 @@ export async function postStaffMessage(
           authorUserId: actor.userId ?? null,
           authorApiKeyId: actor.apiKeyId ?? null,
           authorName: actor.name,
+          publicName: actor.alias ?? actor.name,
           content,
           source: input.source,
           isInternal: internal,

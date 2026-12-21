@@ -139,6 +139,7 @@ export async function resetPassword(token: string, password: string) {
 export async function actorForUser(user: {
   id: string;
   displayName: string;
+  alias?: string | null;
 }): Promise<{ actor: Actor | null; membership: Awaited<ReturnType<typeof loadMembership>> }> {
   const membership = await loadMembership(user.id);
   if (!membership) return { actor: null, membership: null };
@@ -149,6 +150,7 @@ export async function actorForUser(user: {
       workspaceId: membership.workspaceId,
       permissions: membership.role.permissions,
       name: user.displayName,
+      ...(user.alias ? { alias: user.alias } : {}),
       userId: user.id,
     },
   };
@@ -182,10 +184,19 @@ const discordAvatar = (d: DiscordProfile) =>
 export async function upsertDiscordUser(d: DiscordProfile) {
   const avatarUrl = discordAvatar(d);
   const existing = await prisma.user.findUnique({ where: { discordId: d.id } });
-  if (existing) return prisma.user.update({ where: { id: existing.id }, data: { avatarUrl } });
+  if (existing)
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: { avatarUrl, discordUsername: d.username },
+    });
   const first = (await prisma.user.count()) === 0;
   const user = await prisma.user.create({
-    data: { discordId: d.id, displayName: d.global_name ?? d.username, avatarUrl },
+    data: {
+      discordId: d.id,
+      displayName: d.global_name ?? d.username,
+      discordUsername: d.username,
+      avatarUrl,
+    },
   });
   if (first) {
     const ws = await ensureDefaultWorkspace();
@@ -199,6 +210,20 @@ export async function upsertDiscordUser(d: DiscordProfile) {
   return user;
 }
 
+/** Unlink Discord. Refused when it is the only way to sign in, so the account is never locked out. */
+export async function unlinkDiscord(userId: string) {
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!u.passwordHash)
+    throw new AppError(
+      "bad_request",
+      "Set a password before unlinking Discord (it is your only sign-in)",
+    );
+  await prisma.user.update({
+    where: { id: userId },
+    data: { discordId: null, discordUsername: null },
+  });
+}
+
 /** Explicitly link Discord to the account that is currently signed in. */
 export async function linkDiscord(userId: string, d: DiscordProfile) {
   const taken = await prisma.user.findUnique({ where: { discordId: d.id } });
@@ -206,6 +231,6 @@ export async function linkDiscord(userId: string, d: DiscordProfile) {
     throw new AppError("conflict", "This Discord account is linked to another user");
   await prisma.user.update({
     where: { id: userId },
-    data: { discordId: d.id, avatarUrl: discordAvatar(d) },
+    data: { discordId: d.id, discordUsername: d.username, avatarUrl: discordAvatar(d) },
   });
 }

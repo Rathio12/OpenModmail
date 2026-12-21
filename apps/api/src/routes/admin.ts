@@ -400,6 +400,13 @@ export async function adminRoutes(app: FastifyInstance) {
         retentionDays: z.number().int().min(0).max(3650).optional(),
         welcomeMessage: z.string().max(1000).optional(),
         closeMessage: z.string().max(1000).optional(),
+        botStatus: z
+          .object({
+            state: z.enum(["online", "idle", "dnd", "invisible"]),
+            activity: z.enum(["custom", "playing", "watching", "listening", "competing"]),
+            text: z.string().trim().max(128),
+          })
+          .optional(),
       })
       .optional(),
     branding: z
@@ -433,7 +440,7 @@ export async function adminRoutes(app: FastifyInstance) {
         select: { id: true, name: true, slug: true, settings: true, branding: true },
       });
       await audit(a, "settings.updated", a.workspaceId, { keys: Object.keys(b) });
-      if (b.branding)
+      if (b.branding || b.settings?.botStatus)
         await emitEvent({
           type: "workspace.branding_updated",
           workspaceId: a.workspaceId,

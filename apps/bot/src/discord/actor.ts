@@ -15,7 +15,7 @@ export async function buildActor(member: GuildMember, workspaceId: string): Prom
           select: { permissions: true },
         })
       : Promise.resolve([]),
-    prisma.user.findUnique({ where: { discordId: member.id }, select: { id: true } }),
+    prisma.user.findUnique({ where: { discordId: member.id }, select: { id: true, alias: true } }),
   ]);
   return {
     kind: "discord",
@@ -24,5 +24,6 @@ export async function buildActor(member: GuildMember, workspaceId: string): Prom
     name: member.displayName,
     permissions: unionPermissions(roles.map((r) => r.permissions)),
     ...(user ? { userId: user.id } : {}),
+    ...(user?.alias ? { alias: user.alias } : {}),
   };
 }

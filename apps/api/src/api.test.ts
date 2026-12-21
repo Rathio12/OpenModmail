@@ -148,6 +148,52 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(claimed.map((m) => m.content)).toEqual(["hello"]);
   });
 
+  it("hidden name: customers see the alias, staff see the real name, alias survives partial profile updates", async () => {
+    const owner = await register("owner@example.com", "Real Name");
+    const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;
+    const { ticketId } = await seedTicket(ws);
+
+    const set = await call(owner, "PATCH", "/auth/profile", {
+      displayName: "Real Name",
+      alias: "Support Team",
+    });
+    expect(set.json().user.alias).toBe("Support Team");
+    // A client that omits the alias key must not clear it.
+    const keep = await call(owner, "PATCH", "/auth/profile", { displayName: "Real Name" });
+    expect(keep.json().user.alias).toBe("Support Team");
+
+    const reply = await call(owner, "POST", `/tickets/${ticketId}/reply`, { content: "hi" });
+    expect(reply.json().authorName).toBe("Real Name");
+    expect(reply.json().publicName).toBe("Support Team");
+    const [delivered] = await core.claimPendingDeliveries(10);
+    expect(delivered?.publicName).toBe("Support Team");
+
+    const cleared = await call(owner, "PATCH", "/auth/profile", {
+      displayName: "Real Name",
+      alias: "",
+    });
+    expect(cleared.json().user.alias).toBeNull();
+    const after = await call(owner, "POST", `/tickets/${ticketId}/reply`, { content: "again" });
+    expect(after.json().publicName).toBe("Real Name");
+  });
+
+  it("refuses to unlink Discord when it is the only sign-in", async () => {
+    const owner = await register("owner@example.com");
+    const me = (await call(owner, "GET", "/auth/me")).json().user.id as string;
+    await db.prisma.user.update({
+      where: { id: me },
+      data: { discordId: "999", discordUsername: "ann" },
+    });
+    expect((await call(owner, "DELETE", "/auth/discord")).statusCode).toBe(200);
+    expect((await call(owner, "GET", "/auth/me")).json().user.discordUsername).toBeNull();
+
+    await db.prisma.user.update({
+      where: { id: me },
+      data: { discordId: "999", discordUsername: "ann", passwordHash: null },
+    });
+    expect((await call(owner, "DELETE", "/auth/discord")).statusCode).toBe(400);
+  });
+
   it("deduplicates customer messages delivered twice", async () => {
     const owner = await register("owner@example.com");
     const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;

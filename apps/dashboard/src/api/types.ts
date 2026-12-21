@@ -33,6 +33,9 @@ export interface SessionUser {
   displayName: string;
   avatarUrl: string | null;
   discordLinked: boolean;
+  discordUsername: string | null;
+  /** Optional hidden name customers see instead of the display name. */
+  alias: string | null;
   preferences: UserPreferences;
 }
 
@@ -168,6 +171,8 @@ export interface Message {
   authorCustomerId: string | null;
   authorApiKeyId: string | null;
   authorName: string | null;
+  /** The name the customer saw (hidden alias or real name). Null on older messages. */
+  publicName: string | null;
   content: string;
   source: MessageSource;
   isInternal: boolean;
@@ -227,6 +232,8 @@ export interface StaffMember {
     email: string | null;
     avatarUrl: string | null;
     discordId: string | null;
+    discordUsername: string | null;
+    alias: string | null;
     lastSeenAt: ISODate | null;
     isActive: boolean;
   };
@@ -386,6 +393,11 @@ export interface WorkspaceSettings {
     retentionDays?: number;
     welcomeMessage?: string;
     closeMessage?: string;
+    botStatus?: {
+      state: "online" | "idle" | "dnd" | "invisible";
+      activity: "custom" | "playing" | "watching" | "listening" | "competing";
+      text: string;
+    };
   };
   branding: {
     name?: string;

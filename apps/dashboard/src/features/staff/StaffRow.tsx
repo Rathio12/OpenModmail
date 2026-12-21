@@ -46,7 +46,10 @@ export function StaffRow({
               {name}
               {isSelf && " (you)"}
             </span>
-            <span className={styles.sub}>{member.user.email ?? "No email"}</span>
+            <span className={styles.sub}>
+              {member.user.email ?? "No email"}
+              {member.user.alias && ` · shown to customers as “${member.user.alias}”`}
+            </span>
           </div>
         </div>
       </td>
@@ -90,7 +93,11 @@ export function StaffRow({
         {member.user.lastSeenAt ? timeAgo(member.user.lastSeenAt) : "Never"}
       </td>
       <td>
-        {member.user.discordId ? <Badge tone="success">Linked</Badge> : <Badge>Not linked</Badge>}
+        {member.user.discordId ? (
+          <Badge tone="success">{member.user.discordUsername ?? "Linked"}</Badge>
+        ) : (
+          <Badge>Not linked</Badge>
+        )}
       </td>
       <td>
         <div className={styles.rowActions}>

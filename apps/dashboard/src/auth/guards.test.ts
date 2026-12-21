@@ -68,6 +68,8 @@ const signedIn = (permissions: AuthValue["permissions"]) =>
       email: null,
       avatarUrl: null,
       discordLinked: false,
+      discordUsername: null,
+      alias: null,
       preferences: {},
     },
   });

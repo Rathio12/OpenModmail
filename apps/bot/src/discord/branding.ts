@@ -2,6 +2,8 @@ import { prisma } from "@openmodmail/database";
 import { type Client, Routes } from "discord.js";
 import { type Branding, imageHash, parseBranding } from "../logic/branding";
 import { isHttpUrl, MAX_IMAGE_BYTES, sniffImage, toDataUri } from "../logic/image";
+import { ActivityType } from "discord.js";
+import { type BotStatus, parseStatus, renderStatusText } from "../logic/status";
 import { log } from "../log";
 import type { BotContext } from "./context";
 
@@ -37,9 +39,60 @@ async function applyImages(client: Client<true>, b: Branding): Promise<void> {
   }
 }
 
+const ACTIVITY_TYPES = {
+  custom: ActivityType.Custom,
+  playing: ActivityType.Playing,
+  watching: ActivityType.Watching,
+  listening: ActivityType.Listening,
+  competing: ActivityType.Competing,
+} as const;
+
+/** Set the bot's presence from workspace.settings.botStatus ("Status RPC": text, not Rich Presence). */
+export async function applyStatus(ctx: BotContext): Promise<void> {
+  const client = ctx.client;
+  if (!client.isReady()) return;
+  const ws = await prisma.workspace.findUnique({
+    where: { id: ctx.workspaceId },
+    select: { settings: true },
+  });
+  const raw = (ws?.settings as { botStatus?: unknown } | null)?.botStatus;
+  const status: BotStatus = parseStatus(raw);
+  const open = await prisma.ticket.count({
+    where: { workspaceId: ctx.workspaceId, status: { not: "CLOSED" } },
+  });
+  const text = renderStatusText(status.text, { open, servers: client.guilds.cache.size });
+  client.user.setPresence({
+    status: status.state,
+    activities: text
+      ? [
+          status.activity === "custom"
+            ? { name: "Custom Status", type: ActivityType.Custom, state: text }
+            : { name: text, type: ACTIVITY_TYPES[status.activity] },
+        ]
+      : [],
+  });
+}
+
+let statusTimer: NodeJS.Timeout | undefined;
+/** Refresh now and every 10 minutes so {open} stays roughly current. */
+export function startStatus(ctx: BotContext): void {
+  const run = () =>
+    void applyStatus(ctx).catch((e: unknown) =>
+      log.warn(`status update failed: ${e instanceof Error ? e.message : "unknown"}`),
+    );
+  run();
+  statusTimer = setInterval(run, 10 * 60_000);
+}
+export function stopStatus(): void {
+  if (statusTimer) clearInterval(statusTimer);
+}
+
 export async function applyBranding(ctx: BotContext): Promise<void> {
   const client = ctx.client;
   if (!client.isReady()) return;
+  await applyStatus(ctx).catch((e: unknown) =>
+    log.warn(`status update failed: ${e instanceof Error ? e.message : "unknown"}`),
+  );
   const ws = await prisma.workspace.findUnique({
     where: { id: ctx.workspaceId },
     select: { branding: true },

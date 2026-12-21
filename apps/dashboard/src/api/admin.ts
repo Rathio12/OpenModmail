@@ -5,9 +5,11 @@ import type {
   AuditEntry,
   Category,
   CreatedApiKey,
+  CreatedWebhook,
   Customer,
   CustomerDetail,
   CustomerListItem,
+  IntegrationsResponse,
   Overview,
   Paginated,
   RolesResponse,
@@ -15,6 +17,7 @@ import type {
   StaffMember,
   Team,
   Trends,
+  WebhookDelivery,
   WebhookInfo,
   WorkspaceSettings,
 } from "./types";
@@ -55,6 +58,17 @@ export const deleteRole = (id: string) =>
 
 // categories
 export const listCategories = () => api<Category[]>("/categories");
+export interface CategoryInput {
+  name: string;
+  description?: string;
+  formFields?: Category["formFields"];
+}
+export const createCategory = (b: CategoryInput) =>
+  api<Category>("/categories", { method: "POST", body: b });
+export const updateCategory = (id: string, b: Partial<CategoryInput>) =>
+  api<{ ok: true }>(`/categories/${enc(id)}`, { method: "PATCH", body: b });
+export const deleteCategory = (id: string) =>
+  api<{ ok: true }>(`/categories/${enc(id)}`, { method: "DELETE" });
 
 // analytics, audit
 export const getOverview = () => api<Overview>("/analytics/overview");
@@ -74,6 +88,22 @@ export const createApiKey = (b: { name: string; scopes: string[] }) =>
 export const revokeApiKey = (id: string) =>
   api<{ ok: true }>(`/api-keys/${enc(id)}`, { method: "DELETE" });
 export const listWebhooks = () => api<{ webhooks: WebhookInfo[]; events: string[] }>("/webhooks");
+export const createWebhook = (b: { url: string; events: string[] }) =>
+  api<CreatedWebhook>("/webhooks", { method: "POST", body: b });
+export const updateWebhook = (
+  id: string,
+  b: { url?: string; events?: string[]; active?: boolean },
+) => api<{ ok: true }>(`/webhooks/${enc(id)}`, { method: "PATCH", body: b });
+export const deleteWebhook = (id: string) =>
+  api<{ ok: true }>(`/webhooks/${enc(id)}`, { method: "DELETE" });
+export const listWebhookDeliveries = (id: string) =>
+  api<WebhookDelivery[]>(`/webhooks/${enc(id)}/deliveries`);
+
+export const getIntegrations = () => api<IntegrationsResponse>("/integrations");
+export const updateGuild = (
+  id: string,
+  b: { ticketCategoryId?: string | null; roleMappings?: Record<string, string> },
+) => api<{ ok: true }>(`/guilds/${enc(id)}`, { method: "PATCH", body: b });
 
 // settings
 export const getSettings = () => api<WorkspaceSettings>("/settings");

@@ -344,6 +344,39 @@ export interface WebhookInfo {
   active: boolean;
   createdAt: ISODate;
 }
+export interface CreatedWebhook extends WebhookInfo {
+  secret: string;
+}
+export interface WebhookDelivery {
+  id: string;
+  event: string;
+  status: string;
+  attempts: number;
+  responseCode: number | null;
+  lastError: string | null;
+  createdAt: ISODate;
+}
+export interface IntegrationStatus {
+  type: string;
+  status: string;
+  lastError: string | null;
+  updatedAt: ISODate;
+}
+export interface GuildLink {
+  id: string;
+  guildId: string;
+  guildName: string | null;
+  ticketCategoryId: string | null;
+  /** Discord role id -> OpenModmail role id */
+  roleMappings: Record<string, string>;
+}
+export interface IntegrationsResponse {
+  integrations: IntegrationStatus[];
+  guilds: GuildLink[];
+  apiKeys: number;
+  webhooks: number;
+  discordConfigured: boolean;
+}
 export interface WorkspaceSettings {
   id: string;
   name: string;

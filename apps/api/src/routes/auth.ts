@@ -142,17 +142,19 @@ export async function authRoutes(app: FastifyInstance) {
     },
     async (req) => {
       const { email: addr } = parse(forgotBody, req.body);
-      const token = await createPasswordReset(addr);
-      if (token) {
-        const link = `${env.APP_URL}/reset-password?token=${token}`;
+      // Run in the background so response time does not reveal whether the account exists.
+      void (async () => {
         try {
+          const token = await createPasswordReset(addr);
+          if (!token) return;
+          const link = `${env.APP_URL}/reset-password?token=${token}`;
           const sent = await sendPasswordReset(env, addr, link);
           // Without SMTP the operator can copy the link from the server log.
           if (!sent) req.log.warn(`SMTP not configured. Password reset link for ${addr}: ${link}`);
         } catch (e) {
-          req.log.error(e, "failed to send password reset email");
+          req.log.error(e, "password reset request failed");
         }
-      }
+      })();
       return { ok: true }; // identical response whether or not the account exists
     },
   );

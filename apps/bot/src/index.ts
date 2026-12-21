@@ -4,6 +4,7 @@ import { ChannelType, Client, Events, GatewayIntentBits, Partials } from "discor
 import { loadConfig } from "./config";
 import { loadChannelCache } from "./discord/channelCache";
 import { applyBranding, cancelBranding } from "./discord/branding";
+import { handleCategorySelect, handleFormSubmit } from "./discord/categories";
 import { handleCommand, registerGuildCommands } from "./discord/commands";
 import type { BotContext } from "./discord/context";
 import { startDeliveryWorker } from "./discord/delivery";
@@ -90,6 +91,8 @@ async function main(): Promise<void> {
 
   bot.on(Events.InteractionCreate, (interaction) => {
     if (interaction.isChatInputCommand()) void handleCommand(ctx, interaction);
+    else if (interaction.isStringSelectMenu()) void handleCategorySelect(ctx, interaction);
+    else if (interaction.isModalSubmit()) void handleFormSubmit(ctx, interaction);
   });
 
   bot.on(Events.Error, (e) => log.error("discord client error", e));

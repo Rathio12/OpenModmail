@@ -37,6 +37,7 @@ import {
   updateRole,
   updateWebhook,
 } from "@openmodmail/core";
+import { listIntegrations } from "@openmodmail/integrations";
 import { requireActor } from "../app";
 import { doc, pageParams, parse } from "../lib/http";
 import { hashPassword } from "../auth/passwords";
@@ -460,6 +461,7 @@ export async function adminRoutes(app: FastifyInstance) {
       return {
         integrations,
         guilds,
+        catalog: listIntegrations(),
         apiKeys: keys,
         webhooks: hooks,
         discordConfigured: Boolean(app.env.DISCORD_TOKEN),

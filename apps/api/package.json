@@ -17,6 +17,7 @@
     "@openmodmail/config": "workspace:*",
     "@openmodmail/core": "workspace:*",
     "@openmodmail/database": "workspace:*",
+    "@openmodmail/integrations": "workspace:*",
     "@openmodmail/permissions": "workspace:*",
     "@openmodmail/shared": "workspace:*",
     "argon2": "^0.41.1",

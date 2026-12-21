@@ -59,6 +59,9 @@ importers:
       '@openmodmail/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@openmodmail/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@openmodmail/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions
@@ -195,6 +198,12 @@ importers:
       prisma:
         specifier: ^6.0.0
         version: 6.19.3(typescript@5.9.3)
+
+  packages/integrations:
+    dependencies:
+      '@openmodmail/permissions':
+        specifier: workspace:*
+        version: link:../permissions
 
   packages/permissions: {}
 

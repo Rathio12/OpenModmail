@@ -1,0 +1,47 @@
+OpenModmail License (Attribution, No-Resale)
+
+Copyright (c) 2026 OpenModmail contributors
+Project home: https://github.com/Rathio12/OpenModmail
+
+1. PERMISSION
+You may use, copy, modify, run, host and distribute this software, free of
+charge, for any purpose, including commercial purposes. You are free to earn
+money from communities, services, products, support or other work that you
+build with or run on top of this software.
+
+2. CONDITIONS
+a) Attribution. Every copy, fork, modified version or derivative work, and any
+   public deployment of it, must give clear credit to the original project:
+   "Based on OpenModmail - https://github.com/Rathio12/OpenModmail".
+   Credit must appear in the README (or equivalent main documentation) and in a
+   visible place in the running product (for example an About, Credits or footer
+   section). Credit must point to this repository only.
+b) Keep this license. This license text and the copyright notice must be
+   included in all copies and substantial portions of the software.
+c) No resale. You may not sell, resell, sublicense for a fee, or otherwise
+   charge for the software itself, or for a modified version of it, as a product
+   (for example paid downloads, paid license keys, or marketplace listings of the
+   code). Charging for services, custom work, support, hosting you operate, or
+   products you build using the software is allowed; charging for the software
+   as such is not.
+
+3. CONTRIBUTIONS
+Contributions are welcome through forks and pull requests. Fork the repository
+and commit your own work. The maintainers cannot guarantee that any idea or
+change will be merged, and are under no obligation to accept, credit in code,
+or maintain any contribution. By submitting a pull request you agree that your
+contribution may be distributed under this license.
+
+4. NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+5. TERMINATION
+If you breach section 2, your permission under this license ends until you
+correct the breach (for example by adding the required credit or stopping the
+resale).

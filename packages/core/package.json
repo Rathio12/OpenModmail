@@ -1,0 +1,17 @@
+{
+  "name": "@openmodmail/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openmodmail/database": "workspace:*",
+    "@openmodmail/permissions": "workspace:*",
+    "@openmodmail/shared": "workspace:*",
+    "ioredis": "^5.4.0"
+  }
+}

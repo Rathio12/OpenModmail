@@ -1,0 +1,253 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+
+// Runs only against a dedicated database whose name ends in _test (the suite truncates all tables).
+const url = process.env.TEST_DATABASE_URL ?? "";
+const enabled = /_test(\?|$)/.test(url);
+
+describe.skipIf(!enabled)("API integration", () => {
+  let app: FastifyInstance;
+  let core: typeof import("@openmodmail/core");
+  let db: typeof import("@openmodmail/database");
+
+  beforeAll(async () => {
+    process.env.DATABASE_URL = url;
+    process.env.NODE_ENV = "test";
+    core = await import("@openmodmail/core");
+    db = await import("@openmodmail/database");
+    const { buildApp } = await import("./app");
+    const { loadEnv } = await import("@openmodmail/config");
+    app = await buildApp(
+      loadEnv({
+        ...process.env,
+        NODE_ENV: "test",
+        DATABASE_URL: url,
+        UPLOAD_DIR: "./.local/test-uploads",
+        REGISTRATION_ENABLED: "true",
+      }),
+    );
+  });
+  afterAll(async () => {
+    await app?.close();
+    await db?.prisma.$disconnect();
+  });
+  beforeEach(async () => {
+    const tables = await db.prisma.$queryRaw<
+      { tablename: string }[]
+    >`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;
+    await db.prisma.$executeRawUnsafe(
+      `TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`,
+    );
+  });
+
+  type Sess = { cookie: string; csrf: string };
+  async function register(email: string, name = "User"): Promise<Sess> {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/register",
+      payload: { email, password: "correct-horse-battery", displayName: name },
+    });
+    expect(res.statusCode).toBe(201);
+    const cookie = String(res.headers["set-cookie"]).split(";")[0] ?? "";
+    return { cookie, csrf: res.json().csrfToken };
+  }
+  const call = (
+    s: Sess,
+    method: "GET" | "POST" | "PATCH" | "DELETE",
+    url: string,
+    payload?: object,
+    headers: Record<string, string> = {},
+  ) =>
+    app.inject({
+      method,
+      url: `/api/v1${url}`,
+      payload,
+      headers: { cookie: s.cookie, "x-csrf-token": s.csrf, ...headers },
+    });
+
+  async function seedTicket(workspaceId: string) {
+    const customer = await core.upsertCustomer(workspaceId, {
+      discordId: "111",
+      username: "alice",
+    });
+    const r = await core.receiveCustomerMessage({
+      workspaceId,
+      customerId: customer.id,
+      content: "help me",
+      idempotencyKey: "discord:m1",
+    });
+    return { customer, ...r };
+  }
+
+  it("first account becomes owner, second has no workspace access", async () => {
+    const owner = await register("owner@example.com", "Owner");
+    const me = await call(owner, "GET", "/auth/me");
+    expect(me.json().role.systemKey).toBe("OWNER");
+    const second = await register("second@example.com", "Second");
+    const me2 = await call(second, "GET", "/auth/me");
+    expect(me2.json().permissions).toEqual([]);
+    expect((await call(second, "GET", "/tickets")).statusCode).toBe(403);
+  });
+
+  it("requires authentication and CSRF for cookie sessions", async () => {
+    expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
+    const owner = await register("owner@example.com");
+    const noCsrf = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/logout",
+      headers: { cookie: owner.cookie },
+    });
+    expect(noCsrf.statusCode).toBe(403);
+    const badOrigin = await call(owner, "POST", "/auth/logout", undefined, {
+      origin: "https://evil.example",
+    });
+    expect(badOrigin.statusCode).toBe(403);
+    expect((await call(owner, "POST", "/auth/logout")).statusCode).toBe(200);
+    expect((await call(owner, "GET", "/auth/me")).statusCode).toBe(401); // session revoked
+  });
+
+  it("locks an account after repeated failed logins", async () => {
+    await register("owner@example.com");
+    for (let i = 0; i < 5; i++) {
+      const r = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        payload: { email: "owner@example.com", password: "wrong-password-1" },
+      });
+      expect(r.statusCode).toBe(401);
+    }
+    const locked = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { email: "owner@example.com", password: "correct-horse-battery" },
+    });
+    expect(locked.statusCode).toBe(429);
+  });
+
+  it("replies are idempotent and internal notes are never queued for delivery", async () => {
+    const owner = await register("owner@example.com");
+    const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;
+    const { ticketId } = await seedTicket(ws);
+
+    const key = { "idempotency-key": "retry-key-0001" };
+    const a = await call(owner, "POST", `/tickets/${ticketId}/reply`, { content: "hello" }, key);
+    const b = await call(owner, "POST", `/tickets/${ticketId}/reply`, { content: "hello" }, key);
+    expect(a.statusCode).toBe(201);
+    expect(b.statusCode).toBe(200);
+    expect(b.json().id).toBe(a.json().id);
+    expect(await db.prisma.message.count({ where: { ticketId, authorType: "STAFF" } })).toBe(1);
+    expect(a.json().deliveryStatus).toBe("PENDING");
+
+    const note = await call(owner, "POST", `/tickets/${ticketId}/reply`, {
+      content: "secret",
+      internal: true,
+    });
+    expect(note.json().deliveryStatus).toBe("NOT_APPLICABLE");
+    const claimed = await core.claimPendingDeliveries(10);
+    expect(claimed.map((m) => m.content)).toEqual(["hello"]);
+  });
+
+  it("deduplicates customer messages delivered twice", async () => {
+    const owner = await register("owner@example.com");
+    const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;
+    const first = await seedTicket(ws);
+    const again = await core.receiveCustomerMessage({
+      workspaceId: ws,
+      customerId: first.customer.id,
+      content: "help me",
+      idempotencyKey: "discord:m1",
+    });
+    expect(again.duplicate).toBe(true);
+    expect(await db.prisma.message.count()).toBe(1);
+  });
+
+  it("viewer role is read-only and cannot escalate", async () => {
+    const owner = await register("owner@example.com");
+    const me = (await call(owner, "GET", "/auth/me")).json();
+    const { ticketId } = await seedTicket(me.workspace.id);
+    const viewerRole = await db.prisma.role.findFirstOrThrow({
+      where: { workspaceId: me.workspace.id, systemKey: "VIEWER" },
+    });
+    const viewer = await register("viewer@example.com", "Viewer");
+    const vId = (await call(viewer, "GET", "/auth/me")).json().user.id;
+    await db.prisma.membership.create({
+      data: { userId: vId, workspaceId: me.workspace.id, roleId: viewerRole.id },
+    });
+
+    expect((await call(viewer, "GET", `/tickets/${ticketId}`)).statusCode).toBe(200);
+    expect(
+      (await call(viewer, "POST", `/tickets/${ticketId}/reply`, { content: "x" })).statusCode,
+    ).toBe(403);
+    expect((await call(viewer, "POST", `/tickets/${ticketId}/close`)).statusCode).toBe(403);
+    expect(
+      (await call(viewer, "POST", "/roles", { name: "Evil", permissions: ["staff.manage"] }))
+        .statusCode,
+    ).toBe(403);
+    expect(
+      (await call(viewer, "POST", "/api-keys", { name: "k", scopes: ["tickets.read"] })).statusCode,
+    ).toBe(403);
+  });
+
+  it("API keys are scoped and tenant-isolated", async () => {
+    const owner = await register("owner@example.com");
+    const me = (await call(owner, "GET", "/auth/me")).json();
+    const { ticketId } = await seedTicket(me.workspace.id);
+    const created = await call(owner, "POST", "/api-keys", {
+      name: "reader",
+      scopes: ["tickets.read"],
+    });
+    expect(created.statusCode).toBe(201);
+    const bearer = { authorization: `Bearer ${created.json().key}` };
+
+    expect(
+      (await app.inject({ method: "GET", url: `/api/v1/tickets/${ticketId}`, headers: bearer }))
+        .statusCode,
+    ).toBe(200);
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: `/api/v1/tickets/${ticketId}/reply`,
+          headers: bearer,
+          payload: { content: "x" },
+        })
+      ).statusCode,
+    ).toBe(403);
+    expect(
+      (
+        await app.inject({
+          method: "GET",
+          url: "/api/v1/tickets",
+          headers: { authorization: "Bearer omk_bad_key" },
+        })
+      ).statusCode,
+    ).toBe(401);
+
+    // A ticket in another workspace is invisible even with a valid id.
+    const other = await db.prisma.workspace.create({ data: { name: "Other", slug: "other" } });
+    const c2 = await core.upsertCustomer(other.id, { discordId: "222", username: "bob" });
+    const t2 = await core.createTicket(other.id, { customerId: c2.id, subject: "x" });
+    expect(
+      (await app.inject({ method: "GET", url: `/api/v1/tickets/${t2.id}`, headers: bearer }))
+        .statusCode,
+    ).toBe(404);
+
+    await call(owner, "DELETE", `/api-keys/${created.json().id}`);
+    expect(
+      (await app.inject({ method: "GET", url: "/api/v1/tickets", headers: bearer })).statusCode,
+    ).toBe(401);
+  });
+
+  it("claim is atomic and ticket numbers are sequential", async () => {
+    const owner = await register("owner@example.com");
+    const ws = (await call(owner, "GET", "/auth/me")).json().workspace.id as string;
+    const { ticketId } = await seedTicket(ws);
+    expect((await call(owner, "POST", `/tickets/${ticketId}/claim`)).statusCode).toBe(200);
+    expect((await call(owner, "POST", `/tickets/${ticketId}/claim`)).statusCode).toBe(409);
+    const c = await core.upsertCustomer(ws, { discordId: "333", username: "carol" });
+    const nums = await Promise.all(
+      [1, 2, 3].map(() => core.createTicket(ws, { customerId: c.id, subject: "s" })),
+    );
+    expect(new Set(nums.map((t) => t.number)).size).toBe(3);
+  });
+});

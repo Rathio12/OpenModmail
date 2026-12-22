@@ -70,7 +70,7 @@ const event = (id: string) =>
   }) as never;
 
 describe("mirror: channel for open tickets that have none", () => {
-  const send = vi.fn(async () => undefined);
+  const send = vi.fn(async (...args: unknown[]) => void args);
   beforeEach(() => {
     vi.clearAllMocks();
     channelApi.createTicketChannel.mockResolvedValue({ id: "ch1", send });

@@ -14,10 +14,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
 
-const MARKER = "Original project by Rathio12";
+const MARKER = "Original project by " + "Rathio12"; // split so this file does not match itself twice
 const HEADER_LINES = [
   "OpenModmail",
-  "Original project by Rathio12",
+  MARKER,
   "Repository: https://github.com/Rathio12/OpenModmail",
   "",
   "Copyright (c) 2026 Rathio12",

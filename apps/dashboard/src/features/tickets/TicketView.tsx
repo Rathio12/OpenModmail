@@ -20,13 +20,13 @@ export function TicketView({ ticketId, backSlot }: { ticketId: string; backSlot?
   const ticket = useTicket(ticketId);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  if (ticket.isPending) return <LoadingBlock label="Loading ticket" />;
+  if (ticket.isPending) return <LoadingBlock label="Loading thread" />;
   if (ticket.isError)
     return (
       <ErrorBlock
         error={ticket.error}
         onRetry={() => void ticket.refetch()}
-        title="Couldn’t load this ticket"
+        title="Couldn’t load this thread"
       />
     );
 
@@ -39,7 +39,7 @@ export function TicketView({ ticketId, backSlot }: { ticketId: string; backSlot?
       />
       <aside
         className={cx(styles.side, detailsOpen && styles.sideOpen)}
-        aria-label="Ticket details"
+        aria-label="Thread details"
       >
         <TicketDetails ticket={ticket.data} />
       </aside>

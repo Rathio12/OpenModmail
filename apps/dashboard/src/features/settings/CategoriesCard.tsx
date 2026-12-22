@@ -37,7 +37,7 @@ export function CategoriesCard() {
     <Card padded={false}>
       <div className={styles.toolbar} style={{ padding: "var(--space-4) var(--space-4) 0" }}>
         <h2 className="text-md" style={{ margin: 0, flex: 1 }}>
-          Ticket categories
+          Thread categories
         </h2>
         {manage && (
           <Button
@@ -110,7 +110,7 @@ export function CategoriesCard() {
         open={target !== null}
         danger
         title={`Delete ${target?.name ?? "category"}?`}
-        description="Existing tickets keep their history but lose this category."
+        description="Existing threads keep their history but lose this category."
         confirmLabel="Delete category"
         loading={remove.isPending}
         onConfirm={() => target && remove.mutate(target.id)}

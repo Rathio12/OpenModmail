@@ -71,7 +71,7 @@ export function MessageList({
         <EmptyState
           icon={<MessageSquare size={20} />}
           title="No messages yet"
-          description="Messages in this ticket will appear here."
+          description="Messages in this thread will appear here."
         />
       </div>
     );

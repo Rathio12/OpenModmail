@@ -4,11 +4,11 @@ OpenModmail stores its data in three named Docker volumes:
 
 | Volume                   | Contents                                      | Mounted in                               |
 | ------------------------ | --------------------------------------------- | ---------------------------------------- |
-| `openmail_postgres_data` | Tickets, messages, customers, staff, settings | `postgres` at `/var/lib/postgresql/data` |
+| `openmail_postgres_data` | Threads, messages, customers, staff, settings | `postgres` at `/var/lib/postgresql/data` |
 | `openmail_redis_data`    | Redis append-only file                        | `redis` at `/data`                       |
 | `openmail_uploads`       | Uploaded files                                | `api` at `/app/uploads`                  |
 
-PostgreSQL holds the authoritative ticket history. Back it up regularly. Redis and uploads should be backed up too if you rely on them.
+PostgreSQL holds the authoritative thread history. Back it up regularly. Redis and uploads should be backed up too if you rely on them.
 
 All commands below run from the directory that contains `docker-compose.yml`.
 

@@ -42,7 +42,7 @@ export default function AnalyticsPage() {
     <Page wide>
       <PageHeader
         title="Analytics"
-        description="Ticket volume, response times and staff workload."
+        description="Thread volume, response times and staff workload."
         actions={
           <Select
             aria-label="Time range"
@@ -84,7 +84,7 @@ export default function AnalyticsPage() {
         <Skeleton width="100%" height={320} radius="var(--radius-lg)" />
       ) : (
         <div style={{ display: "grid", gap: "var(--space-4)", marginTop: "var(--space-4)" }}>
-          <ChartCard title="Ticket volume">
+          <ChartCard title="Thread volume">
             <LineChart
               ariaLabel={`Tickets created and closed per day over the last ${days} days`}
               labels={labels}
@@ -138,14 +138,14 @@ export default function AnalyticsPage() {
               gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
             }}
           >
-            <ChartCard title="Staff workload (open tickets)">
+            <ChartCard title="Staff workload (open threads)">
               <BarChart
                 ariaLabel="Open tickets per staff member"
                 valueLabel="Open tickets"
                 items={trends.data.workload.map((w) => ({ label: w.name, value: w.open }))}
               />
             </ChartCard>
-            <ChartCard title="Tickets by category">
+            <ChartCard title="Threads by category">
               <BarChart
                 ariaLabel="Tickets per category in the selected range"
                 valueLabel="Tickets"

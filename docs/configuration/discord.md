@@ -42,7 +42,7 @@ Replace `${APP_URL}` with the value you set in `.env`, for example `http://local
 1. On the **OAuth2** tab, open **URL Generator**.
 2. Under **Scopes**, select `bot`.
 3. Under **Bot Permissions**, select the permissions the bot needs in your server:
-   - **Manage Channels** (required: creates one private `ticket-<n>` channel per ticket and renames it when the ticket is closed)
+   - **Manage Channels** (required: creates one private `modmail-<n>` channel per thread and renames it when the thread is closed)
    - View Channels
    - Send Messages
    - Embed Links
@@ -55,7 +55,7 @@ Replace `${APP_URL}` with the value you set in `.env`, for example `http://local
 
 If the bot is already in your server, give its role **Manage Channels** under **Server Settings > Roles**, or re-open the invite URL and authorize again. Without Manage Channels the bot can still take direct messages, but no staff channels are created.
 
-If you set a ticket category, the bot also needs access to that category.
+If you set a modmail category, the bot also needs access to that category.
 
 ## 7. Map Discord roles to OpenModmail roles
 
@@ -72,13 +72,13 @@ The role matrix is described in [Permissions and roles](permissions.md).
 
 ## 8. Bot status and slash commands
 
-Under **Settings > Discord integration** you can set the bot's presence (online, idle, do not disturb, invisible), an activity type and a status text. The text accepts `{open}` (open tickets) and `{servers}` (servers the bot is in), refreshed every 10 minutes. The default is `DM me for support · {open} open tickets`. Leave the text empty to show no status line. This is a plain status line, not Discord Rich Presence.
+Under **Settings > Discord integration** you can set the bot's presence (online, idle, do not disturb, invisible), an activity type and a status text. The text accepts `{open}` (open threads) and `{servers}` (servers the bot is in), refreshed every 10 minutes. The default is `DM me for support · {open} open tickets`. Leave the text empty to show no status line. This is a plain status line, not Discord Rich Presence.
 
 Slash commands registered in each linked server:
 
 | Command     | Effect                           |
 | ----------- | -------------------------------- |
-| `/claim`    | Claim the ticket in this channel |
+| `/claim`    | Claim the thread in this channel |
 | `/unclaim`  | Release it                       |
 | `/close`    | Close it                         |
 | `/reopen`   | Reopen it                        |

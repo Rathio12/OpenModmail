@@ -78,13 +78,13 @@ The development infrastructure in `docker-compose.dev.yml` uses these values:
 | `SMTP_URL`  | unset                              | Optional SMTP connection URL (for example `smtps://user:pass@smtp.example.com:465`). When set, password-reset links are emailed. When unset, the link is written to the API log. |
 | `SMTP_FROM` | `OpenModmail <no-reply@localhost>` | From address for outgoing mail.                                                                                                                                                  |
 
-The API runs an hourly maintenance job. It auto-closes tickets that have waited on the customer longer than _Settings → General → auto-close days_, deletes closed tickets older than the retention period (0 keeps everything), and purges expired sessions, reset tokens and notifications older than 90 days.
+The API runs an hourly maintenance job. It auto-closes threads that have waited on the customer longer than _Settings → General → auto-close days_, deletes closed threads older than the retention period (0 keeps everything), and purges expired sessions, reset tokens and notifications older than 90 days.
 
 ## Discord channel setup (optional)
 
 | Variable                     | Purpose                                                                                                                                                              |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DISCORD_TICKET_CATEGORY_ID` | ID of the Discord category in which ticket channels are created. Turn on Developer Mode in Discord, right-click the category and choose Copy Channel ID.             |
+| `DISCORD_TICKET_CATEGORY_ID` | ID of the Discord category in which thread channels are created. Turn on Developer Mode in Discord, right-click the category and choose Copy Channel ID.             |
 | `DISCORD_ROLE_MAP`           | Comma-separated `<discordRoleId>:<ROLE>` pairs, where `ROLE` is `OWNER`, `ADMIN`, `STAFF` or `VIEWER`. Example: `111111111111111111:ADMIN,222222222222222222:STAFF`. |
 
 These are applied when the bot starts or joins a server, and only where the dashboard has no value yet, so settings you change in **Discord integration** are never overwritten.

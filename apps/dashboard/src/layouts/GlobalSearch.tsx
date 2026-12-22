@@ -50,8 +50,8 @@ export function GlobalSearch() {
         type="search"
         size="sm"
         leftIcon={<Search size={14} />}
-        placeholder="Search tickets…  ( / )"
-        aria-label="Search tickets"
+        placeholder="Search threads…  ( / )"
+        aria-label="Search threads"
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />

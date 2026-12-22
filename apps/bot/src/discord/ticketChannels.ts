@@ -29,7 +29,7 @@ const STAFF_ALLOW = [
   PermissionFlagsBits.EmbedLinks,
 ];
 
-/** Create `ticket-<n>` in the first linked guild that has a ticket category and save it on the ticket. */
+/** Create `modmail-<n>` in the first linked guild that has a ticket category and save it on the ticket. */
 export async function createTicketChannel(
   ctx: BotContext,
   ticketId: string,

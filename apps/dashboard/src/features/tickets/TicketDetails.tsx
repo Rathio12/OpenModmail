@@ -91,7 +91,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
         </div>
       </Section>
 
-      <Section title="Ticket">
+      <Section title="Thread">
         <div className={styles.fields}>
           <Field label="Status">
             <Select
@@ -218,7 +218,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
                 leftIcon={<CheckCircle2 size={14} />}
                 onClick={() => setConfirmClose(true)}
               >
-                Close ticket
+                Close thread
               </Button>
             ))}
         </div>
@@ -279,8 +279,8 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
 
       <ConfirmDialog
         open={confirmClose}
-        title={`Close ticket #${ticket.number}?`}
-        description="The customer’s Discord thread stays linked. You can reopen the ticket at any time."
+        title={`Close thread #${ticket.number}?`}
+        description="The customer’s Discord thread stays linked. You can reopen the thread at any time."
         confirmLabel="Close ticket"
         danger
         loading={a.close.isPending}

@@ -67,7 +67,7 @@ Never edit an existing migration that has been merged. Add a new one instead.
 
 - **TypeScript strict.** Avoid `any`. ESLint enforces `no-explicit-any`.
 - **Core stays framework-free.** `packages/core` must not import discord.js or React.
-- **Adapters are thin.** Bot handlers, API routes, and dashboard components call core services. Ticket logic does not belong in Discord event handlers.
+- **Adapters are thin.** Bot handlers, API routes, and dashboard components call core services. Thread logic does not belong in Discord event handlers.
 - **Check permissions on the server** for every new operation, using `@openmodmail/permissions`.
 - **Use idempotency keys** for anything that can be retried, such as inbound events and writes.
 - **Keep secrets out of the repository.** Use `.env` locally and never commit it.

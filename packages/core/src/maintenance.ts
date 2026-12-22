@@ -78,7 +78,7 @@ export async function runMaintenance(now = new Date()) {
           ws.id,
           t.id,
           s.closeMessage ||
-            "Your ticket was closed because we did not hear back. Reply to open a new one.",
+            "Your modmail thread was closed because we did not hear back. Reply to open a new one.",
           true,
         );
         await emitEvent({

@@ -109,7 +109,7 @@ describe("slash commands", () => {
     core.findTicketByChannel.mockResolvedValue(null);
     const { i, calls } = interaction("close");
     await handleCommand(ctx(), i);
-    expect(JSON.stringify(calls.reply)).toContain("only works inside a ticket channel");
+    expect(JSON.stringify(calls.reply)).toContain("only works inside a modmail channel");
     expect(core.closeTicket).not.toHaveBeenCalled();
   });
 
@@ -121,7 +121,7 @@ describe("slash commands", () => {
       "t1",
     );
     expect(core.postSystemMessage).toHaveBeenCalledWith("w1", "t1", expect.any(String), true);
-    expect(JSON.stringify(calls.editReply)).toContain("Ticket closed.");
+    expect(JSON.stringify(calls.editReply)).toContain("Thread closed.");
   });
 
   it("/claim needs a linked dashboard account", async () => {
@@ -229,7 +229,7 @@ describe("ticket channels", () => {
     };
   }
 
-  it("creates ticket-<n> under the category, hidden from @everyone and open to staff roles", async () => {
+  it("creates modmail-<n> under the category, hidden from @everyone and open to staff roles", async () => {
     const { create, g } = guild();
     db.prisma.guildLink.findMany.mockResolvedValue([
       {
@@ -246,7 +246,7 @@ describe("ticket channels", () => {
       parent: string;
       permissionOverwrites: { id: string; allow?: bigint[]; deny?: bigint[] }[];
     };
-    expect(arg.name).toBe("ticket-7");
+    expect(arg.name).toBe("modmail-7");
     expect(arg.type).toBe(ChannelType.GuildText);
     expect(arg.parent).toBe("cat1");
     expect(arg.permissionOverwrites.find((o) => o.id === "g1")?.deny).toContain(
@@ -274,10 +274,10 @@ describe("ticket channels", () => {
     };
     await setChannelClosed(ch as never, 7, true);
     expect(edit).toHaveBeenCalledWith("r-staff", { SendMessages: false });
-    expect(setName.mock.calls[0]![0]).not.toBe("ticket-7");
+    expect(setName.mock.calls[0]![0]).not.toBe("modmail-7");
     await setChannelClosed(ch as never, 7, false);
     expect(edit).toHaveBeenLastCalledWith("r-staff", { SendMessages: true });
-    expect(setName).toHaveBeenLastCalledWith("ticket-7");
+    expect(setName).toHaveBeenLastCalledWith("modmail-7");
   });
 });
 

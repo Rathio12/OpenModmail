@@ -37,11 +37,11 @@ export default function TicketsPage() {
 
   return (
     <Page wide>
-      <PageHeader title="Tickets" description="All conversations, most recent activity first." />
+      <PageHeader title="Threads" description="All conversations, most recent activity first." />
       <div className="stack">
         <TicketFiltersBar value={filters} onChange={setFilters} />
         {list.isPending ? (
-          <div className="stack-sm" aria-busy="true" aria-label="Loading tickets">
+          <div className="stack-sm" aria-busy="true" aria-label="Loading threads">
             {Array.from({ length: 8 }, (_, i) => (
               <Skeleton key={i} width="100%" height={40} radius="var(--radius-md)" />
             ))}
@@ -50,13 +50,13 @@ export default function TicketsPage() {
           <ErrorBlock
             error={list.error}
             onRetry={() => void list.refetch()}
-            title="Couldn’t load tickets"
+            title="Couldn’t load threads"
           />
         ) : list.data.items.length === 0 ? (
           <EmptyState
             icon={<Ticket size={20} />}
-            title="No tickets found"
-            description="No tickets match these filters."
+            title="No threads found"
+            description="No threads match these filters."
           />
         ) : (
           <Table caption="Tickets">

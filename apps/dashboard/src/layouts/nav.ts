@@ -51,7 +51,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Overview", to: "/", icon: LayoutDashboard, end: true },
       { label: "Inbox", to: "/inbox", icon: Inbox, permission: "tickets.read" },
-      { label: "Tickets", to: "/tickets", icon: Ticket, permission: "tickets.read" },
+      { label: "Threads", to: "/tickets", icon: Ticket, permission: "tickets.read" },
       { label: "Customers", to: "/customers", icon: Users, permission: "customers.read" },
     ],
   },

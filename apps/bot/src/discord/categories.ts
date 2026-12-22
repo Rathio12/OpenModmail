@@ -74,7 +74,7 @@ export async function handleCategorySelect(
 
     pendingStore.delete(i.user.id);
     await i.update({
-      content: `Thanks! Opening your **${category.name}** ticket…`,
+      content: `Thanks! Opening your **${category.name}** thread…`,
       components: [],
     });
     await openTicket(
@@ -107,7 +107,7 @@ export async function handleFormSubmit(ctx: BotContext, i: ModalSubmitInteractio
       }
     });
     pendingStore.delete(i.user.id);
-    const notice = { content: `Thanks! Opening your **${category.name}** ticket…`, components: [] };
+    const notice = { content: `Thanks! Opening your **${category.name}** thread…`, components: [] };
     if (i.isFromMessage()) await i.update(notice);
     else await i.reply(ephemeral(notice.content));
     await openTicket(ctx, pending, pending.messages, {

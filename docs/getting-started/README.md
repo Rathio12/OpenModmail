@@ -1,6 +1,6 @@
 # Getting started
 
-OpenModmail is a self-hosted Discord modmail and support platform. Members DM your bot, staff answer from Discord, the web dashboard or the HTTP API, and each conversation becomes a ticket with a full history.
+OpenModmail is a self-hosted Discord modmail and support platform. Members DM your bot, staff answer from Discord, the web dashboard or the HTTP API, and each conversation becomes a thread with a full history.
 
 ## 1. Pick how to run it
 
@@ -23,7 +23,7 @@ Open the dashboard (default `http://localhost:8080` with Docker). The **first ac
 
 ## 5. Try it
 
-Invite the bot to a test server, set a ticket category (dashboard Discord page, or `DISCORD_TICKET_CATEGORY_ID` in `.env`), then send the bot a direct message. A ticket appears in the inbox.
+Invite the bot to a test server, set a modmail category (dashboard Discord page, or `DISCORD_TICKET_CATEGORY_ID` in `.env`), then send the bot a direct message. A thread appears in the inbox.
 
 ## Next steps
 

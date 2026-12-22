@@ -79,9 +79,9 @@ export async function postStaffMessage(
   const ticket = await prisma.ticket.findFirst({
     where: { id: ticketId, workspaceId: actor.workspaceId },
   });
-  if (!ticket) throw notFound("Ticket");
+  if (!ticket) throw notFound("Thread");
   if (ticket.status === "CLOSED" && !internal)
-    throw new AppError("conflict", "Ticket is closed. Reopen it before replying.");
+    throw new AppError("conflict", "Thread is closed. Reopen it before replying.");
 
   // Scope client-provided keys to the workspace + actor so keys can't collide across tenants.
   const key = input.idempotencyKey
@@ -247,7 +247,7 @@ export async function receiveCustomerMessage(input: {
   }
 }
 
-/** System notices (e.g. "your ticket was closed"), optionally delivered to the customer. */
+/** System notices (e.g. "your thread was closed"), optionally delivered to the customer. */
 export async function postSystemMessage(
   workspaceId: string,
   ticketId: string,
@@ -280,7 +280,7 @@ export async function listMessages(
     where: { id: ticketId, workspaceId: actor.workspaceId },
     select: { id: true },
   });
-  if (!t) throw notFound("Ticket");
+  if (!t) throw notFound("Thread");
   const limit = Math.min(200, Math.max(1, opts.limit ?? 100));
   const rows = await prisma.message.findMany({
     where: { ticketId },

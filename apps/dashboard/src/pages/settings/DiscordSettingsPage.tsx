@@ -72,7 +72,7 @@ function GuildCard({ guild, canEdit }: { guild: GuildLink; canEdit: boolean }) {
       </p>
       <div className={styles.form}>
         <Field
-          label="Ticket category ID"
+          label="Modmail category ID"
           hint="New ticket channels are created under this Discord category. Leave empty for none."
         >
           <Input
@@ -89,7 +89,7 @@ function GuildCard({ guild, canEdit }: { guild: GuildLink; canEdit: boolean }) {
             style={{ margin: "0 0 var(--space-3)", color: "var(--text-secondary)" }}
           >
             Members with a Discord role get the permissions of the OpenModmail role you map it to,
-            for replying and commands inside ticket channels.
+            for replying and commands inside modmail channels.
           </p>
           {rows.map((r, i) => (
             <div key={i} className={styles.formRow}>

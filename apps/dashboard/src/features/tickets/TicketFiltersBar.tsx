@@ -41,7 +41,7 @@ export function TicketFiltersBar({ value, onChange, compact }: Props) {
     <div
       className={compact ? styles.filtersCompact : styles.filters}
       role="search"
-      aria-label="Filter tickets"
+      aria-label="Filter threads"
     >
       <div className={styles.searchBox}>
         <Input
@@ -49,7 +49,7 @@ export function TicketFiltersBar({ value, onChange, compact }: Props) {
           size="sm"
           leftIcon={<Search size={14} />}
           placeholder="Search subject, customer, #number"
-          aria-label="Search tickets"
+          aria-label="Search threads"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />

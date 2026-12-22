@@ -101,7 +101,7 @@ export default function CustomersPage() {
               <tr>
                 <th>Customer</th>
                 <th>Discord ID</th>
-                <th className={styles.num}>Tickets</th>
+                <th className={styles.num}>Threads</th>
                 <th>Since</th>
               </tr>
             </thead>

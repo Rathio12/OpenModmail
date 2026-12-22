@@ -20,7 +20,7 @@ export default function TicketPage() {
       <TicketView
         key={ticketId}
         ticketId={ticketId}
-        backSlot={<BackLink to="/tickets" label="Back to tickets" />}
+        backSlot={<BackLink to="/tickets" label="Back to threads" />}
       />
     </div>
   );

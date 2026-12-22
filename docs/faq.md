@@ -1,10 +1,10 @@
 # FAQ
 
-**What is modmail?** A support pattern for Discord: members send a private message to a bot, and the staff team answers from a shared place. Each conversation is a ticket with a history.
+**What is modmail?** A support pattern for Discord: members send a private message to a bot, and the staff team answers from a shared place. Each conversation is a thread with a history.
 
 **Do I need Discord to try it?** No. The dashboard and API run without a bot token. The bot stays idle until `DISCORD_TOKEN` is set.
 
-**Is the bot production-ready?** The bot has unit and adapter tests (slash commands, staff channels, delivery, status), and DM tickets plus dashboard replies were confirmed on a live Discord server. Staff-channel creation and slash commands in a real server are covered by simulated tests only, so try them on a test server first. The status is tracked in [DEVELOPMENT.md](../DEVELOPMENT.md).
+**Is the bot production-ready?** The bot has unit and adapter tests (slash commands, staff channels, delivery, status), and DM threads plus dashboard replies were confirmed on a live Discord server. Staff-channel creation and slash commands in a real server are covered by simulated tests only, so try them on a test server first. The status is tracked in [DEVELOPMENT.md](../DEVELOPMENT.md).
 
 **Can members see which staff member replied?** By default they see the staff member's name. A staff member can set a **hidden name** in **Profile**; members then see that name instead, including for replies sent from Discord. Your team always sees the real name.
 

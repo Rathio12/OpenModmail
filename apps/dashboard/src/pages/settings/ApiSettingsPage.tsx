@@ -134,7 +134,7 @@ export default function ApiSettingsPage() {
     <Page>
       <PageHeader
         title="API management"
-        description="Keys for external apps to read tickets and reply through the REST API."
+        description="Keys for external apps to read threads and reply through the REST API."
         actions={
           manage && (
             <Button

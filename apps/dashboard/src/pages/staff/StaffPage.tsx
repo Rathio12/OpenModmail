@@ -68,7 +68,7 @@ export default function StaffPage() {
               <th>Member</th>
               <th>Role</th>
               <th>Team</th>
-              <th className={styles.num}>Open tickets</th>
+              <th className={styles.num}>Open threads</th>
               <th>Last seen</th>
               <th>Discord</th>
               <th>

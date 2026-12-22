@@ -100,9 +100,9 @@ function OverviewData() {
         ))}
       </div>
       <div className={styles.columns}>
-        <Card title="Recent activity" description="Latest ticket events" padded={false}>
+        <Card title="Recent activity" description="Latest thread events" padded={false}>
           {o.recentActivity.length === 0 ? (
-            <EmptyState title="Nothing yet" description="Ticket events will show up here." />
+            <EmptyState title="Nothing yet" description="Thread events will show up here." />
           ) : (
             <ul role="list" className={styles.feed}>
               {o.recentActivity.map((e) => (

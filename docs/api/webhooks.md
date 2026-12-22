@@ -1,17 +1,17 @@
 # Webhooks
 
-OpenModmail can send signed HTTP POST requests to your server when events happen, such as a new ticket or a new message.
+OpenModmail can send signed HTTP POST requests to your server when events happen, such as a new thread or a new message.
 
 ## Events
 
 | Event             | When it fires                          |
 | ----------------- | -------------------------------------- |
-| `ticket.created`  | A new ticket is opened                 |
-| `ticket.updated`  | A ticket's details change              |
-| `ticket.assigned` | A ticket is assigned to a staff member |
-| `ticket.closed`   | A ticket is closed                     |
-| `ticket.deleted`  | A ticket is deleted                    |
-| `message.created` | A message is added to a ticket         |
+| `ticket.created`  | A new thread is opened                 |
+| `ticket.updated`  | A thread's details change              |
+| `ticket.assigned` | A thread is assigned to a staff member |
+| `ticket.closed`   | A thread is closed                     |
+| `ticket.deleted`  | A thread is deleted                    |
+| `message.created` | A message is added to a thread         |
 
 ## Payload
 
@@ -30,7 +30,7 @@ Every event uses the same envelope:
 | ---------- | ----------------------------------------------------------- |
 | `id`       | Identifier of this delivery. Use it to deduplicate retries. |
 | `type`     | Event name from the table above                             |
-| `ticketId` | The ticket the event relates to, or `null`                  |
+| `ticketId` | The thread the event relates to, or `null`                  |
 | `data`     | Event-specific details                                      |
 
 Subscribe to specific events when you create the webhook (or use `*` for all events).

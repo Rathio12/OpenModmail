@@ -6,10 +6,10 @@ OpenModmail checks permissions on the server for every operation, whether it com
 
 | Role       | Summary                                                                 |
 | ---------- | ----------------------------------------------------------------------- |
-| **Owner**  | Full access, including ticket deletion. Only Owner can delete tickets.  |
-| **Admin**  | Full access except deleting tickets.                                    |
-| **Staff**  | Works tickets: reads, replies, adds internal notes, claims, and closes. |
-| **Viewer** | Read-only access to tickets, customers, staff, and analytics.           |
+| **Owner**  | Full access, including thread deletion. Only Owner can delete threads.  |
+| **Admin**  | Full access except deleting threads.                                    |
+| **Staff**  | Works threads: reads, replies, adds internal notes, claims, and closes. |
+| **Viewer** | Read-only access to threads, customers, staff, and analytics.           |
 
 The first account registered on a new installation becomes the Owner.
 
@@ -17,13 +17,13 @@ The first account registered on a new installation becomes the Owner.
 
 | Permission            | Allows                                                    |
 | --------------------- | --------------------------------------------------------- |
-| `tickets.read`        | View tickets and their messages                           |
+| `tickets.read`        | View threads and their messages                           |
 | `tickets.reply`       | Send a reply to the user                                  |
 | `tickets.note`        | Add an internal note that is never delivered to Discord   |
-| `tickets.claim`       | Claim a ticket for yourself                               |
-| `tickets.close`       | Close a ticket                                            |
-| `tickets.assign`      | Assign a ticket to another staff member                   |
-| `tickets.delete`      | Delete a ticket                                           |
+| `tickets.claim`       | Claim a thread for yourself                               |
+| `tickets.close`       | Close a thread                                            |
+| `tickets.assign`      | Assign a thread to another staff member                   |
+| `tickets.delete`      | Delete a thread                                           |
 | `customers.read`      | View customer profiles                                    |
 | `staff.read`          | View staff members                                        |
 | `staff.manage`        | Add, change, or remove staff members                      |
@@ -67,7 +67,7 @@ The first account registered on a new installation becomes the Owner.
 
 ## Recommendations
 
-- Keep the number of Owners small. Admins can manage staff and settings but cannot delete tickets.
+- Keep the number of Owners small. Admins can manage staff and settings but cannot delete threads.
 - Create API keys with only the scopes an integration needs, for example `tickets.read` for a reporting script.
 - Review staff roles when someone leaves the team, and check the audit log.
 

@@ -16,7 +16,7 @@ export function friendlyError(e: unknown): string {
       case "forbidden":
         return "You don't have permission to do that. Ask an admin to map your Discord role in the dashboard.";
       case "not_found":
-        return "That ticket or record no longer exists.";
+        return "That thread or record no longer exists.";
       case "conflict":
         return e.message;
       case "bad_request":

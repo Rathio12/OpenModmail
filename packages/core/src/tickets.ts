@@ -94,7 +94,7 @@ export async function createTicket(
   const staff = await usersWithPermission(workspaceId, "tickets.reply");
   await notifyUsers(workspaceId, staff, {
     type: "ticket.created",
-    title: `New ticket #${ticket.number}`,
+    title: `New thread #${ticket.number}`,
     body: ticket.subject,
     data: { ticketId: ticket.id },
     dedupeKey: `ticket.created:${ticket.id}`,
@@ -160,7 +160,7 @@ export async function listTickets(actor: Actor, f: TicketFilters = {}) {
 
 async function findTicket(actor: Actor, id: string) {
   const t = await prisma.ticket.findFirst({ where: { id, workspaceId: actor.workspaceId } });
-  if (!t) throw notFound("Ticket");
+  if (!t) throw notFound("Thread");
   return t;
 }
 
@@ -170,7 +170,7 @@ export async function getTicket(actor: Actor, id: string) {
     where: { id, workspaceId: actor.workspaceId },
     include: ticketInclude,
   });
-  if (!t) throw notFound("Ticket");
+  if (!t) throw notFound("Thread");
   return t;
 }
 
@@ -245,14 +245,14 @@ export async function updateTicket(
 
 export async function claimTicket(actor: Actor, id: string) {
   authorize(actor, "tickets.claim");
-  if (!actor.userId) throw new AppError("bad_request", "Only staff accounts can claim tickets");
+  if (!actor.userId) throw new AppError("bad_request", "Only staff accounts can claim threads");
   const t = await findTicket(actor, id);
-  if (t.status === "CLOSED") throw new AppError("conflict", "Ticket is closed");
+  if (t.status === "CLOSED") throw new AppError("conflict", "Thread is closed");
   const res = await prisma.ticket.updateMany({
     where: { id, workspaceId: actor.workspaceId, assigneeId: null },
     data: { assigneeId: actor.userId },
   });
-  if (res.count === 0) throw new AppError("conflict", "Ticket is already claimed");
+  if (res.count === 0) throw new AppError("conflict", "Thread is already claimed");
   const full = await getTicket(actor, id);
   await recordTicketEvent(id, actor, "claimed", { userId: actor.userId });
   await emitEvent({
@@ -268,7 +268,7 @@ export async function unclaimTicket(actor: Actor, id: string) {
   authorize(actor, "tickets.claim");
   const t = await findTicket(actor, id);
   if (t.assigneeId && t.assigneeId !== actor.userId && !can(actor, "tickets.assign"))
-    throw forbidden("Only the assignee or a manager can unclaim this ticket");
+    throw forbidden("Only the assignee or a manager can unclaim this thread");
   const out = await applyUpdate(actor, id, { assignee: { disconnect: true } }, "unclaimed", {});
   await emitEvent({
     type: "ticket.assigned",
@@ -319,7 +319,7 @@ export async function assignTicket(
   if (to.userId && to.userId !== actor.userId) {
     await notifyUsers(actor.workspaceId, [to.userId], {
       type: "ticket.assigned",
-      title: `Ticket #${out.number} assigned to you`,
+      title: `Thread #${out.number} assigned to you`,
       body: out.subject,
       data: { ticketId: id },
       dedupeKey: `assigned:${id}:${Date.now()}`,
@@ -358,7 +358,7 @@ export async function markTicketRead(userId: string, workspaceId: string, ticket
     where: { id: ticketId, workspaceId },
     select: { id: true },
   });
-  if (!t) throw notFound("Ticket");
+  if (!t) throw notFound("Thread");
   await prisma.ticketReadState.upsert({
     where: { userId_ticketId: { userId, ticketId } },
     update: { lastReadAt: new Date() },

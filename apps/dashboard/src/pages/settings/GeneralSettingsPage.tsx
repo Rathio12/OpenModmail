@@ -73,7 +73,7 @@ function GeneralForm({ data }: { data: WorkspaceSettings }) {
             />
           </Field>
           <Field
-            label="Keep closed tickets (days)"
+            label="Keep closed threads (days)"
             hint="Delete closed tickets after this long. 0 keeps them forever."
           >
             <Input
@@ -130,7 +130,7 @@ export default function GeneralSettingsPage() {
     <Page>
       <PageHeader
         title="General settings"
-        description="Workspace behaviour, categories and ticket forms."
+        description="Workspace behaviour, categories and thread forms."
       />
       <div className={styles.sections}>
         {q.isPending ? (

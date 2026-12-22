@@ -54,7 +54,7 @@ export function CategoriesCard() {
       ) : q.isError ? (
         <ErrorBlock error={q.error} onRetry={() => void q.refetch()} />
       ) : (
-        <Table caption="Ticket categories">
+        <Table caption="Thread categories">
           <thead>
             <tr>
               <th>Name</th>

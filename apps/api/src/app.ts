@@ -12,6 +12,8 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
+import { Redis } from "ioredis";
+import { createRateLimitStore } from "./lib/rateLimitStore";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import { ZodError } from "zod";
@@ -72,11 +74,37 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   app.decorateRequest("authKind", null);
 
   await app.register(cookie, { secret: env.SESSION_SECRET });
-  await app.register(rateLimit, {
-    global: true,
-    max: 600,
-    timeWindow: "1 minute",
-  });
+  // With several API replicas (Kubernetes) the request counters must be shared, or every extra
+  // pod would multiply the limits. Without Redis the in-memory store is used (single instance).
+  // If Redis fails at runtime the store counts locally instead of disabling the limit.
+  let lastLimiterWarn = 0;
+  const limiterRedis = env.REDIS_URL
+    ? new Redis(env.REDIS_URL, {
+        connectTimeout: 500,
+        commandTimeout: 300,
+        maxRetriesPerRequest: 1,
+      })
+    : undefined;
+  if (limiterRedis) {
+    const warn = (e: unknown) => {
+      const now = Date.now();
+      if (now - lastLimiterWarn < 30_000) return; // throttled: one line per 30 s
+      lastLimiterWarn = now;
+      app.log.warn(
+        `rate limit store unavailable, counting locally: ${e instanceof Error ? e.message : "unknown"}`,
+      );
+    };
+    limiterRedis.on("error", warn);
+    app.addHook("onClose", async () => void limiterRedis.disconnect());
+    await app.register(rateLimit, {
+      global: true,
+      max: 600,
+      timeWindow: "1 minute",
+      store: createRateLimitStore(limiterRedis, warn),
+    });
+  } else {
+    await app.register(rateLimit, { global: true, max: 600, timeWindow: "1 minute" });
+  }
   await app.register(multipart, {
     limits: { fileSize: env.MAX_UPLOAD_MB * 1024 * 1024, files: 1 },
   });

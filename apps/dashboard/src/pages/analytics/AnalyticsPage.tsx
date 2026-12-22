@@ -140,14 +140,14 @@ export default function AnalyticsPage() {
           >
             <ChartCard title="Staff workload (open threads)">
               <BarChart
-                ariaLabel="Open tickets per staff member"
+                ariaLabel="Open threads per staff member"
                 valueLabel="Open tickets"
                 items={trends.data.workload.map((w) => ({ label: w.name, value: w.open }))}
               />
             </ChartCard>
             <ChartCard title="Threads by category">
               <BarChart
-                ariaLabel="Tickets per category in the selected range"
+                ariaLabel="Threads per category in the selected range"
                 valueLabel="Tickets"
                 color="var(--info)"
                 items={trends.data.categories.map((c) => ({ label: c.name, value: c.count }))}

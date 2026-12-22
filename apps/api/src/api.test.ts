@@ -118,6 +118,63 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(about.json()).toMatchObject({ name: "OpenModmail", originalAuthor: "Rathio12" });
   });
 
+  const redisUrl = process.env.TEST_REDIS_URL ?? process.env.REDIS_URL;
+  it.skipIf(!redisUrl)(
+    "rate-limit counters are shared between API replicas through Redis",
+    async () => {
+      const { buildApp } = await import("./app");
+      const { loadEnv } = await import("@openmodmail/config");
+      const make = () =>
+        buildApp(
+          loadEnv({
+            ...process.env,
+            NODE_ENV: "test",
+            DATABASE_URL: url,
+            REDIS_URL: redisUrl,
+            UPLOAD_DIR: "./.local/test-uploads",
+            AUTH_RATE_LIMIT_MAX: "4",
+          }),
+        );
+      const [a, b] = await Promise.all([make(), make()]);
+      try {
+        // A unique client address keeps this test's counters apart from every other test.
+        const ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.7`;
+        const statuses: number[] = [];
+        for (let i = 0; i < 6; i++) {
+          const res = await (i % 2 === 0 ? a : b).inject({
+            method: "POST",
+            url: "/api/v1/auth/login",
+            headers: { "x-forwarded-for": ip },
+            payload: { email: "nobody@example.com", password: "wrong-password" },
+          });
+          statuses.push(res.statusCode);
+        }
+        // With separate counters each replica would allow 4 requests, so none of 6 would be blocked.
+        expect(statuses.slice(0, 4)).not.toContain(429);
+        expect(statuses.slice(4)).toEqual([429, 429]);
+      } finally {
+        await Promise.all([a.close(), b.close()]);
+      }
+    },
+  );
+
+  it("saves a linked Discord server's category and role mapping", async () => {
+    const owner = await register("owner@example.com");
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    const link = await db.prisma.guildLink.create({
+      data: { workspaceId: ws.id, guildId: "g-100", guildName: "Test Server" },
+    });
+    const ok = await call(owner, "PATCH", `/guilds/${link.id}`, {
+      ticketCategoryId: "1581807041574473931",
+      roleMappings: {},
+    });
+    expect(ok.statusCode).toBe(200);
+    const saved = await db.prisma.guildLink.findUniqueOrThrow({ where: { id: link.id } });
+    expect(saved.ticketCategoryId).toBe("1581807041574473931");
+    const cleared = await call(owner, "PATCH", `/guilds/${link.id}`, { ticketCategoryId: null });
+    expect(cleared.statusCode).toBe(200);
+  });
+
   it("requires authentication and CSRF for cookie sessions", async () => {
     expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
     const owner = await register("owner@example.com");

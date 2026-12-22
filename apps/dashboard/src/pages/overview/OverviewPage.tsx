@@ -171,7 +171,7 @@ export default function OverviewPage() {
           title="Statistics aren’t available for your role"
           description={
             can("tickets.read")
-              ? "You can still work on tickets from the inbox."
+              ? "You can still work on threads from the inbox."
               : "Ask an administrator for access."
           }
         />

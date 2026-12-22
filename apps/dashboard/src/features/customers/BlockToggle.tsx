@@ -51,8 +51,8 @@ export function BlockToggle({
         title={blocked ? `Unblock ${username}?` : `Block ${username}?`}
         description={
           blocked
-            ? "They will be able to open new tickets through the bot again."
-            : "They will no longer be able to open tickets or message the bot."
+            ? "They will be able to open new threads through the bot again."
+            : "They will no longer be able to open threads or message the bot."
         }
         confirmLabel={blocked ? "Unblock" : "Block"}
         loading={m.isPending}

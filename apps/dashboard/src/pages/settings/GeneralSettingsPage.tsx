@@ -61,7 +61,7 @@ function GeneralForm({ data }: { data: WorkspaceSettings }) {
         <div className={styles.formRow}>
           <Field
             label="Auto-close after (days)"
-            hint="Close tickets waiting on the customer this long. 0 turns it off."
+            hint="Close threads waiting on the customer this long. 0 turns it off."
           >
             <Input
               type="number"
@@ -74,7 +74,7 @@ function GeneralForm({ data }: { data: WorkspaceSettings }) {
           </Field>
           <Field
             label="Keep closed threads (days)"
-            hint="Delete closed tickets after this long. 0 keeps them forever."
+            hint="Delete closed threads after this long. 0 keeps them forever."
           >
             <Input
               type="number"
@@ -86,7 +86,7 @@ function GeneralForm({ data }: { data: WorkspaceSettings }) {
             />
           </Field>
         </div>
-        <Field label="Welcome message" hint="Optional text for new tickets.">
+        <Field label="Welcome message" hint="Optional text for new threads.">
           <Textarea
             rows={3}
             maxLength={1000}
@@ -97,7 +97,7 @@ function GeneralForm({ data }: { data: WorkspaceSettings }) {
         </Field>
         <Field
           label="Close message"
-          hint="Sent to the customer when a ticket is closed automatically."
+          hint="Sent to the customer when a thread is closed automatically."
         >
           <Textarea
             rows={3}

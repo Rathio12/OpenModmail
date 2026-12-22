@@ -7,8 +7,7 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
-import type { ZodTypeAny, z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z, type ZodTypeAny } from "zod";
 import { AppError } from "@openmodmail/core";
 
 /** Parse untrusted input with a zod schema; failures become a consistent 400. */
@@ -25,10 +24,11 @@ export function parse<T extends ZodTypeAny>(schema: T, input: unknown): z.infer<
 }
 
 function toJson(schema: ZodTypeAny): Record<string, unknown> {
-  const out = zodToJsonSchema(schema, { target: "openApi3", $refStrategy: "none" }) as Record<
-    string,
-    unknown
-  >;
+  const out = z.toJSONSchema(schema, {
+    target: "openapi-3.0",
+    io: "input",
+    unrepresentable: "any",
+  }) as Record<string, unknown>;
   delete out.$schema;
   return out;
 }

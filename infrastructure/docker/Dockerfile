@@ -43,7 +43,7 @@ CMD ["node_modules/.bin/tsx", "apps/bot/src/index.ts"]
 FROM source AS dashboard-build
 RUN pnpm --filter @openmodmail/dashboard build
 
-FROM nginx:1.27-alpine AS dashboard
+FROM nginx:1.31-alpine AS dashboard
 LABEL org.opencontainers.image.title="OpenModmail" \
       org.opencontainers.image.authors="Rathio12" \
       org.opencontainers.image.source="https://github.com/Rathio12/OpenModmail" \

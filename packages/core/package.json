@@ -13,5 +13,15 @@
     "@openmodmail/permissions": "workspace:*",
     "@openmodmail/shared": "workspace:*",
     "ioredis": "^5.4.0"
-  }
+  },
+  "author": "Rathio12 (https://github.com/Rathio12)",
+  "homepage": "https://github.com/Rathio12/OpenModmail",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rathio12/OpenModmail.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rathio12/OpenModmail/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

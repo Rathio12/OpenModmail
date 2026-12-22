@@ -1,4 +1,14 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { useState } from "react";
+import { AboutCard } from "../../components/AboutCard";
 import { Card, Select, Switch, useToast } from "@openmodmail/ui";
 import type { ThemePreference, UserPreferences } from "../../api/types";
 import { usePreferences } from "../../auth/usePreferences";
@@ -104,6 +114,7 @@ export default function PreferencesPage() {
             />
           </div>
         </Card>
+        <AboutCard />
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
           Enjoying OpenModmail?{" "}
           <a href="https://ko-fi.com/derechtealec" target="_blank" rel="noopener noreferrer">

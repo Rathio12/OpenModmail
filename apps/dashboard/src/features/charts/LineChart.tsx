@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChartTooltip } from "./ChartTooltip";
 import styles from "./chart.module.css";

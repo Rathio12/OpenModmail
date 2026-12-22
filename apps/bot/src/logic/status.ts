@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 /** Bot presence ("status") settings, stored in workspace.settings.botStatus. Pure helpers, no discord.js. */
 export const PRESENCE_STATES = ["online", "idle", "dnd", "invisible"] as const;
 export const ACTIVITY_KINDS = ["custom", "playing", "watching", "listening", "competing"] as const;

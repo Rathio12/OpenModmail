@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { timingSafeEqual } from "node:crypto";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
@@ -44,6 +53,8 @@ export function requireActor(req: FastifyRequest): Actor {
   return req.actor;
 }
 
+const APP_VERSION = "0.1.0";
+
 export async function buildApp(env: Env): Promise<FastifyInstance> {
   const app = Fastify({
     logger:
@@ -74,6 +85,11 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
       info: {
         title: "OpenModmail API",
         version: "1.0.0",
+        contact: { name: "Rathio12", url: "https://github.com/Rathio12/OpenModmail" },
+        license: {
+          name: "OpenModmail License (Attribution, No-Resale)",
+          url: "https://github.com/Rathio12/OpenModmail/blob/main/LICENSE",
+        },
         description:
           "Authenticate with `Authorization: Bearer omk_...` (API key) or the dashboard session cookie.",
       },
@@ -164,6 +180,20 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
         "/health",
         { config: { public: true }, schema: { tags: ["System"], summary: "Health check" } },
         async () => ({ status: "ok" }),
+      );
+      v1.get(
+        "/about",
+        {
+          config: { public: true },
+          schema: { tags: ["System"], summary: "Project and version information" },
+        },
+        async () => ({
+          name: "OpenModmail",
+          version: APP_VERSION,
+          originalAuthor: "Rathio12",
+          repository: "https://github.com/Rathio12/OpenModmail",
+          license: "OpenModmail License (Attribution, No-Resale)",
+        }),
       );
       await v1.register(authRoutes);
       await v1.register(ticketRoutes);

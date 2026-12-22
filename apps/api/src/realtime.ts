@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import type { FastifyInstance } from "fastify";
 import { Server } from "socket.io";
 import { actorFromApiKey, getEventBus, type Actor, type DomainEvent } from "@openmodmail/core";

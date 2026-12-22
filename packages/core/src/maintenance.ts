@@ -84,14 +84,12 @@ export async function runMaintenance(now = new Date()) {
 
     if (s.retentionDays && s.retentionDays > 0) {
       const cutoff = new Date(now.getTime() - s.retentionDays * DAY);
+      // The delete repeats the full predicate, so a ticket reopened between the lookup and the
+      // delete is skipped instead of destroyed.
+      const where = { workspaceId: ws.id, status: "CLOSED" as const, closedAt: { lt: cutoff } };
       result.deletedTickets += await deleteInChunks(
-        () =>
-          prisma.ticket.findMany({
-            where: { workspaceId: ws.id, status: "CLOSED", closedAt: { lt: cutoff } },
-            select: { id: true },
-            take: CHUNK,
-          }),
-        (ids) => prisma.ticket.deleteMany({ where: { id: { in: ids } } }),
+        () => prisma.ticket.findMany({ where, select: { id: true }, take: CHUNK }),
+        (ids) => prisma.ticket.deleteMany({ where: { ...where, id: { in: ids } } }),
       );
     }
   }

@@ -49,3 +49,7 @@ Common problems and their fixes. If yours is not here, open an issue with the ou
 
 - [Environment variables](configuration/environment.md)
 - [Docker installation](installation/docker.md)
+
+## Tickets are created but no `ticket-<n>` channel appears
+
+Discord answers `Missing Permissions` (code 50013) when the bot cannot create channels. Give the bot's role **Manage Channels** (plus View Channels, Send Messages, Embed Links, Attach Files and Read Message History). If you set a ticket category, make sure the bot can see and manage that category. Direct messages and dashboard replies keep working without it. See [Discord setup](configuration/discord.md#6-invite-the-bot-to-your-server).

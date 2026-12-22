@@ -56,9 +56,13 @@ export async function actorFromApiKey(raw: string): Promise<Actor | null> {
   if (!raw.startsWith("omk_")) return null;
   const key = await prisma.apiKey.findUnique({ where: { keyHash: hash(raw) } });
   if (!key || key.revokedAt) return null;
-  void prisma.apiKey
-    .update({ where: { id: key.id }, data: { lastUsedAt: new Date() } })
-    .catch(() => undefined);
+  // Record usage at most once a minute: a write on every request would put the hottest path
+  // of an integration straight onto the database for a purely informational field.
+  if (!key.lastUsedAt || Date.now() - key.lastUsedAt.getTime() > 60_000) {
+    void prisma.apiKey
+      .update({ where: { id: key.id }, data: { lastUsedAt: new Date() } })
+      .catch(() => undefined);
+  }
   return {
     kind: "apiKey",
     workspaceId: key.workspaceId,

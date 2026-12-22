@@ -99,6 +99,22 @@ describe.skipIf(!enabled)("API integration", () => {
     expect((await call(second, "GET", "/tickets")).statusCode).toBe(403);
   });
 
+  it("serves the OpenAPI docs UI and spec with project attribution, and /about", async () => {
+    const entry = await app.inject({ method: "GET", url: "/api/docs" });
+    const ui = await app.inject({
+      method: "GET",
+      url: String(entry.headers.location ?? "/api/docs/"),
+    });
+    expect(ui.statusCode).toBe(200);
+    expect(ui.body).toContain("swagger");
+    const spec = await app.inject({ method: "GET", url: "/api/docs/json" });
+    expect(spec.statusCode).toBe(200);
+    expect(spec.json().info.contact.name).toBe("Rathio12");
+    const about = await app.inject({ method: "GET", url: "/api/v1/about" });
+    expect(about.statusCode).toBe(200);
+    expect(about.json()).toMatchObject({ name: "OpenModmail", originalAuthor: "Rathio12" });
+  });
+
   it("requires authentication and CSRF for cookie sessions", async () => {
     expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
     const owner = await register("owner@example.com");

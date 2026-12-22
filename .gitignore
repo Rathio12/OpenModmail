@@ -29,3 +29,4 @@ DISCOVERY.md
 
 # Tooling-generated, not part of the project
 .github/modernize/
+.playwright-mcp/

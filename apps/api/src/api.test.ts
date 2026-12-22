@@ -110,6 +110,9 @@ describe.skipIf(!enabled)("API integration", () => {
     const spec = await app.inject({ method: "GET", url: "/api/docs/json" });
     expect(spec.statusCode).toBe(200);
     expect(spec.json().info.contact.name).toBe("Rathio12");
+    // Request-body schemas are generated from the zod schemas (zod 4 toJSONSchema).
+    const login = spec.json().paths["/api/v1/auth/login"].post;
+    expect(JSON.stringify(login)).toContain("password");
     const about = await app.inject({ method: "GET", url: "/api/v1/about" });
     expect(about.statusCode).toBe(200);
     expect(about.json()).toMatchObject({ name: "OpenModmail", originalAuthor: "Rathio12" });

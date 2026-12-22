@@ -263,7 +263,7 @@ export async function authRoutes(app: FastifyInstance) {
     theme: z.enum(["dark", "light", "system"]).optional(),
     sidebarCollapsed: z.boolean().optional(),
     discordDm: z.boolean().optional(),
-    notifications: z.record(z.boolean()).optional(),
+    notifications: z.record(z.string(), z.boolean()).optional(),
   });
   app.patch(
     "/auth/preferences",

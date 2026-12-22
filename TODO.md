@@ -10,14 +10,6 @@
 - [ ] Screenshots for the README
 - [ ] Focus trap for the mobile drawer
 
-## Dependency advisories (from `pnpm audit --prod`)
+## Dependency advisories
 
-Fixed: nodemailer (now 10.x), `@fastify/static` (override to 11.x), zod 3.25, react-router-dom 6.30.
-
-Still open, each needs a major upgrade that must be tested before merging:
-
-- [ ] zod 3 to 4 (memory exhaustion on oversized input; the API validates request bodies with zod, which is limited by the body size cap)
-- [ ] react-router 6 to 7 (ReDoS in `matchPath`; client-side only)
-- [ ] Prisma CLI transitive `effect` and `deepmerge-ts` (build-time tooling, not used at request time)
-
-The weekly **Dependency audit** workflow stays red until these are resolved. That is intentional.
+`pnpm audit --prod --audit-level high` reports no known vulnerabilities. Fixed by upgrading nodemailer (10.x), zod (4.x), react-router-dom (7.x), and overriding `@fastify/static`, `effect` (3.22.x) and `deepmerge-ts` (8.x) for the Prisma CLI. The overrides live in `pnpm-workspace.yaml`; remove them when Prisma ships patched dependencies itself.

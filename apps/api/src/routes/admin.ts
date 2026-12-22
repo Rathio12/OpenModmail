@@ -486,7 +486,7 @@ export async function adminRoutes(app: FastifyInstance) {
   );
   const guildPatch = z.object({
     ticketCategoryId: z.string().nullable().optional(),
-    roleMappings: z.record(z.string()).optional(),
+    roleMappings: z.record(z.string(), z.string()).optional(),
   });
   app.patch(
     "/guilds/:id",

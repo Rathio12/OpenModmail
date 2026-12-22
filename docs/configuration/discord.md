@@ -41,13 +41,21 @@ Replace `${APP_URL}` with the value you set in `.env`, for example `http://local
 
 1. On the **OAuth2** tab, open **URL Generator**.
 2. Under **Scopes**, select `bot`.
-3. Under **Bot Permissions**, select the permissions the bot needs in your server. At minimum:
+3. Under **Bot Permissions**, select the permissions the bot needs in your server:
+   - **Manage Channels** (required: creates one private `ticket-<n>` channel per ticket and renames it when the ticket is closed)
    - View Channels
    - Send Messages
+   - Embed Links
+   - Attach Files
    - Read Message History
+
+   The permission integer for exactly these is `117776`. Add it to the invite URL as `&permissions=117776`.
+
 4. Open the generated URL, choose your server, and authorize the bot.
 
-Grant the bot access to the channels where it should post ticket threads or notifications.
+If the bot is already in your server, give its role **Manage Channels** under **Server Settings > Roles**, or re-open the invite URL and authorize again. Without Manage Channels the bot can still take direct messages, but no staff channels are created.
+
+If you set a ticket category, the bot also needs access to that category.
 
 ## 7. Map Discord roles to OpenModmail roles
 

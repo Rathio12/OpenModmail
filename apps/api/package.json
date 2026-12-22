@@ -22,7 +22,7 @@
     "@openmodmail/shared": "workspace:*",
     "argon2": "^0.41.1",
     "fastify": "^5.0.0",
-    "ioredis": "^5.4.0",
+    "ioredis": "^6.2.0",
     "nodemailer": "^10.0.6",
     "socket.io": "^4.8.0",
     "zod": "^4.6.6"

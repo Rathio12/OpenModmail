@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Multi-target image for the OpenMail stack: api, bot, dashboard.
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 RUN apk add --no-cache openssl libc6-compat && corepack enable
 WORKDIR /app
 LABEL org.opencontainers.image.title="OpenModmail" \

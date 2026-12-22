@@ -89,7 +89,7 @@ export default function CustomerDetailPage() {
           {c.tickets.length === 0 ? (
             <EmptyState icon={<Ticket size={20} />} title="No threads yet" />
           ) : (
-            <Table caption="Ticket history">
+            <Table caption="Thread history">
               <thead>
                 <tr>
                   <th>#</th>

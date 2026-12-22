@@ -38,7 +38,7 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
   const replyBlocked = !canReply
     ? "You don’t have permission to reply to customers."
     : closed
-      ? "This ticket is closed. Reopen it to reply."
+      ? "This thread is closed. Reopen it to reply."
       : null;
   const noteBlocked = !canNote ? "You don’t have permission to add internal notes." : null;
   const blocked = mode === "reply" ? replyBlocked : noteBlocked;

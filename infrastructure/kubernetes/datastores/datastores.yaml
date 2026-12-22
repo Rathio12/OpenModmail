@@ -69,7 +69,13 @@ spec:
       containers:
         - name: redis
           image: redis:7-alpine
-          args: [--appendonly, "yes"]
+          # The password comes from the openmodmail-redis Secret; REDISCLI_AUTH lets redis-cli use it.
+          command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD"']
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: openmodmail-redis, key: password } }
+            - name: REDISCLI_AUTH
+              valueFrom: { secretKeyRef: { name: openmodmail-redis, key: password } }
           ports: [{ containerPort: 6379 }]
           resources:
             requests: { cpu: 50m, memory: 64Mi }
@@ -84,3 +90,35 @@ spec:
       spec:
         accessModes: [ReadWriteOnce]
         resources: { requests: { storage: 1Gi } }
+---
+# Only the API and the bot may reach the datastores. Selecting these pods makes every other
+# ingress to them denied. (Needs a CNI that enforces NetworkPolicy, such as Calico or Cilium.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-from-app
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: postgres }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [api, bot] }
+      ports: [{ port: 5432 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-from-app
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: redis }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [api, bot] }
+      ports: [{ port: 6379 }]

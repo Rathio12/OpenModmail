@@ -73,7 +73,7 @@ function GuildCard({ guild, canEdit }: { guild: GuildLink; canEdit: boolean }) {
       <div className={styles.form}>
         <Field
           label="Modmail category ID"
-          hint="New ticket channels are created under this Discord category. Leave empty for none."
+          hint="New modmail channels are created under this Discord category. Leave empty for none."
         >
           <Input
             value={category}
@@ -182,7 +182,7 @@ type BotStatus = NonNullable<WorkspaceSettings["settings"]["botStatus"]>;
 const DEFAULT_BOT_STATUS: BotStatus = {
   state: "online",
   activity: "custom",
-  text: "DM me for support · {open} open tickets",
+  text: "DM me for support · {open} open threads",
 };
 
 /** The bot's Discord presence: a status line (not Rich Presence). {open} and {servers} are filled in live. */
@@ -206,7 +206,7 @@ function BotStatusCard({ canEdit }: { canEdit: boolean }) {
         className="text-sm"
         style={{ margin: "0 0 var(--space-4)", color: "var(--text-secondary)" }}
       >
-        The status line members see under the bot. Use {"{open}"} for open tickets and {"{servers}"}{" "}
+        The status line members see under the bot. Use {"{open}"} for open threads and {"{servers}"}{" "}
         for the server count. Leave the text empty to show no status line.
       </p>
       <div className={styles.form}>

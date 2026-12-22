@@ -69,10 +69,9 @@ metadata:
 spec:
   selector: { app.kubernetes.io/name: api }
   ports: [{ name: http, port: 3000, targetPort: http }]
-  # Socket.IO can fall back to long polling, which needs every request of a client on one pod.
-  sessionAffinity: ClientIP
-  sessionAffinityConfig:
-    clientIP: { timeoutSeconds: 10800 }
+  # No Service-level affinity: behind an Ingress every request comes from the ingress pod's
+  # address, so ClientIP affinity would pin all traffic to a single API pod. Socket.IO affinity is
+  # done with a cookie on the /socket.io Ingress instead.
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

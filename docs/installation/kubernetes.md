@@ -7,18 +7,18 @@ OpenModmail ships Kustomize manifests in [infrastructure/kubernetes](../../infra
 
 ## What scales and what does not
 
-| Component   | Replicas                                         | Why                                                                                                                                                                              |
-| ----------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api`       | 2 to 8, autoscaled on CPU (65%) and memory (80%) | Stateless. Sessions live in PostgreSQL, realtime events travel over Redis pub/sub, webhook deliveries use `FOR UPDATE SKIP LOCKED`, and rate-limit counters are shared in Redis. |
-| `dashboard` | 2 to 6, autoscaled on CPU (70%)                  | Static files served by nginx.                                                                                                                                                    |
-| `bot`       | exactly 1 (not autoscaled)                       | The Discord gateway allows one connection per bot token. A second copy would answer every message twice.                                                                         |
-| PostgreSQL  | external (recommended) or 1 StatefulSet          | Scale it with your database provider or an operator such as CloudNativePG.                                                                                                       |
-| Redis       | external or 1 StatefulSet                        | Required when the API runs more than one replica.                                                                                                                                |
+| Component   | Replicas                                         | Why                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api`       | 2 to 8, autoscaled on CPU (65%) and memory (80%) | Stateless. Sessions live in PostgreSQL, realtime events travel over Redis pub/sub, webhook deliveries use `FOR UPDATE SKIP LOCKED`, and rate-limit counters are shared in Redis (with a local fallback if Redis is down). |
+| `dashboard` | 2 to 6, autoscaled on CPU (70%)                  | Static files served by nginx.                                                                                                                                                                                             |
+| `bot`       | exactly 1 (not autoscaled)                       | The Discord gateway allows one connection per bot token. A second copy would answer every message twice.                                                                                                                  |
+| PostgreSQL  | external (recommended) or 1 StatefulSet          | Scale it with your database provider or an operator such as CloudNativePG.                                                                                                                                                |
+| Redis       | external or 1 StatefulSet                        | Required when the API runs more than one replica.                                                                                                                                                                         |
 
 How load is balanced:
 
-- The Ingress sends traffic to the `dashboard` Service, which spreads requests across its pods. Its nginx forwards `/api` and `/socket.io` to the `api` Service, which spreads them across the API pods.
-- The `api` Service uses client-IP affinity so Socket.IO long-polling fallbacks stay on one pod. WebSocket connections stay on their pod for their lifetime.
+- The Ingress routes `/` to the `dashboard` Service and `/api` and `/socket.io` directly to the `api` Service, which spread requests across their pods. Going directly keeps the real client address intact (`TRUST_PROXY=1` means one proxy hop), which the rate limits and login lockouts depend on.
+- Socket.IO uses cookie affinity on its own Ingress, so a long-polling fallback stays on one pod. WebSocket connections stay on their pod for their lifetime. There is deliberately no Service-level `ClientIP` affinity: behind an Ingress it would pin all traffic to one API pod.
 - Pods are spread across nodes, a PodDisruptionBudget keeps at least one replica during node drains, and scale-down is slow (5 minutes of stabilisation) because removing an API pod drops its open WebSocket connections, which clients re-establish on their own.
 - Every API pod runs the same background workers (webhook delivery, hourly maintenance). They are safe to run in parallel: deliveries are claimed with row locks, and auto-close and cleanup re-check their conditions per row.
 
@@ -53,7 +53,7 @@ Create the Secret (see `secret.example.yaml`). Never commit real values:
 kubectl create namespace openmodmail
 kubectl -n openmodmail create secret generic openmodmail-secrets \
   --from-literal=DATABASE_URL='postgresql://openmail:PASSWORD@postgres:5432/openmail' \
-  --from-literal=REDIS_URL='redis://redis:6379' \
+  --from-literal=REDIS_URL='redis://:REDIS_PASSWORD@redis:6379' \
   --from-literal=SESSION_SECRET="$(openssl rand -hex 32)" \
   --from-literal=DISCORD_TOKEN='...' \
   --from-literal=DISCORD_CLIENT_ID='...' \
@@ -64,10 +64,11 @@ Other settings from [Environment variables](../configuration/environment.md) (SM
 
 ## 3. Install
 
-Optional, to try it out: PostgreSQL and Redis inside the cluster. Create the database password first, and use the same password in `DATABASE_URL`:
+Optional, to try it out: PostgreSQL and Redis inside the cluster. Create both passwords first and use them in `DATABASE_URL` and `REDIS_URL`. NetworkPolicies allow only the API and bot pods to reach them (this needs a CNI that enforces NetworkPolicy, such as Calico or Cilium):
 
 ```bash
 kubectl -n openmodmail create secret generic openmodmail-postgres --from-literal=password='PASSWORD'
+kubectl -n openmodmail create secret generic openmodmail-redis --from-literal=password='REDIS_PASSWORD'
 kubectl apply -k infrastructure/kubernetes/datastores
 ```
 

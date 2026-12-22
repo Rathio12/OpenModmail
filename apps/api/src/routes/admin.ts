@@ -512,12 +512,13 @@ export async function adminRoutes(app: FastifyInstance) {
         if (roles.some((r) => r.permissions.some((p) => !a.permissions.includes(p))))
           throw new AppError("forbidden", "You cannot map roles more powerful than your own");
       }
+      const guildId = parse(id, req.params).id;
       const res = await prisma.guildLink.updateMany({
-        where: { id: parse(id, req.params).id, workspaceId: a.workspaceId },
+        where: { id: guildId, workspaceId: a.workspaceId },
         data: b,
       });
       if (res.count === 0) throw notFound("Server");
-      await audit(a, "guild.updated", req.params as never);
+      await audit(a, "guild.updated", guildId);
       return { ok: true };
     },
   );

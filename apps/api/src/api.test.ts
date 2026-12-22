@@ -158,6 +158,23 @@ describe.skipIf(!enabled)("API integration", () => {
     },
   );
 
+  it("saves a linked Discord server's category and role mapping", async () => {
+    const owner = await register("owner@example.com");
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    const link = await db.prisma.guildLink.create({
+      data: { workspaceId: ws.id, guildId: "g-100", guildName: "Test Server" },
+    });
+    const ok = await call(owner, "PATCH", `/guilds/${link.id}`, {
+      ticketCategoryId: "1581807041574473931",
+      roleMappings: {},
+    });
+    expect(ok.statusCode).toBe(200);
+    const saved = await db.prisma.guildLink.findUniqueOrThrow({ where: { id: link.id } });
+    expect(saved.ticketCategoryId).toBe("1581807041574473931");
+    const cleared = await call(owner, "PATCH", `/guilds/${link.id}`, { ticketCategoryId: null });
+    expect(cleared.statusCode).toBe(200);
+  });
+
   it("requires authentication and CSRF for cookie sessions", async () => {
     expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
     const owner = await register("owner@example.com");

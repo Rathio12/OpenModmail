@@ -37,7 +37,7 @@ OpenModmail is a self-hostable modmail and support platform for Discord communit
 Looking for a **free, self-hosted alternative to Ticket Tool, ModMail bot or a paid helpdesk** for Discord? OpenModmail gives you ticket transcripts, staff roles, hidden staff names, canned replies, analytics, a REST API with webhooks and real-time sync, all on your own server.
 
 > [!NOTE]
-> Direct-message tickets and dashboard replies are verified against a live Discord server. Staff-channel mirroring, slash commands and the bot status line still need broader live testing (see [Project status](#project-status)).
+> Test coverage: 112+ automated tests (API integration tests against real PostgreSQL, dashboard, and the Discord adapter driven with simulated Discord objects), and direct-message tickets and dashboard replies were also confirmed on a live Discord server. See [Project status](#project-status) for exactly what is and is not covered.
 
 ## Contents
 
@@ -295,13 +295,13 @@ Integration tests run only when `TEST_DATABASE_URL` points at a database whose n
 
 ## Project status
 
-| Area                         | Status                                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------------- |
-| Core services, API, database | Implemented; integration tests run against a real PostgreSQL database                     |
-| Dashboard                    | All pages implemented; checked in a browser against the real API                          |
-| Docker Compose stack         | Built and smoke-tested: all services healthy, first user becomes Owner                    |
-| Discord bot                  | Implemented with unit tests for the pure logic; **not yet tested against live Discord**   |
-| Known limits                 | At-least-once DM delivery, no sortable ticket columns, no focus trap in the mobile drawer |
+| Area                         | Status                                                                                                                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core services, API, database | Implemented; integration tests run against a real PostgreSQL database                                                                                                                                                      |
+| Dashboard                    | All pages implemented; checked in a browser against the real API                                                                                                                                                           |
+| Docker Compose stack         | Built and smoke-tested: all services healthy, first user becomes Owner                                                                                                                                                     |
+| Discord bot                  | Unit and adapter tests (slash commands, staff channels, delivery, status); DM tickets and dashboard replies confirmed live. Staff-channel creation and slash commands in a real server are covered by simulated tests only |
+| Known limits                 | At-least-once DM delivery, no sortable ticket columns, no focus trap in the mobile drawer                                                                                                                                  |
 
 Progress and open work are tracked in [DEVELOPMENT.md](DEVELOPMENT.md) and [TODO.md](TODO.md).
 

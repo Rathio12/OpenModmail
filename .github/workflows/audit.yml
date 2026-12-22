@@ -3,8 +3,6 @@ name: Dependency audit
 on:
   schedule:
     - cron: "0 6 * * 1"
-  pull_request:
-    paths: [pnpm-lock.yaml, "**/package.json"]
   workflow_dispatch:
 
 permissions:

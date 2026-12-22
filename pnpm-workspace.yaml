@@ -7,3 +7,5 @@ allowBuilds:
   "@prisma/engines": true
   prisma: true
   argon2: true
+overrides:
+  "@fastify/static": ">=10.1.1"

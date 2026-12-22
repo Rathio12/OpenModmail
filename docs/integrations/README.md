@@ -8,7 +8,7 @@ OpenModmail is built so other systems can read and drive it. Everything below ex
 - Each key has **scopes** (for example `tickets.read`, `tickets.reply`), so an integration only gets what it needs.
 - Endpoints, pagination and errors: [API reference](../api/README.md). The interactive OpenAPI reference is at `/api/docs` on your instance.
 
-Example: list open tickets
+Example: list open threads
 
 ```bash
 curl -H "Authorization: Bearer $OMK_KEY" "https://support.example.com/api/v1/tickets?status=OPEN"
@@ -22,10 +22,10 @@ Subscribe to events (`ticket.created`, `message.created`, ...) and receive signe
 
 | Goal                                      | Use                                           |
 | ----------------------------------------- | --------------------------------------------- |
-| Post new tickets to Slack or another chat | Webhook `ticket.created` to a small relay     |
-| Create a ticket from your own system      | API: create ticket endpoint with a scoped key |
+| Post new threads to Slack or another chat | Webhook `ticket.created` to a small relay     |
+| Create a thread from your own system      | API: create thread endpoint with a scoped key |
 | Mirror replies into a CRM                 | Webhook `message.created`                     |
-| Build your own reporting                  | API: list tickets and analytics endpoints     |
+| Build your own reporting                  | API: list threads and analytics endpoints     |
 
 ## Customizing and extending
 

@@ -58,7 +58,7 @@ async function onTicketDeleted(
   const channelId = forgetChannel(ticketId) ?? fromEvent;
   if (!channelId) return;
   const channel = await fetchTicketChannel(ctx, channelId);
-  if (channel) await channel.delete("Ticket deleted");
+  if (channel) await channel.delete("Thread deleted");
 }
 
 async function dmUsers(

@@ -93,7 +93,7 @@ export function CategoryModal({
           />
         </Field>
         <fieldset className={styles.group}>
-          <legend>Ticket form questions</legend>
+          <legend>Thread form questions</legend>
           <p
             className="text-sm"
             style={{ margin: "0 0 var(--space-3)", color: "var(--text-secondary)" }}

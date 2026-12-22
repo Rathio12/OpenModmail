@@ -39,7 +39,7 @@ List endpoints accept `page` (default `1`) and `pageSize` (default `25`, maximum
 { "items": [], "total": 0, "page": 1, "pageSize": 25 }
 ```
 
-### Ticket filters
+### Thread filters
 
 `GET /tickets` accepts these query parameters:
 
@@ -90,23 +90,23 @@ Each message stores `authorName` (the real staff name, for your team) and `publi
 
 Permissions shown are the ones required for the caller (or the key's scopes).
 
-### Tickets and messages
+### Threads and messages
 
 | Method   | Path                    | Description                                                       |
 | -------- | ----------------------- | ----------------------------------------------------------------- |
-| `GET`    | `/tickets`              | List tickets (filter, search, paginate)                           |
-| `GET`    | `/tickets/:id`          | Get a ticket                                                      |
+| `GET`    | `/tickets`              | List threads (filter, search, paginate)                           |
+| `GET`    | `/tickets/:id`          | Get a thread                                                      |
 | `PATCH`  | `/tickets/:id`          | Update priority, status, subject, tags or category                |
-| `DELETE` | `/tickets/:id`          | Permanently delete a ticket (`tickets.delete`, Owner only)        |
+| `DELETE` | `/tickets/:id`          | Permanently delete a thread (`tickets.delete`, Owner only)        |
 | `GET`    | `/tickets/:id/messages` | List messages                                                     |
 | `POST`   | `/tickets/:id/reply`    | Reply to the customer, or add an internal note (`internal: true`) |
-| `POST`   | `/tickets/:id/claim`    | Claim a ticket                                                    |
-| `POST`   | `/tickets/:id/unclaim`  | Release a ticket                                                  |
+| `POST`   | `/tickets/:id/claim`    | Claim a thread                                                    |
+| `POST`   | `/tickets/:id/unclaim`  | Release a thread                                                  |
 | `POST`   | `/tickets/:id/assign`   | Assign or transfer to a staff member and/or team                  |
-| `POST`   | `/tickets/:id/close`    | Close a ticket                                                    |
-| `POST`   | `/tickets/:id/reopen`   | Reopen a ticket                                                   |
+| `POST`   | `/tickets/:id/close`    | Close a thread                                                    |
+| `POST`   | `/tickets/:id/reopen`   | Reopen a thread                                                   |
 | `POST`   | `/tickets/:id/read`     | Mark as read for the current user                                 |
-| `GET`    | `/tickets/:id/events`   | Ticket audit history                                              |
+| `GET`    | `/tickets/:id/events`   | Thread audit history                                              |
 | `POST`   | `/messages/:id/retry`   | Retry delivery of a failed message                                |
 | `POST`   | `/uploads`              | Upload a file (multipart); returns a descriptor for `/reply`      |
 | `GET`    | `/uploads/:name`        | Download an uploaded file                                         |
@@ -116,7 +116,7 @@ Permissions shown are the ones required for the caller (or the key's scopes).
 | Method  | Path             | Description                        |
 | ------- | ---------------- | ---------------------------------- |
 | `GET`   | `/customers`     | List customers                     |
-| `GET`   | `/customers/:id` | Get a customer with ticket history |
+| `GET`   | `/customers/:id` | Get a customer with thread history |
 | `PATCH` | `/customers/:id` | Update notes or blocked state      |
 
 ### Staff, teams and roles
@@ -140,7 +140,7 @@ You can only manage or grant roles whose permissions you hold.
 | ---------------- | ----------------- | ------------------------------------------------------------ |
 | `GET`            | `/settings`       | Workspace settings and branding                              |
 | `PATCH`          | `/settings`       | Update settings, branding and the bot status                 |
-| `GET`/`POST`     | `/categories`     | List or create ticket categories (with optional form fields) |
+| `GET`/`POST`     | `/categories`     | List or create thread categories (with optional form fields) |
 | `PATCH`/`DELETE` | `/categories/:id` | Edit or delete a category                                    |
 
 ### Integrations
@@ -148,7 +148,7 @@ You can only manage or grant roles whose permissions you hold.
 | Method           | Path                       | Description                                           |
 | ---------------- | -------------------------- | ----------------------------------------------------- |
 | `GET`            | `/integrations`            | Integration status and the integration catalog        |
-| `PATCH`          | `/guilds/:id`              | Configure a linked server (ticket category, role map) |
+| `PATCH`          | `/guilds/:id`              | Configure a linked server (thread category, role map) |
 | `GET`/`POST`     | `/api-keys`                | List or create API keys                               |
 | `DELETE`         | `/api-keys/:id`            | Revoke an API key                                     |
 | `GET`/`POST`     | `/webhooks`                | List or create webhooks (the secret is shown once)    |
@@ -177,14 +177,14 @@ You can only manage or grant roles whose permissions you hold.
 
 ## Examples
 
-### List open tickets
+### List open threads
 
 ```bash
 curl -s -H "Authorization: Bearer $OMK_KEY" \
   "$APP_URL/api/v1/tickets?status=OPEN&pageSize=10"
 ```
 
-### Reply to a ticket
+### Reply to a thread
 
 ```bash
 curl -s -X POST \
@@ -209,7 +209,7 @@ curl -s -X POST \
 
 ## Realtime
 
-The dashboard connects with Socket.IO at `/socket.io`, authenticated by the session cookie (or an API key). Connections are checked against the allowed origins and can only join rooms their permissions allow: `ws:` for workspace-wide ticket events, `ticket:` for a conversation and `user:` for personal notifications.
+The dashboard connects with Socket.IO at `/socket.io`, authenticated by the session cookie (or an API key). Connections are checked against the allowed origins and can only join rooms their permissions allow: `ws:` for workspace-wide thread events, `ticket:` for a conversation and `user:` for personal notifications.
 
 ## See also
 

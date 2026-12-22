@@ -38,7 +38,7 @@ export function TicketConversation({ ticket, onToggleDetails, backSlot }: Props)
   const list = useMemo(() => flattenMessages(messages.data), [messages.data]);
   const newestId = list[list.length - 1]?.id;
 
-  // Mark read when the ticket opens and whenever a newer message arrives while it is open.
+  // Mark read when the thread opens and whenever a newer message arrives while it is open.
   const lastMarked = useRef<string | null>(null);
   const { mutate } = markRead;
   useEffect(() => {
@@ -48,7 +48,7 @@ export function TicketConversation({ ticket, onToggleDetails, backSlot }: Props)
   }, [newestId, ticket.id, mutate]);
 
   return (
-    <section className={styles.conversation} aria-label={`Ticket #${ticket.number}`}>
+    <section className={styles.conversation} aria-label={`Thread #${ticket.number}`}>
       <header className={styles.header}>
         {backSlot}
         <div className={styles.titleBlock}>
@@ -62,7 +62,7 @@ export function TicketConversation({ ticket, onToggleDetails, backSlot }: Props)
         </div>
         {onToggleDetails && (
           <span className={styles.detailsToggle}>
-            <IconButton label="Toggle ticket details" icon={<Info />} onClick={onToggleDetails} />
+            <IconButton label="Toggle thread details" icon={<Info />} onClick={onToggleDetails} />
           </span>
         )}
       </header>

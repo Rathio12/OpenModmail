@@ -119,7 +119,7 @@ export function formatAcknowledgement(): EmbedData {
 export function formatTicketOpenedEmbed(number: number, customerName: string): EmbedData {
   return {
     color: COLORS.customer,
-    title: truncate(`Ticket #${number}`, EMBED_TITLE_LIMIT),
+    title: truncate(`Thread #${number}`, EMBED_TITLE_LIMIT),
     description: truncate(
       `Opened by **${customerName}**. Reply in this channel to answer the customer; use \`/note\` for internal notes.`,
       EMBED_DESCRIPTION_LIMIT,

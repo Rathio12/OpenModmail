@@ -67,7 +67,7 @@ Run these from the repository root before opening a pull request:
 - **TypeScript strict mode** is required. Avoid `any`; ESLint enforces `no-explicit-any`.
 - **Formatting** is handled by Prettier. Run `pnpm format` before committing.
 - **Linting** is handled by ESLint (flat config). Fix warnings in code you touch.
-- **Layering:** `packages/core` must not depend on discord.js or React. Adapters (bot, API, dashboard) call core services; ticket logic does not belong in Discord event handlers.
+- **Layering:** `packages/core` must not depend on discord.js or React. Adapters (bot, API, dashboard) call core services; thread logic does not belong in Discord event handlers.
 - **Permissions:** every server-side operation must check permissions. See [Permissions](docs/configuration/permissions.md).
 - **Scripts:** run TypeScript with `tsx`, not a separate compile step, during development.
 

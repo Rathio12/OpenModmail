@@ -45,7 +45,7 @@ describe("navigation", () => {
     expect(labels).not.toContain("Webhooks");
   });
   it("derives breadcrumbs", () => {
-    expect(breadcrumbsFor("/tickets/abc").map((c) => c.label)).toEqual(["Tickets", "Details"]);
+    expect(breadcrumbsFor("/tickets/abc").map((c) => c.label)).toEqual(["Threads", "Details"]);
     expect(breadcrumbsFor("/settings/api").map((c) => c.label)).toEqual([
       "Configuration",
       "API management",

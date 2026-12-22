@@ -32,12 +32,12 @@
 
 ---
 
-OpenModmail is a self-hostable modmail and support platform for Discord communities. Members message your bot in a direct message, staff answer from Discord, the web dashboard or the HTTP API, and every conversation is kept as one complete ticket history. You run it yourself with Docker Compose, and you own the data.
+OpenModmail is a self-hostable modmail and support platform for Discord communities. Members message your bot in a direct message, staff answer from Discord, the web dashboard or the HTTP API, and every conversation is kept as one complete thread history. You run it yourself with Docker Compose, and you own the data.
 
-Looking for a **free, self-hosted Discord modmail and support platform** with a web dashboard and an HTTP API? OpenModmail keeps every conversation as one ticket with a full history, staff roles and hidden staff names, analytics, an audit log, a REST API with signed webhooks, and real-time sync, all on your own server.
+Looking for a **free, self-hosted Discord modmail and support platform** with a web dashboard and an HTTP API? OpenModmail keeps every conversation as one thread with a full history, staff roles and hidden staff names, analytics, an audit log, a REST API with signed webhooks, and real-time sync, all on your own server.
 
 > [!NOTE]
-> Test coverage: 112+ automated tests (API integration tests against real PostgreSQL, dashboard, and the Discord adapter driven with simulated Discord objects), and direct-message tickets and dashboard replies were also confirmed on a live Discord server. See [Project status](#project-status) for exactly what is and is not covered.
+> Test coverage: 112+ automated tests (API integration tests against real PostgreSQL, dashboard, and the Discord adapter driven with simulated Discord objects), and direct-message threads and dashboard replies were also confirmed on a live Discord server. See [Project status](#project-status) for exactly what is and is not covered.
 
 ## Contents
 
@@ -50,13 +50,13 @@ Looking for a **free, self-hosted Discord modmail and support platform** with a 
 
 | Area                     | What you get                                                                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tickets**              | One ticket per conversation, with status (open, pending, waiting for user, resolved, closed), priority, tags, assignee, team, claim and reopen.               |
-| **Categories and forms** | Customers pick a category in Discord, and can be asked up to five form questions in a modal. Answers are stored with the ticket.                              |
+| **Threads**              | One thread per conversation, with status (open, pending, waiting for user, resolved, closed), priority, tags, assignee, team, claim and reopen.               |
+| **Categories and forms** | Customers pick a category in Discord, and can be asked up to five form questions in a modal. Answers are stored with the thread.                              |
 | **One message history**  | Discord, dashboard and API messages all go through one message service. Internal notes are never delivered to Discord.                                        |
 | **Reliable delivery**    | Replies to Discord are queued in a database outbox with leases, retries and exponential backoff. Failed deliveries can be retried from the dashboard.         |
 | **Staff tools**          | Staff, teams, custom roles, per-staff **hidden name** (alias shown to customers), and a linked **Discord username** for tracking.                             |
 | **Analytics**            | Overview statistics, time series, workload per staff member and category breakdowns, plus a searchable **audit log**.                                         |
-| **Realtime**             | Socket.IO pushes ticket and message updates to the dashboard, with presence.                                                                                  |
+| **Realtime**             | Socket.IO pushes thread and message updates to the dashboard, with presence.                                                                                  |
 | **Integrations**         | Scoped **API keys** (`omk_...`), HMAC-signed **webhooks** with retries, and an OpenAPI reference at `/api/docs`.                                              |
 | **Branding**             | Workspace name, accent colour, logo and banner from the dashboard. The bot avatar, banner and DM embeds follow them, and the bot status line is configurable. |
 | **Operations**           | Hourly maintenance (auto-close, retention, cleanup), optional SMTP for password resets, uploads with capability URLs, and Docker Compose packaging.           |
@@ -79,8 +79,8 @@ flowchart LR
     CORE -. signed POST .-> WH["Your webhooks"]
 ```
 
-1. A member sends a DM to the bot. The bot creates or continues a ticket through the message service (asking for a category and form answers if you configured them).
-2. The ticket appears in the dashboard inbox in real time, and in a staff channel in Discord if you linked a server.
+1. A member sends a DM to the bot. The bot creates or continues a thread through the message service (asking for a category and form answers if you configured them).
+2. The thread appears in the dashboard inbox in real time, and in a staff channel in Discord if you linked a server.
 3. Staff reply from any surface. Replies are stored first, then delivered to the member's DM by the bot's delivery worker.
 4. Internal notes stay inside OpenModmail and are never sent to the member.
 
@@ -138,24 +138,24 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 
 | Section           | Pages                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Workspace**     | Overview, Inbox, Tickets (with conversation view), Customers (with ticket history)                                             |
+| **Workspace**     | Overview, Inbox, Threads (with thread view), Customers (with thread history)                                                   |
 | **Management**    | Staff, Teams, Roles                                                                                                            |
 | **Analytics**     | Analytics, Activity logs (audit)                                                                                               |
-| **Configuration** | General settings and ticket categories, Discord integration and bot status, API management, Webhooks, Customization (branding) |
+| **Configuration** | General settings and thread categories, Discord integration and bot status, API management, Webhooks, Customization (branding) |
 | **Account**       | Profile (display name, hidden name, Discord link), Security (password, sessions), Preferences                                  |
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/ticket.png"><img src="docs/assets/screenshots/ticket.png" alt="Ticket conversation with internal note, hidden staff name and delivery status"></a><br><sub><b>Ticket conversation.</b> Customer messages, staff replies with delivery status, internal notes, and the "Sent as" badge for hidden names.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/ticket.png"><img src="docs/assets/screenshots/ticket.png" alt="Ticket conversation with internal note, hidden staff name and delivery status"></a><br><sub><b>Thread.</b> Customer messages, staff replies with delivery status, internal notes, and the "Sent as" badge for hidden names.</sub></td>
     <td width="50%"><a href="docs/assets/screenshots/inbox.png"><img src="docs/assets/screenshots/inbox.png" alt="Inbox with filters"></a><br><sub><b>Inbox.</b> Search and filter by status, priority and assignee.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/overview.png"><img src="docs/assets/screenshots/overview.png" alt="Overview with live statistics"></a><br><sub><b>Overview.</b> Ticket counts, recent activity and staff workload.</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/analytics.png"><img src="docs/assets/screenshots/analytics.png" alt="Analytics charts"></a><br><sub><b>Analytics.</b> Ticket volume, first response and resolution time.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/overview.png"><img src="docs/assets/screenshots/overview.png" alt="Overview with live statistics"></a><br><sub><b>Overview.</b> Thread counts, recent activity and staff workload.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/analytics.png"><img src="docs/assets/screenshots/analytics.png" alt="Analytics charts"></a><br><sub><b>Analytics.</b> Thread volume, first response and resolution time.</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/assets/screenshots/staff.png"><img src="docs/assets/screenshots/staff.png" alt="Staff list with roles and linked Discord accounts"></a><br><sub><b>Staff.</b> Roles, teams, hidden names and linked Discord usernames.</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/tickets.png"><img src="docs/assets/screenshots/tickets.png" alt="Tickets table"></a><br><sub><b>Tickets.</b> Every conversation in one filterable table.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/tickets.png"><img src="docs/assets/screenshots/tickets.png" alt="Tickets table"></a><br><sub><b>Threads.</b> Every conversation in one filterable table.</sub></td>
   </tr>
 </table>
 
@@ -163,9 +163,9 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 
 ## Discord bot
 
-- **DM to ticket:** members message the bot; the first message opens a ticket, later messages continue it.
+- **DM to thread:** members message the bot; the first message opens a thread, later messages continue it.
 - **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`.
-- **Staff channels:** per-ticket channels mirror the conversation for staff who work in Discord. Replies typed there are sent to the member.
+- **Staff channels:** per-thread channels mirror the conversation for staff who work in Discord. Replies typed there are sent to the member.
 - **Role mapping:** map Discord roles to OpenModmail roles in **Discord integration**.
 - **Branding sync:** the workspace logo and banner are applied to the bot's avatar and banner; the accent colour and logo appear on DM embeds.
 - **Status line:** set the bot's presence and a status text in **Discord integration**. `{open}` and `{servers}` are replaced with live counts and refreshed every 10 minutes.
@@ -212,7 +212,7 @@ Webhooks send `ticket.created`, `ticket.updated`, `ticket.assigned`, `ticket.clo
 
 ## Architecture
 
-A pnpm monorepo of three apps and several packages. Adapters (bot, API, dashboard) never contain ticket logic; they call `packages/core`, which owns messages, tickets, permissions, delivery and webhooks.
+A pnpm monorepo of three apps and several packages. Adapters (bot, API, dashboard) never contain thread logic; they call `packages/core`, which owns messages, threads, permissions, delivery and webhooks.
 
 ```mermaid
 flowchart TB
@@ -258,9 +258,9 @@ Design decisions and data flows are written up in [ARCHITECTURE.md](ARCHITECTURE
 | `apps/api`              | Fastify HTTP API: REST v1, sessions, API keys, Socket.IO      |
 | `apps/bot`              | discord.js adapter for DMs, staff channels and slash commands |
 | `apps/dashboard`        | React + Vite web dashboard                                    |
-| `packages/core`         | Ticket, message, delivery, webhook and maintenance services   |
+| `packages/core`         | Thread, message, delivery, webhook and maintenance services   |
 | `packages/database`     | Prisma schema, migrations and client (PostgreSQL)             |
-| `packages/shared`       | Shared ticket, message and delivery enums                     |
+| `packages/shared`       | Shared thread, message and delivery enums                     |
 | `packages/permissions`  | Permission list, default role matrix and check helpers        |
 | `packages/integrations` | Integration registry and catalog                              |
 | `packages/config`       | Environment validation                                        |
@@ -300,8 +300,8 @@ Integration tests run only when `TEST_DATABASE_URL` points at a database whose n
 | Core services, API, database | Implemented; integration tests run against a real PostgreSQL database                                                                                                                                                      |
 | Dashboard                    | All pages implemented; checked in a browser against the real API                                                                                                                                                           |
 | Docker Compose stack         | Built and smoke-tested: all services healthy, first user becomes Owner                                                                                                                                                     |
-| Discord bot                  | Unit and adapter tests (slash commands, staff channels, delivery, status); DM tickets and dashboard replies confirmed live. Staff-channel creation and slash commands in a real server are covered by simulated tests only |
-| Known limits                 | At-least-once DM delivery, no sortable ticket columns, no focus trap in the mobile drawer                                                                                                                                  |
+| Discord bot                  | Unit and adapter tests (slash commands, staff channels, delivery, status); DM threads and dashboard replies confirmed live. Staff-channel creation and slash commands in a real server are covered by simulated tests only |
+| Known limits                 | At-least-once DM delivery, no sortable thread columns, no focus trap in the mobile drawer                                                                                                                                  |
 
 Progress and open work are tracked in [DEVELOPMENT.md](DEVELOPMENT.md) and [TODO.md](TODO.md).
 

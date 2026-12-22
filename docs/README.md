@@ -6,7 +6,7 @@ Welcome to the OpenModmail documentation. Start with the section that matches wh
 
 | Guide                                        | Use it to                                              |
 | -------------------------------------------- | ------------------------------------------------------ |
-| [Getting started](getting-started/README.md) | Go from zero to a first ticket                         |
+| [Getting started](getting-started/README.md) | Go from zero to a first thread                         |
 | [Integrations](integrations/README.md)       | Connect OpenModmail to your own application            |
 | [Upgrading](upgrading.md)                    | Update safely and handle migrations                    |
 | [Releasing and versioning](releasing.md)     | Understand versions, changelog and the release process |

@@ -34,10 +34,10 @@ import type { BotContext } from "./context";
 import { friendlyError } from "./errors";
 
 export const COMMAND_DEFINITIONS = [
-  new SlashCommandBuilder().setName("claim").setDescription("Claim this ticket"),
-  new SlashCommandBuilder().setName("unclaim").setDescription("Release this ticket"),
-  new SlashCommandBuilder().setName("close").setDescription("Close this ticket"),
-  new SlashCommandBuilder().setName("reopen").setDescription("Reopen this ticket"),
+  new SlashCommandBuilder().setName("claim").setDescription("Claim this thread"),
+  new SlashCommandBuilder().setName("unclaim").setDescription("Release this thread"),
+  new SlashCommandBuilder().setName("close").setDescription("Close this thread"),
+  new SlashCommandBuilder().setName("reopen").setDescription("Reopen this thread"),
   new SlashCommandBuilder()
     .setName("note")
     .setDescription("Add an internal note (not sent to the customer)")
@@ -46,7 +46,7 @@ export const COMMAND_DEFINITIONS = [
     ),
   new SlashCommandBuilder()
     .setName("priority")
-    .setDescription("Set the ticket priority")
+    .setDescription("Set the thread priority")
     .addStringOption((o) =>
       o
         .setName("level")
@@ -56,7 +56,7 @@ export const COMMAND_DEFINITIONS = [
     ),
   new SlashCommandBuilder()
     .setName("assign")
-    .setDescription("Assign this ticket to a staff member")
+    .setDescription("Assign this thread to a staff member")
     .addUserOption((o) => o.setName("user").setDescription("Staff member").setRequired(true)),
 ].map((c) => c.toJSON());
 
@@ -82,22 +82,22 @@ async function run(
   switch (i.commandName) {
     case "claim":
       await claimTicket(actor, ticket.id);
-      return "You claimed this ticket.";
+      return "You claimed this thread.";
     case "unclaim":
       await unclaimTicket(actor, ticket.id);
-      return "Ticket released.";
+      return "Thread released.";
     case "close":
       await closeTicket(actor, ticket.id);
       await postSystemMessage(
         ctx.workspaceId,
         ticket.id,
-        "Your ticket has been closed. Reply to open a new one.",
+        "Your modmail thread has been closed. Reply to open a new one.",
         true,
       );
-      return "Ticket closed.";
+      return "Thread closed.";
     case "reopen":
       await reopenTicket(actor, ticket.id);
-      return "Ticket reopened.";
+      return "Thread reopened.";
     case "note":
       await postStaffMessage(actor, ticket.id, {
         content: i.options.getString("content", true),
@@ -137,14 +137,14 @@ export async function handleCommand(
   try {
     const ticket = await findTicketByChannel(i.channelId);
     if (!ticket || !i.guild) {
-      await reply("This command only works inside a ticket channel.");
+      await reply("This command only works inside a modmail channel.");
       return;
     }
     const member: GuildMember = await i.guild.members.fetch(i.user.id);
     const actor = await buildActor(member, ctx.workspaceId);
     if (i.commandName === "claim" && !actor.userId) {
       await reply(
-        "Link your Discord account to an OpenModmail user in the dashboard before claiming tickets.",
+        "Link your Discord account to an OpenModmail user in the dashboard before claiming threads.",
       );
       return;
     }

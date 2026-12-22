@@ -12,11 +12,11 @@ import { closedChannelName, parseTicketNumber, ticketChannelName } from "./chann
 
 describe("channel names", () => {
   it("builds names", () => {
-    expect(ticketChannelName(12)).toBe("ticket-12");
+    expect(ticketChannelName(12)).toBe("modmail-12");
     expect(closedChannelName(12)).toBe("closed-12");
   });
   it("parses numbers", () => {
-    expect(parseTicketNumber("ticket-7")).toBe(7);
+    expect(parseTicketNumber("modmail-7")).toBe(7);
     expect(parseTicketNumber("closed-42")).toBe(42);
     expect(parseTicketNumber("general")).toBeNull();
     expect(parseTicketNumber("ticket-x")).toBeNull();

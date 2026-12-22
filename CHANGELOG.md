@@ -8,11 +8,11 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
-- Discord modmail: customers open tickets by direct message; staff reply from Discord ticket channels, the dashboard or the HTTP API.
-- Web dashboard: inbox, ticket view, staff, teams and role management, analytics, audit log, webhooks, API keys, branding.
+- Discord modmail: customers open threads by direct message; staff reply from Discord thread channels, the dashboard or the HTTP API.
+- Web dashboard: inbox, thread view, staff, teams and role management, analytics, audit log, webhooks, API keys, branding.
 - REST API with OpenAPI docs at `/api/docs`, scoped API keys, and signed webhooks.
 - Staff hidden names (alias), Discord account linking, and bot status line.
-- Optional `.env` setup for the ticket category and Discord role mapping.
+- Optional `.env` setup for the thread category and Discord role mapping.
 - Source attribution headers, `NOTICE`, `COPYRIGHT`, `BRANDING.md`, and a CI attribution check.
 - Complete license text (v1.0) with the same Attribution / No-Resale policy.
 
@@ -24,4 +24,4 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Security
 
-- Retention deletes re-check the full condition, so a reopened ticket is never removed.
+- Retention deletes re-check the full condition, so a reopened thread is never removed.

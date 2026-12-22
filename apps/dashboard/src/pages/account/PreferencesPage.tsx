@@ -19,16 +19,16 @@ import { useTheme } from "../../theme/ThemeProvider";
 import styles from "../../components/shared.module.css";
 
 const NOTIFICATION_TYPES: ReadonlyArray<{ key: string; label: string; description: string }> = [
-  { key: "ticket.created", label: "New tickets", description: "When a customer opens a ticket." },
+  { key: "ticket.created", label: "New threads", description: "When a customer opens a thread." },
   {
     key: "ticket.assigned",
     label: "Assignments",
-    description: "When a ticket is assigned to you.",
+    description: "When a thread is assigned to you.",
   },
   {
     key: "message.created",
     label: "Customer replies",
-    description: "When a customer replies on a ticket you own.",
+    description: "When a customer replies on a thread you own.",
   },
 ];
 

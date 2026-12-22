@@ -32,13 +32,13 @@ export default function InboxPage() {
 
   return (
     <div className={cx(styles.inbox, ticketId && styles.hasTicket)}>
-      <section className={styles.listPane} aria-label="Ticket list">
+      <section className={styles.listPane} aria-label="Thread list">
         <div className={styles.listHead}>
           <TicketFiltersBar value={filters} onChange={setFilters} compact />
         </div>
         <div className={styles.listScroll}>
           {list.isPending ? (
-            <ul className={styles.skeletons} aria-busy="true" aria-label="Loading tickets">
+            <ul className={styles.skeletons} aria-busy="true" aria-label="Loading threads">
               {Array.from({ length: 6 }, (_, i) => (
                 <li key={i}>
                   <Skeleton width="100%" height={72} radius="var(--radius-md)" />
@@ -49,12 +49,12 @@ export default function InboxPage() {
             <ErrorBlock
               error={list.error}
               onRetry={() => void list.refetch()}
-              title="Couldn’t load tickets"
+              title="Couldn’t load threads"
             />
           ) : list.data.items.length === 0 ? (
             <EmptyState
               icon={<Inbox size={20} />}
-              title="No tickets match"
+              title="No threads match"
               description="Try a different filter, or wait for a new conversation."
             />
           ) : (
@@ -87,13 +87,13 @@ export default function InboxPage() {
           <TicketView
             key={ticketId}
             ticketId={ticketId}
-            backSlot={<BackLink to={`/inbox${qs}`} label="Back to ticket list" mobileOnly />}
+            backSlot={<BackLink to={`/inbox${qs}`} label="Back to thread list" mobileOnly />}
           />
         ) : (
           <EmptyState
             icon={<Inbox size={20} />}
             title="Select a conversation"
-            description="Choose a ticket from the list to read and reply."
+            description="Choose a thread from the list to read and reply."
           />
         )}
       </section>

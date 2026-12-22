@@ -224,7 +224,7 @@ export default function WebhooksPage() {
     <Page>
       <PageHeader
         title="Webhooks"
-        description="Send ticket and message events to your own services."
+        description="Send thread and message events to your own services."
         actions={
           manage && (
             <Button

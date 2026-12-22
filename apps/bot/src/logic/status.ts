@@ -20,7 +20,7 @@ export interface BotStatus {
 export const DEFAULT_STATUS: BotStatus = {
   state: "online",
   activity: "custom",
-  text: "DM me for support · {open} open tickets",
+  text: "DM me for support · {open} open threads",
 };
 
 export function parseStatus(raw: unknown): BotStatus {

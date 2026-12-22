@@ -118,7 +118,7 @@ export default function TeamsPage() {
     <Page>
       <PageHeader
         title="Teams"
-        description="Group staff so tickets can be routed to a team."
+        description="Group staff so threads can be routed to a team."
         actions={
           manage && (
             <Button
@@ -155,7 +155,7 @@ export default function TeamsPage() {
               <tr>
                 <th>Team</th>
                 <th className={styles.num}>Members</th>
-                <th className={styles.num}>Tickets</th>
+                <th className={styles.num}>Threads</th>
                 <th>
                   <span className="sr-only">Actions</span>
                 </th>
@@ -191,7 +191,7 @@ export default function TeamsPage() {
         open={target !== null}
         danger
         title={`Delete ${target?.name ?? "team"}?`}
-        description="Members stay on staff but lose this team. Tickets assigned to it become unassigned from the team."
+        description="Members stay on staff but lose this team. Threads assigned to it become unassigned from the team."
         confirmLabel="Delete team"
         loading={remove.isPending}
         onConfirm={() => target && remove.mutate(target.id)}

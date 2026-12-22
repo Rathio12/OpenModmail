@@ -18,7 +18,7 @@ flowchart LR
     BUS --> RT["Realtime updates"]
 ```
 
-Adapters translate external input into calls to the core. They do not contain ticket logic.
+Adapters translate external input into calls to the core. They do not contain thread logic.
 
 ## Central message service
 
@@ -28,7 +28,7 @@ Every message, from every source, passes through one service in `packages/core`:
 - **Dashboard:** replies and internal notes typed in the web UI.
 - **API:** messages sent with an API key.
 
-Because all sources share the same path, each ticket has one complete history. The service also enforces the rules that must hold for every message, such as never delivering internal notes to Discord.
+Because all sources share the same path, each thread has one complete history. The service also enforces the rules that must hold for every message, such as never delivering internal notes to Discord.
 
 ## Layering
 

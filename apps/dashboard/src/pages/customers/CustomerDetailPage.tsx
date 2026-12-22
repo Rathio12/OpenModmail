@@ -85,9 +85,9 @@ export default function CustomerDetailPage() {
         <Card title="Private notes" description="Visible to staff only.">
           <CustomerNotes customerId={c.id} notes={c.notes} canEdit={can("tickets.note")} />
         </Card>
-        <Card title="Ticket history" padded={false}>
+        <Card title="Thread history" padded={false}>
           {c.tickets.length === 0 ? (
-            <EmptyState icon={<Ticket size={20} />} title="No tickets yet" />
+            <EmptyState icon={<Ticket size={20} />} title="No threads yet" />
           ) : (
             <Table caption="Ticket history">
               <thead>

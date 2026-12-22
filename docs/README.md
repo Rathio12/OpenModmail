@@ -16,6 +16,7 @@ Welcome to the OpenModmail documentation. Start with the section that matches wh
 | Guide                                          | Use it to                                          |
 | ---------------------------------------------- | -------------------------------------------------- |
 | [Docker Compose](installation/docker.md)       | Run the full stack with one command                |
+| [Kubernetes](installation/kubernetes.md)       | Run it with autoscaling on a cluster               |
 | [Manual installation](installation/manual.md)  | Run the services yourself with Node.js and pnpm    |
 | [Backups and restore](installation/backups.md) | Back up and restore PostgreSQL, Redis, and uploads |
 

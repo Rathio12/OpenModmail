@@ -75,6 +75,9 @@ jobs:
           --from-url "$DATABASE_URL"
           --to-schema-datamodel prisma/schema.prisma --exit-code
 
+      - name: No internal files or secrets
+        run: node scripts/check-internal.mjs
+
       - name: Format check
         run: pnpm format:check
 

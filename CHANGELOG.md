@@ -16,6 +16,9 @@ No release has been published yet. Everything below is on the `main` branch and 
 - Source attribution headers, `NOTICE`, `COPYRIGHT`, `BRANDING.md`, and a CI attribution check.
 - Complete license text (v1.0) with the same Attribution / No-Resale policy.
 
+- Kubernetes manifests (Kustomize) with horizontal autoscaling for the API and dashboard; see `docs/installation/kubernetes.md`.
+- Shared rate-limit counters in Redis, so limits hold across several API replicas.
+
 ### Changed
 
 - Delivery of replies to Discord is event-driven and sends a few DMs concurrently; the idle poll is 10 seconds.

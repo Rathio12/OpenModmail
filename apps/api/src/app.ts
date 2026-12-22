@@ -12,6 +12,7 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
+import { Redis } from "ioredis";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import { ZodError } from "zod";
@@ -72,10 +73,21 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   app.decorateRequest("authKind", null);
 
   await app.register(cookie, { secret: env.SESSION_SECRET });
+  // With several API replicas (Kubernetes) the request counters must be shared, or every extra
+  // pod would multiply the limits. Without Redis the in-memory store is used (single instance).
+  const limiterRedis = env.REDIS_URL
+    ? new Redis(env.REDIS_URL, { connectTimeout: 500, maxRetriesPerRequest: 1 })
+    : undefined;
+  if (limiterRedis) {
+    limiterRedis.on("error", () => undefined); // reported per request by the plugin; fail open
+    app.addHook("onClose", async () => void limiterRedis.disconnect());
+  }
   await app.register(rateLimit, {
     global: true,
     max: 600,
     timeWindow: "1 minute",
+    nameSpace: "openmodmail:rl:",
+    ...(limiterRedis ? { redis: limiterRedis, skipOnError: true } : {}),
   });
   await app.register(multipart, {
     limits: { fileSize: env.MAX_UPLOAD_MB * 1024 * 1024, files: 1 },

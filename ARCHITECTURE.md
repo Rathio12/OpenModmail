@@ -124,6 +124,10 @@ Main tables (see `packages/database/prisma/schema.prisma`):
 - [docs/development/architecture.md](docs/development/architecture.md)
 - [DEVELOPMENT.md](DEVELOPMENT.md)
 
+## Horizontal scaling
+
+The API is stateless and can run as many replicas: sessions are in PostgreSQL, events are fanned out over Redis pub/sub (each replica pushes them to its own Socket.IO clients), webhook deliveries are claimed with `FOR UPDATE SKIP LOCKED`, and rate-limit counters are kept in Redis when `REDIS_URL` is set. Uploaded files are on a shared volume. The Discord bot is a singleton because the gateway allows one connection per token. See [Kubernetes](docs/installation/kubernetes.md).
+
 ## Database load and performance
 
 Design rules that keep the write/reply path from slowing PostgreSQL down:

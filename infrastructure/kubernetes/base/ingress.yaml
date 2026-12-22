@@ -1,0 +1,25 @@
+# Everything goes to the dashboard Service; its nginx forwards /api and /socket.io to the API.
+# Written for ingress-nginx. Change the host, the class and the TLS secret for your cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: openmodmail
+  labels: { app.kubernetes.io/part-of: openmodmail }
+  annotations:
+    # Keep WebSocket (Socket.IO) connections open and allow file uploads.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [modmail.example.com]
+      secretName: openmodmail-tls
+  rules:
+    - host: modmail.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: dashboard, port: { name: http } }

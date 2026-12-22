@@ -219,6 +219,8 @@ model Ticket {
 
   @@unique([workspaceId, number])
   @@index([workspaceId, status])
+  @@index([workspaceId, lastMessageAt])
+  @@index([workspaceId, createdAt])
   @@index([customerId])
   @@index([assigneeId])
   @@index([discordChannelId])
@@ -250,6 +252,7 @@ model Message {
   attachments Attachment[]
 
   @@index([ticketId, createdAt])
+  @@index([createdAt])
   @@index([deliveryStatus, nextAttemptAt])
 }
 

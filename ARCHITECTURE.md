@@ -123,3 +123,14 @@ Main tables (see `packages/database/prisma/schema.prisma`):
 - [TECHNICAL_NOTES.md](TECHNICAL_NOTES.md)
 - [docs/development/architecture.md](docs/development/architecture.md)
 - [DEVELOPMENT.md](DEVELOPMENT.md)
+
+## Database load and performance
+
+Design rules that keep the write/reply path from slowing PostgreSQL down:
+
+- **One short transaction per reply.** A staff reply writes the message (with a unique `idempotencyKey`) and updates the ticket in one transaction; events, webhooks and Discord delivery happen after commit, never inside it.
+- **Event-driven delivery.** The bot is woken immediately by the `message.created` event. The idle fallback poll runs only every 10 s, claims at most 10 rows via `FOR UPDATE SKIP LOCKED` (index `[deliveryStatus, nextAttemptAt]`), and sends up to 3 DMs concurrently.
+- **Throttled bookkeeping writes.** Session and API-key `lastUsedAt` are written at most once a minute.
+- **Bounded maintenance.** Retention and notification cleanup delete in 500-row chunks (max 40 per run, 50 ms apart), so cascades never hold long locks.
+- **Indexes on the hot reads.** Inbox ordering (`Ticket [workspaceId, lastMessageAt]`), analytics ranges (`Ticket [workspaceId, createdAt]`, `Message [createdAt]`), thread loading (`Message [ticketId, createdAt]`).
+- **Pool sizing.** Prisma's default pool is `num_cpus * 2 + 1` connections per process. With the API, bot and workers sharing one Postgres, set `?connection_limit=10&pool_timeout=10` on `DATABASE_URL` and keep the sum below `max_connections` (100 by default).

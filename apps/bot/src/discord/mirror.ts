@@ -3,6 +3,7 @@ import { prisma } from "@openmodmail/database";
 import { brandEmbed } from "../logic/branding";
 import { formatMirrorEmbed, formatNotification } from "../logic/format";
 import { getBranding, scheduleBranding } from "./branding";
+import { wakeDelivery } from "./delivery";
 import { log } from "../log";
 import type { BotContext } from "./context";
 import { forgetChannel, rememberChannel } from "./channelCache";
@@ -76,6 +77,8 @@ export async function handleEvent(ctx: BotContext, event: DomainEvent): Promise<
       case "message.created": {
         const id = str(event.data.messageId);
         if (id) await onMessageCreated(ctx, id);
+        // A staff reply is waiting for delivery: send it now instead of waiting for the next poll.
+        if (event.data.authorType !== "CUSTOMER" && event.data.isInternal !== true) wakeDelivery();
         break;
       }
       case "ticket.closed":

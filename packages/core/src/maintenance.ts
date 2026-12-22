@@ -11,6 +11,29 @@ interface WorkspaceSettings {
 }
 
 const DAY = 86_400_000;
+/** Rows deleted per statement, and the most chunks per run, so cleanup never holds long locks. */
+const CHUNK = 500;
+const MAX_CHUNKS = 40;
+
+/**
+ * Deletes in small primary-key batches (with a short pause between them) instead of one huge
+ * statement: big deletes cascade to messages/attachments, bloat WAL and block other writers.
+ * Anything left over is picked up by the next hourly run.
+ */
+async function deleteInChunks(
+  find: () => Promise<{ id: string }[]>,
+  remove: (ids: string[]) => Promise<{ count: number }>,
+): Promise<number> {
+  let total = 0;
+  for (let i = 0; i < MAX_CHUNKS; i++) {
+    const rows = await find();
+    if (rows.length === 0) break;
+    total += (await remove(rows.map((r) => r.id))).count;
+    if (rows.length < CHUNK) break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return total;
+}
 
 /**
  * Periodic housekeeping, safe to run on every API start and hourly:
@@ -61,10 +84,15 @@ export async function runMaintenance(now = new Date()) {
 
     if (s.retentionDays && s.retentionDays > 0) {
       const cutoff = new Date(now.getTime() - s.retentionDays * DAY);
-      const res = await prisma.ticket.deleteMany({
-        where: { workspaceId: ws.id, status: "CLOSED", closedAt: { lt: cutoff } },
-      });
-      result.deletedTickets += res.count;
+      result.deletedTickets += await deleteInChunks(
+        () =>
+          prisma.ticket.findMany({
+            where: { workspaceId: ws.id, status: "CLOSED", closedAt: { lt: cutoff } },
+            select: { id: true },
+            take: CHUNK,
+          }),
+        (ids) => prisma.ticket.deleteMany({ where: { id: { in: ids } } }),
+      );
     }
   }
 
@@ -76,9 +104,11 @@ export async function runMaintenance(now = new Date()) {
   await prisma.passwordResetToken.deleteMany({
     where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] },
   });
-  await prisma.notification.deleteMany({
-    where: { createdAt: { lt: new Date(now.getTime() - 90 * DAY) } },
-  });
+  const oldNotifications = { createdAt: { lt: new Date(now.getTime() - 90 * DAY) } };
+  await deleteInChunks(
+    () => prisma.notification.findMany({ where: oldNotifications, select: { id: true }, take: CHUNK }),
+    (ids) => prisma.notification.deleteMany({ where: { id: { in: ids } } }),
+  );
   return result;
 }
 

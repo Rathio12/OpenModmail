@@ -266,7 +266,7 @@ describe("ticket channels", () => {
   it("closing removes SendMessages for staff roles and renames; reopening restores both", async () => {
     db.prisma.guildLink.findUnique.mockResolvedValue({ roleMappings: { "r-staff": "STAFF" } });
     const edit = vi.fn(async () => undefined);
-    const setName = vi.fn(async () => undefined);
+    const setName = vi.fn(async (...args: [string]) => void args);
     const ch = {
       guild: { id: "g1", roles: { cache: new Map([["r-staff", {}]]) } },
       permissionOverwrites: { edit },

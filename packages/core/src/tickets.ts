@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { Prisma, prisma, type TicketPriority, type TicketStatus } from "@openmodmail/database";
 import { type Actor, actorRef, authorize, can, systemActor } from "./actor";
 import { AppError, forbidden, notFound } from "./errors";

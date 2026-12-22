@@ -29,5 +29,15 @@
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
     "vite": "^5.4.11"
-  }
+  },
+  "author": "Rathio12 (https://github.com/Rathio12)",
+  "homepage": "https://github.com/Rathio12/OpenModmail",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rathio12/OpenModmail.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rathio12/OpenModmail/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

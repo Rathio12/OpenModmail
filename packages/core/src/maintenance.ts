@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { prisma } from "@openmodmail/database";
 import { emitEvent } from "./events";
 import { postSystemMessage } from "./messages";
@@ -104,7 +113,8 @@ export async function runMaintenance(now = new Date()) {
   });
   const oldNotifications = { createdAt: { lt: new Date(now.getTime() - 90 * DAY) } };
   await deleteInChunks(
-    () => prisma.notification.findMany({ where: oldNotifications, select: { id: true }, take: CHUNK }),
+    () =>
+      prisma.notification.findMany({ where: oldNotifications, select: { id: true }, take: CHUNK }),
     (ids) => prisma.notification.deleteMany({ where: { id: { in: ids } } }),
   );
   return result;

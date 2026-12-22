@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Field, Input, Modal } from "@openmodmail/ui";
 import { createRole, updateRole } from "../../api/admin";

@@ -1,4 +1,13 @@
 /**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
+/**
  * Typed fetch wrapper for the OpenModmail API (/api/v1).
  * - sends the session cookie (same-origin) and the CSRF header on every non-GET request
  * - turns `{error:{code,message,details}}` responses into `ApiError`

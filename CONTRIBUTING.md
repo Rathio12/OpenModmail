@@ -7,6 +7,12 @@ Thanks for your interest in OpenModmail. This guide covers how to propose change
 
 By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues must be reported privately as described in [SECURITY.md](SECURITY.md), not in public issues.
 
+## Attribution and copyright
+
+- Contributions are welcome and original authorship stays attributed. You keep the rights you hold in your own work; it is distributed under the repository [LICENSE](LICENSE). No CLA or copyright transfer is required.
+- Never remove existing copyright notices or the OpenModmail header from source files, and keep third-party notices intact.
+- New original source files need the header; run `node scripts/attribution.mjs --fix` to add it. CI checks this on pull requests.
+
 ## Ways to contribute
 
 - **Report a bug** using the [bug report form](https://github.com/Rathio12/OpenModmail/issues/new?template=bug_report.yml).

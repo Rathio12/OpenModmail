@@ -1,3 +1,12 @@
+/**
+ * OpenModmail
+ * Original project by Rathio12
+ * Repository: https://github.com/Rathio12/OpenModmail
+ *
+ * Copyright (c) 2026 Rathio12
+ * SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ */
+
 /** Validation and helpers for the branding form. The API requires "#rrggbb" and uploaded-file URLs. */
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;

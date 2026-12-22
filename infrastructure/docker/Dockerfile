@@ -3,6 +3,12 @@
 FROM node:22-alpine AS base
 RUN apk add --no-cache openssl libc6-compat && corepack enable
 WORKDIR /app
+LABEL org.opencontainers.image.title="OpenModmail" \
+      org.opencontainers.image.authors="Rathio12" \
+      org.opencontainers.image.source="https://github.com/Rathio12/OpenModmail" \
+      org.opencontainers.image.url="https://github.com/Rathio12/OpenModmail" \
+      org.opencontainers.image.licenses="SEE LICENSE IN LICENSE" \
+      org.opencontainers.image.description="Self-hostable Discord modmail and support platform"
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -38,6 +44,12 @@ FROM source AS dashboard-build
 RUN pnpm --filter @openmodmail/dashboard build
 
 FROM nginx:1.27-alpine AS dashboard
+LABEL org.opencontainers.image.title="OpenModmail" \
+      org.opencontainers.image.authors="Rathio12" \
+      org.opencontainers.image.source="https://github.com/Rathio12/OpenModmail" \
+      org.opencontainers.image.url="https://github.com/Rathio12/OpenModmail" \
+      org.opencontainers.image.licenses="SEE LICENSE IN LICENSE" \
+      org.opencontainers.image.description="Self-hostable Discord modmail and support platform"
 COPY infrastructure/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=dashboard-build /app/apps/dashboard/dist /usr/share/nginx/html
 EXPOSE 80

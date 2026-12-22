@@ -4,8 +4,14 @@ dist
 .env.*
 !.env.example
 *.log
+*.tsbuildinfo
 coverage
 .DS_Store
+.pnpm-store/
+.eslintcache
+.vite/
+playwright-report/
+test-results/
 
 # Local-only material (never published)
 .local/
@@ -19,6 +25,7 @@ uploads/
 .idea/
 Thumbs.db
 CLAUDE.md
+DISCOVERY.md
 
 # Tooling-generated, not part of the project
 .github/modernize/

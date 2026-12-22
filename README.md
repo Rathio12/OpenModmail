@@ -34,7 +34,7 @@
 
 OpenModmail is a self-hostable modmail and support platform for Discord communities. Members message your bot in a direct message, staff answer from Discord, the web dashboard or the HTTP API, and every conversation is kept as one complete ticket history. You run it yourself with Docker Compose, and you own the data.
 
-Looking for a **free, self-hosted alternative to Ticket Tool, ModMail bot or a paid helpdesk** for Discord? OpenModmail gives you ticket transcripts, staff roles, hidden staff names, canned replies, analytics, a REST API with webhooks and real-time sync, all on your own server.
+Looking for a **free, self-hosted Discord modmail and support platform** with a web dashboard and an HTTP API? OpenModmail keeps every conversation as one ticket with a full history, staff roles and hidden staff names, analytics, an audit log, a REST API with signed webhooks, and real-time sync, all on your own server.
 
 > [!NOTE]
 > Test coverage: 112+ automated tests (API integration tests against real PostgreSQL, dashboard, and the Discord adapter driven with simulated Discord objects), and direct-message tickets and dashboard replies were also confirmed on a live Discord server. See [Project status](#project-status) for exactly what is and is not covered.

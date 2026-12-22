@@ -10,16 +10,67 @@
 import { type DomainEvent } from "@openmodmail/core";
 import { prisma } from "@openmodmail/database";
 import { brandEmbed } from "../logic/branding";
-import { formatMirrorEmbed, formatNotification } from "../logic/format";
+import { formatMirrorEmbed, formatNotification, formatTicketOpenedEmbed } from "../logic/format";
 import { getBranding, scheduleBranding } from "./branding";
 import { wakeDelivery } from "./delivery";
 import { log } from "../log";
 import type { BotContext } from "./context";
 import { forgetChannel, rememberChannel } from "./channelCache";
 import { mirrored } from "./dm";
-import { fetchTicketChannel, setChannelClosed } from "./ticketChannels";
+import { createTicketChannel, fetchTicketChannel, setChannelClosed } from "./ticketChannels";
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+
+/** A ticket that is younger than this is still being set up by the DM handler, which creates its channel. */
+const NEW_TICKET_GRACE_MS = 30_000;
+const BACKFILL_MESSAGES = 10;
+const creating = new Map<string, Promise<string | null>>();
+
+/**
+ * An open ticket can have no channel (it was opened before a category or the Manage Channels
+ * permission was set, or channel creation failed). When its customer writes again, create the
+ * channel, post the recent history and continue from there. Concurrent messages share one creation.
+ */
+function ensureChannel(
+  ctx: BotContext,
+  t: { id: string; number: number; customerId: string },
+): Promise<string | null> {
+  const running = creating.get(t.id);
+  if (running) return running;
+  const job = (async () => {
+    const fresh = await prisma.ticket.findUnique({
+      where: { id: t.id },
+      select: { discordChannelId: true, customer: { select: { username: true } } },
+    });
+    if (fresh?.discordChannelId) return fresh.discordChannelId;
+    const channel = await createTicketChannel(ctx, t.id, t.number);
+    if (!channel) return null;
+    await channel.send({
+      embeds: [formatTicketOpenedEmbed(t.number, fresh?.customer.username ?? "Customer")],
+    });
+    const history = await prisma.message.findMany({
+      where: { ticketId: t.id },
+      orderBy: { createdAt: "desc" },
+      take: BACKFILL_MESSAGES,
+      include: { attachments: true },
+    });
+    for (const h of history.reverse()) {
+      if (!mirrored.add(h.id)) continue;
+      await channel.send({
+        embeds: [formatMirrorEmbed({ ...h, authorName: h.authorName ?? h.authorUserId })],
+        allowedMentions: { parse: [] },
+      });
+    }
+    return channel.id;
+  })()
+    .catch((e: unknown) => {
+      log.error(`could not create channel for ticket ${t.number}`, e);
+      return null;
+    })
+    .finally(() => creating.delete(t.id));
+  creating.set(t.id, job);
+  return job;
+}
 
 async function onMessageCreated(ctx: BotContext, messageId: string): Promise<void> {
   const m = await prisma.message.findUnique({
@@ -28,9 +79,16 @@ async function onMessageCreated(ctx: BotContext, messageId: string): Promise<voi
   });
   if (!m) return;
   if (m.authorType === "STAFF" && m.source === "DISCORD") return; // already in the channel
-  const channelId = m.ticket.discordChannelId;
+  let channelId = m.ticket.discordChannelId;
   if (channelId) rememberChannel(m.ticketId, channelId);
-  if (!channelId) return; // channel is still being created; the DM handler posts the first message
+  if (
+    !channelId &&
+    m.authorType === "CUSTOMER" &&
+    m.ticket.status !== "CLOSED" &&
+    Date.now() - m.ticket.createdAt.getTime() > NEW_TICKET_GRACE_MS
+  )
+    channelId = await ensureChannel(ctx, m.ticket);
+  if (!channelId) return; // a brand-new ticket: the DM handler creates the channel and posts the first message
   if (!mirrored.add(m.id)) return;
   const channel = await fetchTicketChannel(ctx, channelId);
   if (!channel) return;

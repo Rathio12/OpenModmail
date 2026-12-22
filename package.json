@@ -13,6 +13,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "dev": "pnpm -r --parallel --filter @openmodmail/api --filter @openmodmail/bot --filter @openmodmail/dashboard dev",
     "dev:api": "pnpm --filter @openmodmail/api dev",

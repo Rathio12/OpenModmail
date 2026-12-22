@@ -4,3 +4,4 @@ pnpm-lock.yaml
 **/migrations
 dist
 docs/assets/*.svg
+.playwright-mcp

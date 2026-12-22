@@ -68,6 +68,16 @@ jobs:
       - name: Apply database migrations
         run: pnpm --filter @openmodmail/database exec prisma migrate deploy
 
+      - name: Schema and migrations are in sync
+        # The database was just migrated; any difference to schema.prisma means a missing migration.
+        run: >-
+          pnpm --filter @openmodmail/database exec prisma migrate diff
+          --from-url "$DATABASE_URL"
+          --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Format check
+        run: pnpm format:check
+
       - name: Typecheck
         run: pnpm typecheck
 

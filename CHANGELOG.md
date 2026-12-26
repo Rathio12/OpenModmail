@@ -8,6 +8,8 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- The bot uses the OpenModmail logo and banner as its Discord avatar and banner until the workspace sets its own.
+- A static demo of the dashboard with sample data, built for GitHub Pages.
 - Per-server delivery settings: a channel per thread, a public thread inside one channel, or no Discord surface at all, plus name templates for open and closed threads.
 - Discord modmail: customers open threads by direct message; staff reply from Discord thread channels, the dashboard or the HTTP API.
 - Web dashboard: inbox, thread view, staff, teams and role management, analytics, audit log, webhooks, API keys, branding.

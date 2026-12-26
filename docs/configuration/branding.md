@@ -12,6 +12,8 @@ These are editable in the dashboard:
 
 Saving updates the bot's Discord avatar and banner to match. Discord may take a short time to show the new avatar or banner everywhere.
 
+Until you set your own, the bot uses the OpenModmail logo as its avatar and the OpenModmail banner as its banner. Both are PNG files in `apps/bot/assets/`. The first time the bot starts it uploads them, which replaces any avatar or banner you set by hand in the Discord developer portal. Setting a logo or banner here replaces the default; clearing it brings the default back.
+
 ### What changes where
 
 | Setting       | Dashboard | Bot profile | DM embeds    |
@@ -38,7 +40,7 @@ The defaults used in this repository are kept in `docs/assets/`:
 | [`docs/assets/banner-dark.svg`](../assets/banner-dark.svg)       | README banner for dark backgrounds (1360 × 480)  |
 | [`docs/assets/social-preview.png`](../assets/social-preview.png) | GitHub social preview (1280 × 640)               |
 
-These files are used for the project's README and documentation. They are not read by a running instance; upload your own logo and banner in **Settings > Customization**.
+These files are used for the project's README and documentation. A running instance does not read them (the bot ships its own PNG copies for its Discord profile); upload your own logo and banner in **Settings > Customization**.
 
 ## Attribution
 

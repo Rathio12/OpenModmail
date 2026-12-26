@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
+import { readFile } from "node:fs/promises";
 import { prisma } from "@openmodmail/database";
 import { type Client, Routes } from "discord.js";
 import { type Branding, imageHash, parseBranding } from "../logic/branding";
@@ -18,6 +19,14 @@ import { log } from "../log";
 import type { BotContext } from "./context";
 
 const DEBOUNCE_MS = 10_000;
+/** Bump when the bundled default images change so they are uploaded again. */
+const DEFAULT_IMAGES_VERSION = 1;
+const ASSETS = new URL("../../assets/", import.meta.url);
+
+/** The bundled logo and banner, used while the workspace has not set its own. */
+export async function defaultImage(kind: "logo" | "banner"): Promise<Buffer> {
+  return readFile(new URL(`default-${kind}.png`, ASSETS));
+}
 const FETCH_TIMEOUT_MS = 10_000;
 
 let current: Branding = {};
@@ -41,14 +50,12 @@ async function download(
 }
 
 async function applyImages(client: Client<true>, b: Branding): Promise<void> {
-  if (b.logoUrl) {
-    const { buf } = await download(b.logoUrl);
-    await client.user.setAvatar(buf);
-  }
-  if (b.bannerUrl) {
-    const { buf, mime } = await download(b.bannerUrl);
-    await client.rest.patch(Routes.user(), { body: { banner: toDataUri(buf, mime) } });
-  }
+  const logo = b.logoUrl ? (await download(b.logoUrl)).buf : await defaultImage("logo");
+  await client.user.setAvatar(logo);
+  const banner = b.bannerUrl
+    ? await download(b.bannerUrl)
+    : { buf: await defaultImage("banner"), mime: "image/png" as const };
+  await client.rest.patch(Routes.user(), { body: { banner: toDataUri(banner.buf, banner.mime) } });
 }
 
 const ACTIVITY_TYPES = {
@@ -111,7 +118,7 @@ export async function applyBranding(ctx: BotContext): Promise<void> {
   });
   const branding = parseBranding(ws?.branding);
   current = branding;
-  const hash = imageHash(branding);
+  const hash = `${imageHash(branding)}:${DEFAULT_IMAGES_VERSION}`;
 
   const integ = await prisma.integration.findUnique({
     where: { workspaceId_type: { workspaceId: ctx.workspaceId, type: "discord" } },
@@ -122,7 +129,6 @@ export async function applyBranding(ctx: BotContext): Promise<void> {
       : {}
   ) as Record<string, unknown>;
   if (config.appliedBranding === hash) return;
-  if (!branding.logoUrl && !branding.bannerUrl) return;
 
   try {
     await applyImages(client, branding);

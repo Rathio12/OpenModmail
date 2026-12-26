@@ -7,10 +7,12 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Ticket } from "lucide-react";
+import { Download, Ticket } from "lucide-react";
 import {
   Avatar,
+  Button,
   ClickableRow,
   EmptyState,
   Pagination,
@@ -25,19 +27,76 @@ import { toApiFilters } from "../../features/tickets/filters";
 import { useTicketList } from "../../features/tickets/hooks";
 import { TicketFiltersBar } from "../../features/tickets/TicketFiltersBar";
 import { useFilterParams } from "../../features/tickets/useFilterParams";
+import { downloadText, toCsv } from "../../lib/csv";
 import { timeAgo } from "../../lib/format";
+import { listTickets } from "../../api/tickets";
 import styles from "../../features/tickets/Lists.module.css";
 
 const PAGE_SIZE = 25;
+const EXPORT_PAGE = 100;
+const EXPORT_MAX = 2000;
 
 export default function TicketsPage() {
   const { filters, setFilters } = useFilterParams();
   const navigate = useNavigate();
   const list = useTicketList(toApiFilters(filters, PAGE_SIZE));
+  const [exporting, setExporting] = useState(false);
+
+  async function exportCsv() {
+    setExporting(true);
+    try {
+      const rows: (string | number | null)[][] = [];
+      for (let page = 1; rows.length < EXPORT_MAX; page++) {
+        const res = await listTickets({ ...toApiFilters(filters, EXPORT_PAGE), page });
+        for (const t of res.items)
+          rows.push([
+            t.number,
+            t.subject,
+            t.customer.username,
+            t.status,
+            t.priority,
+            t.assignee?.displayName ?? "",
+            t.category?.name ?? "",
+            t.tags.join(" "),
+            t.createdAt,
+            t.lastMessageAt,
+          ]);
+        if (rows.length >= res.total || res.items.length === 0) break;
+      }
+      downloadText(
+        "threads.csv",
+        toCsv(
+          [
+            "number",
+            "subject",
+            "customer",
+            "status",
+            "priority",
+            "assignee",
+            "category",
+            "tags",
+            "created",
+            "last message",
+          ],
+          rows,
+        ),
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <Page wide>
-      <PageHeader title="Threads" description="All conversations, most recent activity first." />
+      <PageHeader
+        title="Threads"
+        description="All conversations, most recent activity first."
+        actions={
+          <Button variant="secondary" loading={exporting} onClick={() => void exportCsv()}>
+            <Download size={14} /> Export CSV
+          </Button>
+        }
+      />
       <div className="stack">
         <TicketFiltersBar value={filters} onChange={setFilters} />
         {list.isPending ? (

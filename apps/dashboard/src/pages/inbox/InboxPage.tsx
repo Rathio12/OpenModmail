@@ -7,7 +7,8 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
-import { useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Inbox } from "lucide-react";
 import { EmptyState, Pagination, Skeleton, cx } from "@openmodmail/ui";
 import { BackLink } from "../../components/BackLink";
@@ -36,6 +37,24 @@ export default function InboxPage() {
   const list = useTicketList(toApiFilters(filters, PAGE_SIZE));
   const categories = useCategories();
   const qs = search ? `?${search}` : "";
+  const navigate = useNavigate();
+  const ids = list.data?.items.map((t) => t.id);
+
+  // j / k move through the list, Escape closes the open thread. Ignored while typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (el.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === "Escape" && ticketId) return void navigate(`/inbox${qs}`);
+      if ((e.key !== "j" && e.key !== "k") || !ids?.length) return;
+      const at = ticketId ? ids.indexOf(ticketId) : -1;
+      const next = e.key === "j" ? Math.min(ids.length - 1, at + 1) : Math.max(0, at - 1);
+      if (ids[next]) navigate(`/inbox/${ids[next]}${qs}`);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [ids, ticketId, qs, navigate]);
 
   return (
     <div className={cx(styles.inbox, ticketId && styles.hasTicket)}>

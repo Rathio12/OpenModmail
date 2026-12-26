@@ -10,7 +10,7 @@
 /** A tiny trend line with no axes, for stat tiles. Decorative: the number beside it carries the meaning. */
 export function Sparkline({
   values,
-  width = 96,
+  width = 64,
   height = 32,
 }: {
   values: ReadonlyArray<number | null>;

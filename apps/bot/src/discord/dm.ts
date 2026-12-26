@@ -31,7 +31,9 @@ import {
   formatTicketOpenedEmbed,
 } from "../logic/format";
 import { PendingStore, type PendingMessage } from "../logic/pending";
+import { loadConfig } from "../config";
 import { log } from "../log";
+import { threadLink } from "../logic/threadInfo";
 import { getBranding } from "./branding";
 import type { BotContext } from "./context";
 import { createTicketChannel } from "./ticketChannels";
@@ -113,7 +115,15 @@ export async function openTicket(
         )
       : null;
     if (channel && ticket) {
-      await channel.send({ embeds: [formatTicketOpenedEmbed(ticket.number, customer.username)] });
+      await channel.send({
+        embeds: [
+          formatTicketOpenedEmbed(
+            ticket.number,
+            customer.username,
+            threadLink(loadConfig().appUrl, result.ticketId),
+          ),
+        ],
+      });
       if (mirrored.add(result.message.id)) {
         await channel.send({
           embeds: [

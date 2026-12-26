@@ -13,6 +13,7 @@ import { EMBED_DESCRIPTION_LIMIT, EMBED_FIELD_LIMIT, EMBED_TITLE_LIMIT, truncate
 /** Structurally compatible with Discord's APIEmbed so it can be sent as-is. */
 export interface EmbedData {
   title?: string;
+  url?: string;
   description?: string;
   color?: number;
   author?: { name: string };
@@ -117,8 +118,13 @@ export function formatAcknowledgement(): EmbedData {
   };
 }
 
-export function formatTicketOpenedEmbed(number: number, customerName: string): EmbedData {
+export function formatTicketOpenedEmbed(
+  number: number,
+  customerName: string,
+  link?: string,
+): EmbedData {
   return {
+    ...(link ? { url: link } : {}),
     color: COLORS.customer,
     title: withIcon("mail", truncate(`Thread #${number}`, EMBED_TITLE_LIMIT)),
     description: truncate(

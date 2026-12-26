@@ -8,6 +8,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- Slash commands `/status`, `/tag`, `/info` and `/dashboard`; the thread-opened embed links to the thread in the dashboard.
 - Several API replicas behind nginx in Docker Compose (`docker-compose.scale.yml`), a WebSocket-only realtime client, and **Settings > Deployment**, which generates the environment lines and a Kustomize overlay for your domain and replica count.
 - The bot uses the OpenModmail logo and banner as its Discord avatar and banner until the workspace sets its own.
 - A static demo of the dashboard with sample data, built for GitHub Pages.

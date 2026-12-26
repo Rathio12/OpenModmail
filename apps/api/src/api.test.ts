@@ -589,6 +589,23 @@ describe.skipIf(!enabled)("API integration", () => {
     expect((await call(b, "GET", "/auth/me")).json().user.preferences.quickReplies).toBeUndefined();
   });
 
+  it("saved views are validated and kept per user", async () => {
+    const a = await register("owner@example.com", "Owner");
+    const put = (v: unknown) => call(a, "PATCH", "/auth/preferences", { savedViews: v });
+    const ok = await put([{ name: "Mine", query: "assignee=me&status=active" }]);
+    expect(ok.json().user.preferences.savedViews).toEqual([
+      { name: "Mine", query: "assignee=me&status=active" },
+    ]);
+    for (const bad of [
+      [{ name: "", query: "q=x" }],
+      [{ name: "x".repeat(41), query: "q=x" }],
+      [{ name: "a", query: "q".repeat(301) }],
+      Array.from({ length: 11 }, (_, i) => ({ name: "v" + i, query: "q=1" })),
+    ]) {
+      expect((await put(bad)).statusCode, JSON.stringify(bad).slice(0, 40)).toBe(400);
+    }
+  });
+
   it("upload downloads only serve files inside the upload directory", async () => {
     const file = "a".repeat(32) + ".txt";
     const attempts = [

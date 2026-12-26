@@ -8,6 +8,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- Threads page: select several threads to claim or close them together, and save the current filters as a named view (kept per user).
 - Transcripts: a Download transcript button in the thread details and a /transcript command that replies with a text file.
 - Business hours (Settings > General): a customer who opens a thread outside the schedule gets your offline message. Threads are still created.
 - Threads page exports the filtered list as CSV (up to 2000 rows, spreadsheet formulas neutralised); in the inbox, j and k move between threads and Escape closes one.

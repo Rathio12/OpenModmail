@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
+import { withIcon } from "./icons";
 import { EMBED_DESCRIPTION_LIMIT, EMBED_FIELD_LIMIT, EMBED_TITLE_LIMIT, truncate } from "./limits";
 
 /** Structurally compatible with Discord's APIEmbed so it can be sent as-is. */
@@ -74,7 +75,7 @@ export function formatMirrorEmbed(m: MirrorMessage): EmbedData {
       ...base,
       color: COLORS.note,
       author: { name: truncate(`${name}`, EMBED_TITLE_LIMIT) },
-      title: "Internal note",
+      title: withIcon("note", "Internal note"),
       footer: { text: `Internal note · not sent to the customer · via ${sourceLabel(m.source)}` },
     };
   }
@@ -110,7 +111,7 @@ export function formatCustomerDelivery(input: {
 export function formatAcknowledgement(): EmbedData {
   return {
     color: COLORS.customer,
-    title: "Message received",
+    title: withIcon("yes", "Message received"),
     description:
       "Thanks for reaching out! Our team has been notified and will reply here shortly. You can keep sending messages to add details.",
   };
@@ -119,7 +120,7 @@ export function formatAcknowledgement(): EmbedData {
 export function formatTicketOpenedEmbed(number: number, customerName: string): EmbedData {
   return {
     color: COLORS.customer,
-    title: truncate(`Thread #${number}`, EMBED_TITLE_LIMIT),
+    title: withIcon("mail", truncate(`Thread #${number}`, EMBED_TITLE_LIMIT)),
     description: truncate(
       `Opened by **${customerName}**. Reply in this channel to answer the customer; use \`/note\` for internal notes.`,
       EMBED_DESCRIPTION_LIMIT,

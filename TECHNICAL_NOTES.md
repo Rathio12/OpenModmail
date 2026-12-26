@@ -16,6 +16,10 @@ Findings and decisions that are not obvious from the code, with the recommended 
 | Idle bot                    | The bot should not crash a stack that has no Discord token.                                         | Without `DISCORD_TOKEN` the bot logs that it is idle and keeps running.                                                                                     |
 | Email-based Discord linking | Unverified emails allow account takeover by pre-registration.                                       | Link by Discord id only, and only from a signed-in session.                                                                                                 |
 | Timing side channel         | Password reset responses can reveal whether an account exists.                                      | Do the work in the background and return the same response.                                                                                                 |
+| Discord thread mode         | Threads in a parent channel that @everyone can read would expose customer messages.                 | The bot refuses such a parent and skips mirroring into an exposed thread.                                                                                   |
+| Channel name templates      | Name templates run on customer-supplied text.                                                       | `slugForDiscord` is a single linear pass (an earlier regex version tripped CodeQL's polynomial-ReDoS rule).                                                 |
+| nginx and API replicas      | nginx resolves upstream names once at start, so scaled replicas were not balanced.                  | The template sets a resolver with `valid=5s` and proxies to a variable, so DNS is re-read per request.                                                      |
+| Static demo                 | The demo must not ship in the normal build.                                                         | `VITE_DEMO` is defined only in `--mode demo`; the fake API is dynamically imported and eliminated from the normal bundle.                                   |
 
 ## See also
 

@@ -8,6 +8,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- Threads page exports the filtered list as CSV (up to 2000 rows, spreadsheet formulas neutralised); in the inbox, j and k move between threads and Escape closes one.
 - Inbox category tabs, an open-thread count in the header, and priority and assignee filters folded behind "More filters".
 - Slash commands `/status`, `/tag`, `/info` and `/dashboard`; the thread-opened embed links to the thread in the dashboard.
 - Several API replicas behind nginx in Docker Compose (`docker-compose.scale.yml`), a WebSocket-only realtime client, and **Settings > Deployment**, which generates the environment lines and a Kustomize overlay for your domain and replica count.

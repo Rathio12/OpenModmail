@@ -1,6 +1,7 @@
 # OpenModmail icons
 
 ## discord/
+
 128x128 emojis, ready to upload. The file name becomes the emoji name (`:om_reply:`).
 
 - For the bot: Discord Developer Portal > your app > Emojis. The bot can then use them in any server.
@@ -9,6 +10,7 @@
 In bot messages use `<:om_reply:ID>`, and `<a:om_loading:ID>` for the animated one.
 
 ## dashboard/
+
 `icons.svg` holds every icon except `loading`. Host it on the same domain as the dashboard.
 
 ```html
@@ -16,7 +18,12 @@ In bot messages use `<:om_reply:ID>`, and `<a:om_loading:ID>` for the animated o
 ```
 
 ```css
-.om-icon { width: 20px; height: 20px; color: inherit; --om-accent: #ffc61a; }
+.om-icon {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  --om-accent: #ffc61a;
+}
 ```
 
 The main shape follows the text colour; `--om-accent` sets the yellow part.

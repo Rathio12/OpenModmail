@@ -33,13 +33,23 @@ export function templateError(template: string): string | null {
 
 /** Discord channel names: lowercase letters, digits, - and _. Everything else becomes a dash. */
 export function slugForDiscord(text: string): string {
-  return text
+  const cleaned = text
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[\u0300-\u036f]/g, "");
+  // One pass: any run of other characters or dashes becomes a single dash, and none lead or trail.
+  let out = "";
+  let pendingDash = false;
+  for (const ch of cleaned) {
+    if (/[a-z0-9_]/.test(ch)) {
+      if (pendingDash && out) out += "-";
+      pendingDash = false;
+      out += ch;
+    } else {
+      pendingDash = true;
+    }
+  }
+  return out;
 }
 
 /** Fill a template for one thread. Falls back to `fallback-<number>` if nothing usable is left. */

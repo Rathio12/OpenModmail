@@ -46,4 +46,10 @@ describe("channel name templates", () => {
       }).length,
     ).toBeLessThanOrEqual(100);
   });
+
+  it("handles very long runs of dashes in linear time", () => {
+    const started = Date.now();
+    expect(slugForDiscord("-".repeat(200_000) + "a" + "-".repeat(200_000))).toBe("a");
+    expect(Date.now() - started).toBeLessThan(500);
+  });
 });

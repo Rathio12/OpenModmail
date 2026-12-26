@@ -50,7 +50,7 @@ vi.mock("@openmodmail/database", () => db);
 import { ActivityType, ChannelType, PermissionFlagsBits } from "discord.js";
 import { COMMAND_DEFINITIONS, handleCommand } from "./commands";
 import { handleStaffMessage } from "./staffChannel";
-import { createTicketChannel, setChannelClosed } from "./ticketChannels";
+import { createTicketChannel, isExposedThread, setChannelClosed } from "./ticketChannels";
 import { applyStatus } from "./branding";
 
 const ctx = (client: unknown = {}) => ({ client, workspaceId: "w1" }) as never;
@@ -305,6 +305,7 @@ describe("ticket channels", () => {
     const fetch = vi.fn(async () => ({
       type: ChannelType.GuildText,
       threads: { create: threadsCreate },
+      guild: { roles: { everyone: {} } },
       permissionsFor: () => ({ has: () => false }),
     }));
     const gg = { ...g, channels: { ...g.channels, fetch } };
@@ -337,6 +338,7 @@ describe("ticket channels", () => {
     const fetch = vi.fn(async () => ({
       type: ChannelType.GuildText,
       threads: { create: threadsCreate },
+      guild: { roles: { everyone: {} } },
       permissionsFor: () => ({ has: () => true }),
     }));
     const gg = { ...g, roles: { ...g.roles, everyone: {} }, channels: { ...g.channels, fetch } };
@@ -353,6 +355,19 @@ describe("ticket channels", () => {
       await createTicketChannel(ctx({ guilds: { cache: new Map([["g1", gg]]) } }), "t1", 7),
     ).toBeNull();
     expect(threadsCreate).not.toHaveBeenCalled();
+  });
+
+  it("flags a thread whose parent is public or unknown", () => {
+    const parent = (everyoneSees: boolean) => ({
+      type: ChannelType.GuildText,
+      guild: { roles: { everyone: {} } },
+      permissionsFor: () => ({ has: () => everyoneSees }),
+    });
+    const thread = (p: unknown) => ({ type: ChannelType.PublicThread, parent: p });
+    expect(isExposedThread(thread(parent(false)) as never)).toBe(false);
+    expect(isExposedThread(thread(parent(true)) as never)).toBe(true);
+    expect(isExposedThread(thread(null) as never)).toBe(true);
+    expect(isExposedThread({ type: ChannelType.GuildText } as never)).toBe(false);
   });
 
   it("opens nothing in thread mode when the parent channel is missing", async () => {

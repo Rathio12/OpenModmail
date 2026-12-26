@@ -33,6 +33,22 @@ const STAFF_ALLOW = [
   PermissionFlagsBits.EmbedLinks,
 ];
 
+/** True when @everyone can read the channel, so anything posted there is public. */
+const visibleToEveryone = (channel: TextChannel): boolean =>
+  channel.permissionsFor(channel.guild.roles.everyone)?.has(PermissionFlagsBits.ViewChannel) ??
+  true;
+
+/**
+ * Thread mode only: true when the thread's parent channel is public or cannot be resolved.
+ * Parent permissions can change after a thread exists, so this is checked before each mirror.
+ * Channels made per thread are private by construction.
+ */
+export function isExposedThread(surface: TicketSurface): boolean {
+  if (surface.type === ChannelType.GuildText) return false;
+  const parent = surface.parent;
+  return !parent || parent.type !== ChannelType.GuildText || visibleToEveryone(parent);
+}
+
 /**
  * Open the staff-side surface for a new modmail thread, as the linked server's delivery mode says:
  * a channel named from its template, a public thread under its chosen channel, or nothing.
@@ -65,7 +81,7 @@ export async function createTicketChannel(
       log.warn(`server ${guild.id} is set to threads but has no usable parent text channel`);
       return null;
     }
-    if (parent.permissionsFor(guild.roles.everyone)?.has(PermissionFlagsBits.ViewChannel)) {
+    if (visibleToEveryone(parent)) {
       log.warn(
         `server ${guild.id}: the thread channel is visible to @everyone, so customer messages would be public. Make it staff-only.`,
       );

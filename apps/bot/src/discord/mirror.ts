@@ -17,7 +17,12 @@ import { log } from "../log";
 import type { BotContext } from "./context";
 import { forgetChannel, rememberChannel } from "./channelCache";
 import { mirrored } from "./dm";
-import { createTicketChannel, fetchTicketChannel, setChannelClosed } from "./ticketChannels";
+import {
+  createTicketChannel,
+  fetchTicketChannel,
+  isExposedThread,
+  setChannelClosed,
+} from "./ticketChannels";
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 
@@ -92,6 +97,10 @@ async function onMessageCreated(ctx: BotContext, messageId: string): Promise<voi
   if (!mirrored.add(m.id)) return;
   const channel = await fetchTicketChannel(ctx, channelId);
   if (!channel) return;
+  if (isExposedThread(channel)) {
+    log.warn(`not mirroring into thread ${channel.id}: its parent channel is visible to @everyone`);
+    return;
+  }
   await channel.send({
     embeds: [formatMirrorEmbed({ ...m, authorName: m.authorName ?? m.authorUserId })],
     allowedMentions: { parse: [] },

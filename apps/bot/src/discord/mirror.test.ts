@@ -19,6 +19,7 @@ const channelApi = vi.hoisted(() => ({
   createTicketChannel: vi.fn(),
   fetchTicketChannel: vi.fn(),
   setChannelClosed: vi.fn(),
+  isExposedThread: vi.fn(() => false),
 }));
 vi.mock("@openmodmail/database", () => db);
 vi.mock("@openmodmail/core", () => ({}));
@@ -117,6 +118,13 @@ describe("mirror: channel for open tickets that have none", () => {
     await handleEvent(ctx, event("e1"));
     expect(channelApi.createTicketChannel).not.toHaveBeenCalled();
     expect(channelApi.fetchTicketChannel).toHaveBeenCalledWith(ctx, "ch9");
+  });
+
+  it("does not mirror into a thread whose parent became visible to @everyone", async () => {
+    channelApi.isExposedThread.mockReturnValueOnce(true);
+    db.prisma.message.findUnique.mockResolvedValue(message("g1", {}, { discordChannelId: "ch9" }));
+    await handleEvent(ctx, event("g1"));
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("keeps working when channel creation fails", async () => {

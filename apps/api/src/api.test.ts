@@ -175,6 +175,35 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(cleared.statusCode).toBe(200);
   });
 
+  it("saves and validates business hours", async () => {
+    const owner = await register("owner@example.com");
+    const day = { open: "09:00", close: "17:00" };
+    const hours = {
+      enabled: true,
+      timezone: "Europe/Berlin",
+      days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null },
+      offlineMessage: "Back on Monday.",
+    };
+    const patch = (businessHours: object) =>
+      call(owner, "PATCH", "/settings", { settings: { businessHours } });
+
+    expect((await patch(hours)).statusCode).toBe(200);
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    expect((ws.settings as { businessHours: unknown }).businessHours).toMatchObject({
+      timezone: "Europe/Berlin",
+      offlineMessage: "Back on Monday.",
+    });
+
+    for (const bad of [
+      { ...hours, timezone: "Nowhere/City" },
+      { ...hours, days: { ...hours.days, mon: { open: "18:00", close: "09:00" } } },
+      { ...hours, days: { ...hours.days, mon: { open: "9am", close: "5pm" } } },
+      { ...hours, offlineMessage: "x".repeat(1001) },
+    ]) {
+      expect((await patch(bad)).statusCode, JSON.stringify(bad)).toBe(400);
+    }
+  });
+
   it("saves and validates how a server shows modmail threads", async () => {
     const owner = await register("owner@example.com");
     const ws = await db.prisma.workspace.findFirstOrThrow();
@@ -558,6 +587,23 @@ describe.skipIf(!enabled)("API integration", () => {
       expect((await put(bad)).statusCode, JSON.stringify(bad).slice(0, 30)).toBe(400);
     }
     expect((await call(b, "GET", "/auth/me")).json().user.preferences.quickReplies).toBeUndefined();
+  });
+
+  it("saved views are validated and kept per user", async () => {
+    const a = await register("owner@example.com", "Owner");
+    const put = (v: unknown) => call(a, "PATCH", "/auth/preferences", { savedViews: v });
+    const ok = await put([{ name: "Mine", query: "assignee=me&status=active" }]);
+    expect(ok.json().user.preferences.savedViews).toEqual([
+      { name: "Mine", query: "assignee=me&status=active" },
+    ]);
+    for (const bad of [
+      [{ name: "", query: "q=x" }],
+      [{ name: "x".repeat(41), query: "q=x" }],
+      [{ name: "a", query: "q".repeat(301) }],
+      Array.from({ length: 11 }, (_, i) => ({ name: "v" + i, query: "q=1" })),
+    ]) {
+      expect((await put(bad)).statusCode, JSON.stringify(bad).slice(0, 40)).toBe(400);
+    }
   });
 
   it("upload downloads only serve files inside the upload directory", async () => {

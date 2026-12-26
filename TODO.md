@@ -10,8 +10,8 @@
 - [ ] Screenshots for the README
 - [ ] Focus trap for the mobile drawer
 - [x] guards.test.ts flake: tests now resolve one copy of React (vitest.config.ts alias)
-- [ ] Dashboard: bulk actions, saved views
-- [ ] Bot: snippets, business hours, transcripts, scheduled close
+- [x] Dashboard: bulk actions, saved views
+- [ ] Bot: scheduled close (auto-close of threads waiting on the customer exists)
 - [ ] Retake the docs screenshots from the demo build
 - [ ] Live Discord test of delivery modes and the new slash commands
 

@@ -9,6 +9,7 @@
 
 import { receiveCustomerMessage, upsertCustomer } from "@openmodmail/core";
 import { prisma } from "@openmodmail/database";
+import { isOpenNow, type BusinessHours } from "@openmodmail/shared";
 import {
   ActionRowBuilder,
   type DMChannel,
@@ -101,6 +102,8 @@ export async function openTicket(
       .catch((e: unknown) =>
         log.warn(`ack DM failed: ${e instanceof Error ? e.message : "unknown"}`),
       );
+
+    await sendOfflineNotice(ctx, target);
 
     const ticket = await prisma.ticket.findUnique({
       where: { id: result.ticketId },
@@ -243,4 +246,30 @@ export async function handleCustomerDm(ctx: BotContext, message: Message): Promi
     pendingStore.delete(user.userId);
     await openTicket(ctx, user, [msg], {}, dm);
   }
+}
+
+/** Tells a customer who opens a thread outside the configured business hours when to expect a reply. */
+async function sendOfflineNotice(
+  ctx: BotContext,
+  target: Pick<DMChannel, "send"> | null,
+): Promise<void> {
+  const ws = await prisma.workspace.findUnique({
+    where: { id: ctx.workspaceId },
+    select: { settings: true },
+  });
+  const hours = (ws?.settings as { businessHours?: BusinessHours } | null)?.businessHours;
+  if (!hours?.enabled || !hours.offlineMessage || isOpenNow(hours)) return;
+  await target
+    ?.send({
+      embeds: [
+        brandEmbed(
+          { title: "Outside support hours", description: hours.offlineMessage },
+          getBranding(),
+          { footer: true },
+        ),
+      ],
+    })
+    .catch((e: unknown) =>
+      log.warn(`offline notice failed: ${e instanceof Error ? e.message : "unknown"}`),
+    );
 }

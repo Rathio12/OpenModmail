@@ -86,19 +86,20 @@ Under **Settings > Discord integration** you can set the bot's presence (online,
 
 Slash commands registered in each linked server:
 
-| Command      | Effect                              |
-| ------------ | ----------------------------------- |
-| `/claim`     | Claim the thread in this channel    |
-| `/unclaim`   | Release it                          |
-| `/close`     | Close it                            |
-| `/reopen`    | Reopen it                           |
-| `/note`      | Add an internal note                |
-| `/priority`  | Set the priority                    |
-| `/assign`    | Assign it to a staff member         |
-| `/status`    | Set the status                      |
-| `/tag`       | Add or remove a tag                 |
-| `/info`      | Show the thread details             |
-| `/dashboard` | Link to the thread in the dashboard |
+| Command       | Effect                              |
+| ------------- | ----------------------------------- |
+| `/claim`      | Claim the thread in this channel    |
+| `/unclaim`    | Release it                          |
+| `/close`      | Close it                            |
+| `/reopen`     | Reopen it                           |
+| `/note`       | Add an internal note                |
+| `/priority`   | Set the priority                    |
+| `/assign`     | Assign it to a staff member         |
+| `/status`     | Set the status                      |
+| `/tag`        | Add or remove a tag                 |
+| `/transcript` | Get a text copy of the thread       |
+| `/info`       | Show the thread details             |
+| `/dashboard`  | Link to the thread in the dashboard |
 
 The embed that announces a new thread links to the same dashboard page.
 

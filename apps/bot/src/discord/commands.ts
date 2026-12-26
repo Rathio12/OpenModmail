@@ -14,6 +14,7 @@ import {
   closeTicket,
   findTicketByChannel,
   getTicket,
+  listMessages,
   postStaffMessage,
   reopenTicket,
   unclaimTicket,
@@ -23,6 +24,7 @@ import { prisma } from "@openmodmail/database";
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
+  formatTranscript,
   type TicketPriority,
   type TicketStatus,
 } from "@openmodmail/shared";
@@ -93,6 +95,7 @@ export const COMMAND_DEFINITIONS = [
     .addStringOption((o) =>
       o.setName("tag").setDescription("Tag text").setRequired(true).setMaxLength(40),
     ),
+  new SlashCommandBuilder().setName("transcript").setDescription("Get a text copy of this thread"),
   new SlashCommandBuilder().setName("info").setDescription("Show this thread's details"),
   new SlashCommandBuilder()
     .setName("dashboard")
@@ -183,6 +186,31 @@ async function run(
   }
 }
 
+async function buildTranscript(actor: Actor, id: string): Promise<string> {
+  const t = await getTicket(actor, id);
+  const all: Awaited<ReturnType<typeof listMessages>> = [];
+  for (let before: string | undefined; ;) {
+    const page = await listMessages(actor, id, { before, limit: 200 });
+    all.unshift(...page);
+    if (page.length < 200) break;
+    before = page[0]!.id;
+  }
+  return formatTranscript({
+    number: t.number,
+    subject: t.subject,
+    customer: t.customer.username,
+    status: t.status,
+    openedAt: t.createdAt,
+    messages: all.map((m) => ({
+      createdAt: m.createdAt,
+      author: m.authorUser?.displayName ?? m.authorCustomer?.username ?? m.authorName ?? "System",
+      content: m.content,
+      internal: m.isInternal,
+      attachments: m.attachments.map((a) => a.url),
+    })),
+  });
+}
+
 export async function handleCommand(
   ctx: BotContext,
   i: ChatInputCommandInteraction,
@@ -204,6 +232,14 @@ export async function handleCommand(
       return;
     }
     await i.deferReply({ flags: MessageFlags.Ephemeral });
+    if (i.commandName === "transcript") {
+      const text = await buildTranscript(actor, ticket.id);
+      await i.editReply({
+        content: `Transcript of thread #${ticket.number}.`,
+        files: [{ attachment: Buffer.from(text, "utf8"), name: `thread-${ticket.number}.txt` }],
+      });
+      return;
+    }
     const text = await run(ctx, i, actor, ticket);
     await i.editReply({ content: text, allowedMentions: { parse: [] } });
   } catch (e) {

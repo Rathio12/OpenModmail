@@ -9,7 +9,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { UserMinus } from "lucide-react";
+import { Download, UserMinus } from "lucide-react";
 import { OmIcon } from "../../components/OmIcon";
 import {
   Avatar,
@@ -24,12 +24,15 @@ import {
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
+  formatTranscript,
   type TicketPriority,
   type TicketStatus,
 } from "@openmodmail/shared";
 import { useAuth } from "../../auth/context";
 import type { Ticket } from "../../api/types";
 import { errorMessage, ErrorBlock } from "../../components/QueryState";
+import { listMessages } from "../../api/tickets";
+import { downloadText } from "../../lib/csv";
 import { formatDateTime, formatDuration } from "../../lib/format";
 import { describeEvent } from "./events";
 import {
@@ -57,6 +60,43 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
   const toast = useToast();
   const a = useTicketActions(ticket.id);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  async function downloadTranscript() {
+    setExporting(true);
+    try {
+      const all: Awaited<ReturnType<typeof listMessages>> = [];
+      for (let before: string | undefined; ;) {
+        const page = await listMessages(ticket.id, { before, limit: 200 });
+        all.unshift(...page);
+        if (page.length < 200) break;
+        before = page[0]!.id;
+      }
+      downloadText(
+        `thread-${ticket.number}.txt`,
+        formatTranscript({
+          number: ticket.number,
+          subject: ticket.subject,
+          customer: ticket.customer.username,
+          status: STATUS_META[ticket.status].label,
+          openedAt: ticket.createdAt,
+          messages: all.map((m) => ({
+            createdAt: m.createdAt,
+            author:
+              m.authorUser?.displayName ?? m.authorCustomer?.username ?? m.authorName ?? "System",
+            content: m.content,
+            internal: m.isInternal,
+            attachments: m.attachments.map((x) => x.url),
+          })),
+        }),
+        "text/plain",
+      );
+    } catch (e) {
+      toast.error(errorMessage(e), "Couldn’t build the transcript");
+    } finally {
+      setExporting(false);
+    }
+  }
   const events = useTicketEvents(ticket.id);
   const staff = useStaffOptions(can("staff.read"));
   const teams = useTeamOptions(can("staff.read"));
@@ -223,6 +263,18 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
               </Button>
             ))}
         </div>
+      </Section>
+
+      <Section title="Transcript">
+        <Button
+          size="sm"
+          variant="secondary"
+          leftIcon={<Download size={14} />}
+          loading={exporting}
+          onClick={() => void downloadTranscript()}
+        >
+          Download transcript
+        </Button>
       </Section>
 
       <Section title="Tags">

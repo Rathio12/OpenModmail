@@ -164,7 +164,7 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 ## Discord bot
 
 - **DM to thread:** members message the bot; the first message opens a thread, later messages continue it.
-- **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`, `/status`, `/tag`, `/info`, `/dashboard`.
+- **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`, `/status`, `/tag`, `/info`, `/transcript`, `/dashboard`.
 - **Staff channels:** per-thread channels mirror the conversation for staff who work in Discord. Replies typed there are sent to the member.
 - **Role mapping:** map Discord roles to OpenModmail roles in **Discord integration**.
 - **Branding sync:** the workspace logo and banner are applied to the bot's avatar and banner; the accent colour and logo appear on DM embeds.

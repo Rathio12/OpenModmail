@@ -25,6 +25,7 @@ const core = vi.hoisted(() => {
     AppError,
     findTicketByChannel: vi.fn(),
     getTicket: vi.fn(),
+    listMessages: vi.fn(async (): Promise<unknown[]> => []),
     postStaffMessage: vi.fn(async () => undefined),
     postSystemMessage: vi.fn(async () => undefined),
     claimTicket: vi.fn(async () => undefined),
@@ -108,6 +109,7 @@ describe("slash commands", () => {
         "close",
         "dashboard",
         "info",
+        "transcript",
         "note",
         "priority",
         "reopen",
@@ -192,6 +194,32 @@ describe("slash commands", () => {
       await handleCommand(ctx(), i);
       expect(JSON.stringify(calls.editReply)).not.toContain("/inbox/t1");
     }
+  });
+
+  it("/transcript replies with a text file", async () => {
+    core.findTicketByChannel.mockResolvedValue(FULL);
+    core.getTicket.mockResolvedValue({
+      ...FULL,
+      customer: { username: "sam.q" },
+      createdAt: new Date(),
+    });
+    core.listMessages.mockResolvedValue([
+      {
+        id: "m1",
+        createdAt: new Date("2026-12-26T10:00:00Z"),
+        content: "Hello there",
+        isInternal: false,
+        authorUser: null,
+        authorCustomer: { username: "sam.q" },
+        authorName: null,
+        attachments: [],
+      },
+    ]);
+    const { i, calls } = interaction("transcript");
+    await handleCommand(ctx(), i);
+    const sent = calls.editReply[0] as { files: { name: string; attachment: Buffer }[] };
+    expect(sent.files[0]!.name).toBe(`thread-${FULL.number}.txt`);
+    expect(sent.files[0]!.attachment.toString()).toContain("sam.q\nHello there");
   });
 
   it("/claim needs a linked dashboard account", async () => {

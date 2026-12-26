@@ -121,8 +121,8 @@ export default function InboxPage() {
           ) : list.data.items.length === 0 ? (
             <EmptyState
               icon={<Inbox size={20} />}
-              title="No threads match"
-              description="Try a different filter, or wait for a new conversation."
+              title="Nothing here"
+              description="No threads match these filters. A new customer message will show up here on its own."
             />
           ) : (
             <ul role="list" className={styles.items}>
@@ -159,8 +159,8 @@ export default function InboxPage() {
         ) : (
           <EmptyState
             icon={<Inbox size={20} />}
-            title="Select a conversation"
-            description="Choose a thread from the list to read and reply."
+            title="No thread open"
+            description="Pick a thread on the left, or press j to open the first one."
           />
         )}
       </section>

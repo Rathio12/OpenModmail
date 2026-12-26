@@ -9,6 +9,7 @@
 
 import type {
   AuthorType,
+  BusinessHours,
   DeliveryStatus,
   MessageSource,
   TicketPriority,
@@ -35,6 +36,8 @@ export interface UserPreferences {
   backgroundColor?: string | null;
   /** Own canned replies, one per chip in the composer. Missing means the defaults. */
   quickReplies?: string[];
+  /** Named filter sets for the Threads page. */
+  savedViews?: { name: string; query: string }[];
   sidebarCollapsed?: boolean;
   discordDm?: boolean;
   notifications?: Record<string, boolean>;
@@ -410,6 +413,7 @@ export interface WorkspaceSettings {
     retentionDays?: number;
     welcomeMessage?: string;
     closeMessage?: string;
+    businessHours?: BusinessHours;
     botStatus?: {
       state: "online" | "idle" | "dnd" | "invisible";
       activity: "custom" | "playing" | "watching" | "listening" | "competing";

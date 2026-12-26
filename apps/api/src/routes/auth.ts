@@ -266,6 +266,10 @@ export async function authRoutes(app: FastifyInstance) {
       .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #101820")
       .nullable()
       .optional(),
+    savedViews: z
+      .array(z.object({ name: z.string().trim().min(1).max(40), query: z.string().max(300) }))
+      .max(10)
+      .optional(),
     quickReplies: z.array(z.string().trim().min(1).max(300)).max(8).optional(),
     sidebarCollapsed: z.boolean().optional(),
     discordDm: z.boolean().optional(),

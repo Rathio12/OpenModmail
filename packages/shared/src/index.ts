@@ -29,3 +29,5 @@ export const DELIVERY_STATUSES = ["PENDING", "DELIVERED", "FAILED", "NOT_APPLICA
 export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
 
 export * from "./channelName";
+export * from "./businessHours";
+export * from "./transcript";

@@ -158,7 +158,8 @@
 .bubble {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg);
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: var(--leading-relaxed);
@@ -178,7 +179,7 @@
 }
 .staff .bubble {
   background: var(--accent-subtle);
-  border: 1px solid var(--accent-ring);
+  border-color: var(--accent-ring);
   border-top-right-radius: var(--radius-sm);
 }
 .note {

@@ -25,6 +25,8 @@ import { Page, PageHeader } from "../../components/PageHeader";
 import { ErrorBlock } from "../../components/QueryState";
 import { toApiFilters } from "../../features/tickets/filters";
 import { useTicketList } from "../../features/tickets/hooks";
+import { SavedViews } from "../../features/tickets/SavedViews";
+import { BulkBar } from "../../features/tickets/BulkBar";
 import { TicketFiltersBar } from "../../features/tickets/TicketFiltersBar";
 import { useFilterParams } from "../../features/tickets/useFilterParams";
 import { downloadText, toCsv } from "../../lib/csv";
@@ -37,10 +39,15 @@ const EXPORT_PAGE = 100;
 const EXPORT_MAX = 2000;
 
 export default function TicketsPage() {
-  const { filters, setFilters } = useFilterParams();
+  const { filters, setFilters, search } = useFilterParams();
   const navigate = useNavigate();
   const list = useTicketList(toApiFilters(filters, PAGE_SIZE));
   const [exporting, setExporting] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const pageIds = list.data?.items.map((t) => t.id) ?? [];
+  const allPicked = pageIds.length > 0 && pageIds.every((id) => picked.includes(id));
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   async function exportCsv() {
     setExporting(true);
@@ -92,13 +99,20 @@ export default function TicketsPage() {
         title="Threads"
         description="All conversations, most recent activity first."
         actions={
-          <Button variant="secondary" loading={exporting} onClick={() => void exportCsv()}>
-            <Download size={14} /> Export CSV
+          <Button
+            variant="secondary"
+            leftIcon={<Download size={14} />}
+            loading={exporting}
+            onClick={() => void exportCsv()}
+          >
+            Export CSV
           </Button>
         }
       />
       <div className="stack">
         <TicketFiltersBar value={filters} onChange={setFilters} />
+        <SavedViews search={search} />
+        {picked.length > 0 && <BulkBar ids={picked} onClear={() => setPicked([])} />}
         {list.isPending ? (
           <div className="stack-sm" aria-busy="true" aria-label="Loading threads">
             {Array.from({ length: 8 }, (_, i) => (
@@ -121,6 +135,14 @@ export default function TicketsPage() {
           <Table caption="Tickets">
             <thead>
               <tr>
+                <th scope="col" style={{ width: 32 }}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all threads on this page"
+                    checked={allPicked}
+                    onChange={() => setPicked(allPicked ? [] : pageIds)}
+                  />
+                </th>
                 <th scope="col">#</th>
                 <th scope="col">Subject</th>
                 <th scope="col">Customer</th>
@@ -138,6 +160,14 @@ export default function TicketsPage() {
                     if (!(e.target as HTMLElement).closest("a")) navigate(`/tickets/${t.id}`);
                   }}
                 >
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select thread ${t.number}`}
+                      checked={picked.includes(t.id)}
+                      onChange={() => toggle(t.id)}
+                    />
+                  </td>
                   <td className="text-muted">{t.number}</td>
                   <td className={styles.tableCell}>
                     <Link

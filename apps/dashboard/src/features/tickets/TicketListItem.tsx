@@ -32,6 +32,7 @@ export function TicketListRow({
       <Link
         to={to}
         className={cx(styles.row, selected && styles.selected, t.unread && styles.unread)}
+        data-priority={t.priority}
         aria-current={selected ? "true" : undefined}
       >
         <span

@@ -106,7 +106,7 @@ function overview(): Overview {
         },
       })),
     staffActivity: [
-      { userId: "u1", name: "Neon", messages: 42 },
+      { userId: "u1", name: "Visitor", messages: 42 },
       { userId: "u2", name: "Mika", messages: 25 },
       { userId: "u3", name: "Rowan", messages: 11 },
     ],

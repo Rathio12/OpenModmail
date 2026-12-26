@@ -23,6 +23,11 @@ describe("ticket filters", () => {
     });
     expect(f).toMatchObject({ status: "active", priority: "", page: 1 });
   });
+  it("treats status=all as no status filter even when the default is active", () => {
+    const f = parseFilters(new URLSearchParams("status=all"), { status: "active" });
+    expect(f.status).toBe("");
+    expect(toApiFilters(f, 25).status).toBeUndefined();
+  });
   it("maps to API filters", () => {
     const f = parseFilters(new URLSearchParams("status=active&assignee=me&q=%20x%20"));
     expect(toApiFilters(f, 25)).toMatchObject({

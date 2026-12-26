@@ -1,0 +1,6 @@
+- [[Home]]
+- [[Getting started]]
+- [[Discord commands]]
+- [[Delivery modes]]
+- [[Scaling]]
+- [[Troubleshooting]]

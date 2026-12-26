@@ -334,6 +334,24 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(await db.prisma.message.count()).toBe(1);
   });
 
+  it("a customer message after a thread is closed starts a new thread", async () => {
+    const owner = await register("owner@example.com");
+    const me = (await call(owner, "GET", "/auth/me")).json();
+    const first = await seedTicket(me.workspace.id);
+    expect((await call(owner, "POST", `/tickets/${first.ticketId}/close`)).statusCode).toBe(200);
+    const next = await core.receiveCustomerMessage({
+      workspaceId: me.workspace.id,
+      customerId: first.customer.id,
+      content: "one more thing",
+      idempotencyKey: "discord:m2",
+    });
+    expect(next.ticketCreated).toBe(true);
+    expect(next.ticketId).not.toBe(first.ticketId);
+    const closed = await db.prisma.ticket.findUniqueOrThrow({ where: { id: first.ticketId } });
+    expect(closed.status).toBe("CLOSED");
+    expect(await db.prisma.message.count({ where: { ticketId: first.ticketId } })).toBe(1);
+  });
+
   it("viewer role is read-only and cannot escalate", async () => {
     const owner = await register("owner@example.com");
     const me = (await call(owner, "GET", "/auth/me")).json();

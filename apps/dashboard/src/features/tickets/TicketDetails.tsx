@@ -281,7 +281,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
         open={confirmClose}
         title={`Close thread #${ticket.number}?`}
         description="The customer’s Discord thread stays linked. You can reopen the thread at any time."
-        confirmLabel="Close ticket"
+        confirmLabel="Close thread"
         danger
         loading={a.close.isPending}
         onCancel={() => setConfirmClose(false)}

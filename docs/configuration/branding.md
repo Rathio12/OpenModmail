@@ -31,10 +31,12 @@ Saving updates the bot's Discord avatar and banner to match. Discord may take a 
 
 The defaults used in this repository are kept in `docs/assets/`:
 
-| File                                             | Purpose                            |
-| ------------------------------------------------ | ---------------------------------- |
-| [`docs/assets/logo.svg`](../assets/logo.svg)     | Default square logo (256 × 256)    |
-| [`docs/assets/banner.svg`](../assets/banner.svg) | Default README banner (1280 × 400) |
+| File                                                             | Purpose                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------ |
+| [`docs/assets/logo.svg`](../assets/logo.svg)                     | Default square logo (256 × 256)                  |
+| [`docs/assets/banner-light.svg`](../assets/banner-light.svg)     | README banner for light backgrounds (1360 × 480) |
+| [`docs/assets/banner-dark.svg`](../assets/banner-dark.svg)       | README banner for dark backgrounds (1360 × 480)  |
+| [`docs/assets/social-preview.png`](../assets/social-preview.png) | GitHub social preview (1280 × 640)               |
 
 These files are used for the project's README and documentation. They are not read by a running instance; upload your own logo and banner in **Settings > Customization**.
 

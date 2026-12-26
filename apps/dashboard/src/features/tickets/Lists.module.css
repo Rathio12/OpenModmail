@@ -48,8 +48,15 @@
 .row:hover {
   background: var(--bg-hover);
 }
-.selected,
-.selected:hover {
+/* Priority accent bar: a quiet colour cue so urgent threads stand out while scanning. */
+.row[data-priority="URGENT"] {
+  border-left-color: var(--danger);
+}
+.row[data-priority="HIGH"] {
+  border-left-color: var(--warning);
+}
+.row.selected,
+.row.selected:hover {
   background: var(--accent-subtle);
   border-left-color: var(--accent);
 }

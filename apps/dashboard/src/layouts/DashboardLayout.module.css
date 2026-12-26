@@ -7,6 +7,22 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
+/* Airmail stripe across the top of every page. */
+.shell::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: calc(var(--z-drawer) + 5);
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 12px,
+    transparent 12px 18px,
+    var(--airmail-blue) 18px 30px,
+    transparent 30px 36px
+  );
+}
 .shell {
   min-height: 100vh;
   padding-left: var(--sidebar-width);

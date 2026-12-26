@@ -21,6 +21,11 @@ import { useFilterParams } from "../../features/tickets/useFilterParams";
 import styles from "./Inbox.module.css";
 
 const PAGE_SIZE = 25;
+const STATUS_TABS = [
+  { value: "active", label: "Active" },
+  { value: "CLOSED", label: "Closed" },
+  { value: "", label: "All" },
+] as const;
 const DEFAULTS = { status: "active" } as const;
 
 /** Master-detail inbox. On narrow screens the list and the conversation are separate screens. */
@@ -34,6 +39,19 @@ export default function InboxPage() {
     <div className={cx(styles.inbox, ticketId && styles.hasTicket)}>
       <section className={styles.listPane} aria-label="Thread list">
         <div className={styles.listHead}>
+          <div className={styles.tabs} role="group" aria-label="Thread status">
+            {STATUS_TABS.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                className={cx(styles.tab, filters.status === t.value && styles.tabActive)}
+                aria-pressed={filters.status === t.value}
+                onClick={() => setFilters({ status: t.value, page: 1 })}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <TicketFiltersBar value={filters} onChange={setFilters} compact />
         </div>
         <div className={styles.listScroll}>

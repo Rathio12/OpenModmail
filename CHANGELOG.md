@@ -18,9 +18,11 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 - Kubernetes manifests (Kustomize) with horizontal autoscaling for the API and dashboard; see `docs/installation/kubernetes.md`.
 - Shared rate-limit counters in Redis, so limits hold across several API replicas.
+- Black theme, and a personal page background colour in Preferences. The colour is saved on your account and affects only you.
 
 ### Changed
 
+- New logo and banners, a split-screen sign-in, an ink sidebar with an airmail stripe, and a blue accent. The inbox has status tabs and a priority bar on each row.
 - Delivery of replies to Discord is event-driven and sends a few DMs concurrently; the idle poll is 10 seconds.
 - Retention cleanup deletes in bounded batches.
 - Hot-path database indexes for inbox ordering and analytics.

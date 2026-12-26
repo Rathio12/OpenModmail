@@ -14,9 +14,26 @@
           var pref = localStorage.getItem("om-theme") || "system";
           var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           var theme = pref === "system" ? (dark ? "dark" : "light") : pref;
+          var bg = localStorage.getItem("om-bg");
+          if (bg && /^#[0-9a-fA-F]{6}$/.test(bg)) {
+            var c = function (i) {
+              var v = parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+              return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            };
+            var lum = 0.2126 * c(0) + 0.7152 * c(1) + 0.0722 * c(2);
+            theme = lum > 0.4 ? "light" : "dark";
+            document.documentElement.style.setProperty("--user-bg", bg);
+            document.documentElement.setAttribute("data-user-bg", "");
+          } else {
+            bg = null;
+          }
           document.documentElement.setAttribute("data-theme", theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", theme === "dark" ? "#0e1013" : "#ffffff");
+          if (meta)
+            meta.setAttribute(
+              "content",
+              bg || (theme === "light" ? "#ffffff" : theme === "black" ? "#000000" : "#0b1118"),
+            );
         } catch (e) {}
       })();
     </script>

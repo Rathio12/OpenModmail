@@ -14,14 +14,15 @@ import { useAuth } from "../auth/context";
 import { useTheme } from "../theme/ThemeProvider";
 import styles from "./Topbar.module.css";
 
-const THEME_LABEL = { dark: "Dark", light: "Light", system: "System" } as const;
+const THEME_LABEL = { dark: "Dark", black: "Black", light: "Light", system: "System" } as const;
 
 export function UserMenu() {
   const { user, role, logout } = useAuth();
   const { preference, cycle } = useTheme();
   const navigate = useNavigate();
   if (!user) return null;
-  const ThemeIcon = preference === "dark" ? Moon : preference === "light" ? Sun : Monitor;
+  const ThemeIcon =
+    preference === "dark" || preference === "black" ? Moon : preference === "light" ? Sun : Monitor;
   return (
     <Menu
       label="Account"

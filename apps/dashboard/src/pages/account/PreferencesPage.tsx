@@ -9,7 +9,7 @@
 
 import { useState } from "react";
 import { AboutCard } from "../../components/AboutCard";
-import { Card, Select, Switch, useToast } from "@openmodmail/ui";
+import { Button, Card, Select, Switch, useToast } from "@openmodmail/ui";
 import type { ThemePreference, UserPreferences } from "../../api/types";
 import { usePreferences } from "../../auth/usePreferences";
 import { useAuth } from "../../auth/context";
@@ -34,7 +34,7 @@ const NOTIFICATION_TYPES: ReadonlyArray<{ key: string; label: string; descriptio
 
 export default function PreferencesPage() {
   const { user } = useAuth();
-  const { preference, setPreference } = useTheme();
+  const { preference, setPreference, background, setBackground } = useTheme();
   const { preferences, update } = usePreferences();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -71,9 +71,34 @@ export default function PreferencesPage() {
               onChange={(e) => setPreference(e.target.value as ThemePreference)}
             >
               <option value="dark">Dark</option>
+              <option value="black">Black</option>
               <option value="light">Light</option>
               <option value="system">Match system</option>
             </Select>
+            <label className="text-sm" htmlFor="pref-bg">
+              Page background
+            </label>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+              <input
+                id="pref-bg"
+                type="color"
+                value={background ?? "#0b1118"}
+                onChange={(e) => setBackground(e.target.value)}
+                aria-describedby="pref-bg-hint"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={background === null}
+                onClick={() => setBackground(null)}
+              >
+                Use the theme colour
+              </Button>
+            </div>
+            <p id="pref-bg-hint" className="text-sm text-muted">
+              Only you see this colour, on every page. Text switches between light and dark to stay
+              readable.
+            </p>
             <Switch
               label="Start with the sidebar collapsed"
               checked={preferences.sidebarCollapsed === true}

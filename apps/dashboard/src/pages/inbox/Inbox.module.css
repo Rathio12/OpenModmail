@@ -26,6 +26,30 @@
   padding: var(--space-3);
   border-bottom: 1px solid var(--border);
 }
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.tab {
+  padding: 4px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--bg-hover);
+}
+.tabActive,
+.tabActive:hover {
+  background: var(--accent-subtle);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
 .listScroll {
   flex: 1;
   overflow-y: auto;

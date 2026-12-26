@@ -20,15 +20,25 @@ import {
 import type { ThemePreference } from "../api/types";
 import { useAuth } from "../auth/context";
 import { usePreferences } from "../auth/usePreferences";
+import {
+  applyBackground,
+  isHexColor,
+  readStoredBackground,
+  storeBackground,
+  themeForBackground,
+} from "./background";
 
 export const THEME_KEY = "om-theme";
-type Resolved = "dark" | "light";
+type Resolved = "dark" | "black" | "light";
 
 interface ThemeValue {
   preference: ThemePreference;
   resolved: Resolved;
   setPreference: (p: ThemePreference) => void;
-  /** Cycle dark -> light -> system. */
+  /** The user's own page colour (#rrggbb), or null for the theme default. */
+  background: string | null;
+  setBackground: (hex: string | null) => void;
+  /** Cycle dark -> black -> light -> system. */
   cycle: () => void;
 }
 
@@ -37,7 +47,7 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 export function readStoredTheme(): ThemePreference {
   try {
     const v = localStorage.getItem(THEME_KEY);
-    return v === "dark" || v === "light" || v === "system" ? v : "system";
+    return v === "dark" || v === "black" || v === "light" || v === "system" ? v : "system";
   } catch {
     return "system";
   }
@@ -52,27 +62,36 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const { update } = usePreferences();
   const [preference, setPref] = useState<ThemePreference>(readStoredTheme);
   const [resolved, setResolved] = useState<Resolved>(() => resolveTheme(readStoredTheme()));
+  const [background, setBg] = useState<string | null>(readStoredBackground);
   const adoptedFor = useRef<string | null>(null);
 
   useEffect(() => {
     const apply = () => {
-      const r = resolveTheme(preference);
+      // A personal colour decides light or dark text; otherwise the chosen theme applies.
+      const r = background ? themeForBackground(background) : resolveTheme(preference);
+      applyBackground(background);
       setResolved(r);
       document.documentElement.setAttribute("data-theme", r);
     };
     apply();
-    if (preference !== "system") return;
+    if (preference !== "system" || background) return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
-  }, [preference]);
+  }, [preference, background]);
 
   // After sign-in, adopt the account's saved theme once (it follows the user across devices).
   const serverTheme = user?.preferences.theme;
+  const serverBackground = isHexColor(user?.preferences.backgroundColor)
+    ? user.preferences.backgroundColor
+    : null;
   const userId = user?.id ?? null;
   useEffect(() => {
     if (!userId || adoptedFor.current === userId) return;
     adoptedFor.current = userId;
+    // The colour belongs to the account: a missing value clears whatever this device had stored.
+    setBg(serverBackground);
+    storeBackground(serverBackground);
     if (serverTheme && serverTheme !== readStoredTheme()) {
       setPref(serverTheme);
       try {
@@ -81,7 +100,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         /* storage unavailable */
       }
     }
-  }, [userId, serverTheme]);
+  }, [userId, serverTheme, serverBackground]);
 
   const setPreference = useCallback(
     (p: ThemePreference) => {
@@ -96,13 +115,28 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const setBackground = useCallback(
+    (hex: string | null) => {
+      setBg(hex);
+      storeBackground(hex);
+      void update({ backgroundColor: hex }).catch(() => undefined);
+    },
+    [update],
+  );
+
   const cycle = useCallback(() => {
-    setPreference(preference === "dark" ? "light" : preference === "light" ? "system" : "dark");
+    const next: Record<ThemePreference, ThemePreference> = {
+      dark: "black",
+      black: "light",
+      light: "system",
+      system: "dark",
+    };
+    setPreference(next[preference]);
   }, [preference, setPreference]);
 
   const value = useMemo(
-    () => ({ preference, resolved, setPreference, cycle }),
-    [preference, resolved, setPreference, cycle],
+    () => ({ preference, resolved, setPreference, background, setBackground, cycle }),
+    [preference, resolved, setPreference, background, setBackground, cycle],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

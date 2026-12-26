@@ -8,56 +8,150 @@
  */
 
 .page {
-  position: relative;
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) minmax(360px, 6fr);
+  background: var(--bg-primary);
+}
+
+/* Left panel: always ink, whatever the theme, so the postmark reads the same everywhere. */
+.side {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: var(--space-6) var(--space-4);
-  background:
-    radial-gradient(60rem 28rem at 50% -8rem, var(--accent-subtle), transparent 70%),
-    var(--bg-primary);
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--space-10);
+  background: var(--ink);
+  color: #8da0b3;
+  overflow: hidden;
+}
+.postmark {
+  width: min(92%, 440px);
+  color: var(--airmail-red);
+  transform: rotate(-12deg);
+  transform-origin: 50% 50%;
+  animation: stamp 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 120ms both;
+}
+.ringText {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+}
+.markWord {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+}
+.markSub {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  font-family: var(--font-sans);
+}
+.waves {
+  opacity: 0.55;
+}
+.sideCopy {
+  max-width: 24ch;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  color: #c3d0dc;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+
+/* Right panel: airmail stripe along the top edge, form below. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 14px,
+    var(--bg-primary) 14px 22px,
+    var(--airmail-blue) 22px 36px,
+    var(--bg-primary) 36px 44px
+  );
 }
 .main {
   flex: 1;
   width: 100%;
-  max-width: 400px;
+  max-width: 380px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-5);
-  padding-bottom: var(--space-8);
+  padding: var(--space-10) 0;
 }
 .brand {
-  display: flex;
-  justify-content: center;
-}
-.card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-8);
 }
 .title {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
 }
 .subtitle {
-  margin-top: var(--space-1);
-  color: var(--text-muted);
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  max-width: 44ch;
 }
 .body {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 .footer {
-  text-align: center;
+  margin-top: var(--space-6);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .credit {
   display: flex;
   justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+  }
+  .postmark {
+    width: 84px;
+    flex: none;
+  }
+  .sideCopy {
+    font-size: var(--text-base);
+  }
+  .main {
+    padding: var(--space-8) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postmark {
+    animation: none;
+  }
 }

@@ -9,35 +9,36 @@
 
 /* OpenModmail design tokens. Every colour, size and layer used by the UI lives here. */
 :root,
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="black"] {
   color-scheme: dark;
 
   /* surfaces */
-  --bg-primary: #0e1013;
-  --bg-secondary: #14171c;
-  --bg-tertiary: #1a1e25;
-  --bg-elevated: #20252d;
+  --bg-primary: #0b1118;
+  --bg-secondary: #101823;
+  --bg-tertiary: #16202d;
+  --bg-elevated: #1b2735;
   --bg-hover: rgb(255 255 255 / 0.05);
   --bg-active: rgb(255 255 255 / 0.09);
   --bg-overlay: rgb(5 6 8 / 0.62);
 
   /* text (AA on every surface above) */
-  --text-primary: #e8eaee;
-  --text-secondary: #aab1bd;
-  --text-muted: #8a92a0;
+  --text-primary: #e8eef5;
+  --text-secondary: #aebccd;
+  --text-muted: #8798ad;
   --text-on-accent: #ffffff;
 
   /* borders */
-  --border: #262b34;
-  --border-strong: #343a46;
+  --border: #1f2b3a;
+  --border-strong: #2d3b4e;
 
   /* accent */
-  --accent: #6c7cff;
-  --accent-hover: #8390ff;
-  --accent-solid: #5565e8;
-  --accent-solid-hover: #6272f0;
-  --accent-subtle: rgb(108 124 255 / 0.14);
-  --accent-ring: rgb(108 124 255 / 0.55);
+  --accent: #7ba3ff;
+  --accent-hover: #98b8ff;
+  --accent-solid: #2457d6;
+  --accent-solid-hover: #2f66ee;
+  --accent-subtle: rgb(123 163 255 / 0.14);
+  --accent-ring: rgb(123 163 255 / 0.55);
 
   /* semantic */
   --success: #3dd68c;
@@ -52,6 +53,11 @@
   --info-subtle: rgb(91 181 255 / 0.13);
   --neutral-subtle: rgb(170 177 189 / 0.13);
 
+  /* identity: the airmail stripe and the ink panels */
+  --airmail-red: #e0392e;
+  --airmail-blue: #2457d6;
+  --ink: #0b1622;
+
   /* avatar palette */
   --avatar-1: #5565e8;
   --avatar-2: #2f9e78;
@@ -65,12 +71,23 @@
   --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.5);
 }
 
+/* True black: OLED-friendly surfaces, same text and accent as dark. */
+[data-theme="black"] {
+  --bg-primary: #000000;
+  --bg-secondary: #07090c;
+  --bg-tertiary: #0e1116;
+  --bg-elevated: #12161c;
+  --bg-overlay: rgb(0 0 0 / 0.75);
+  --border: #1a2029;
+  --border-strong: #262e3a;
+}
+
 [data-theme="light"] {
   color-scheme: light;
 
   --bg-primary: #ffffff;
-  --bg-secondary: #f6f7f9;
-  --bg-tertiary: #eceef2;
+  --bg-secondary: #f4f7fa;
+  --bg-tertiary: #e9eef3;
   --bg-elevated: #ffffff;
   --bg-hover: rgb(15 20 30 / 0.05);
   --bg-active: rgb(15 20 30 / 0.09);
@@ -84,12 +101,12 @@
   --border: #dfe2e8;
   --border-strong: #c6cbd4;
 
-  --accent: #4453d6;
-  --accent-hover: #3544c4;
-  --accent-solid: #4453d6;
-  --accent-solid-hover: #3544c4;
-  --accent-subtle: rgb(68 83 214 / 0.1);
-  --accent-ring: rgb(68 83 214 / 0.5);
+  --accent: #2457d6;
+  --accent-hover: #1b47b8;
+  --accent-solid: #2457d6;
+  --accent-solid-hover: #1b47b8;
+  --accent-subtle: rgb(36 87 214 / 0.1);
+  --accent-ring: rgb(36 87 214 / 0.5);
 
   --success: #0f7b4a;
   --success-subtle: rgb(15 123 74 / 0.1);
@@ -106,6 +123,17 @@
   --shadow-sm: 0 1px 2px rgb(20 25 40 / 0.08);
   --shadow-md: 0 6px 18px rgb(20 25 40 / 0.12);
   --shadow-lg: 0 18px 48px rgb(20 25 40 / 0.2);
+}
+
+/* Personal background colour (set per user in Preferences). Other surfaces are mixed from it
+   toward the text colour, so they stay readable in whichever mode the colour suits. */
+:root[data-user-bg] {
+  --bg-primary: var(--user-bg);
+  --bg-secondary: color-mix(in srgb, var(--user-bg) 93%, var(--text-primary));
+  --bg-tertiary: color-mix(in srgb, var(--user-bg) 87%, var(--text-primary));
+  --bg-elevated: color-mix(in srgb, var(--user-bg) 90%, var(--text-primary));
+  --border: color-mix(in srgb, var(--user-bg) 84%, var(--text-primary));
+  --border-strong: color-mix(in srgb, var(--user-bg) 72%, var(--text-primary));
 }
 
 :root {

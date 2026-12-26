@@ -34,9 +34,11 @@ export function parseFilters(
   return {
     q: params.get("q") ?? defaults.q ?? "",
     status:
-      status === "active" || (TICKET_STATUSES as readonly string[]).includes(status ?? "")
-        ? (status as FilterState["status"])
-        : (defaults.status ?? ""),
+      status === "all"
+        ? ""
+        : status === "active" || (TICKET_STATUSES as readonly string[]).includes(status ?? "")
+          ? (status as FilterState["status"])
+          : (defaults.status ?? ""),
     priority: (TICKET_PRIORITIES as readonly string[]).includes(priority ?? "")
       ? (priority as TicketPriority)
       : "",

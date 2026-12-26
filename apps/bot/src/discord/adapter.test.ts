@@ -236,6 +236,8 @@ describe("ticket channels", () => {
         guildId: "g1",
         ticketCategoryId: "cat1",
         roleMappings: { "r-staff": "STAFF", "r-gone": "STAFF" },
+        deliveryMode: "CHANNEL",
+        channelNameTemplate: "modmail-{number}",
       },
     ]);
     const ch = await createTicketChannel(ctx({ guilds: { cache: new Map([["g1", g]]) } }), "t1", 7);
@@ -263,11 +265,94 @@ describe("ticket channels", () => {
     expect(await createTicketChannel(ctx({ guilds: { cache: new Map() } }), "t1", 1)).toBeNull();
   });
 
+  it("names the channel from the server's template", async () => {
+    const { create, g } = guild();
+    db.prisma.guildLink.findMany.mockResolvedValue([
+      {
+        guildId: "g1",
+        roleMappings: {},
+        deliveryMode: "CHANNEL",
+        channelNameTemplate: "help-{user}-{number}",
+      },
+    ]);
+    await createTicketChannel(ctx({ guilds: { cache: new Map([["g1", g]]) } }), "t1", 7, "Sam Q.");
+    expect((create.mock.calls[0]![0] as { name: string }).name).toBe("help-sam-q-7");
+  });
+
+  it("opens nothing in Discord when the server answers from the website only", async () => {
+    const { create, g } = guild();
+    db.prisma.guildLink.findMany.mockResolvedValue([
+      {
+        guildId: "g1",
+        roleMappings: {},
+        deliveryMode: "WEBSITE",
+        channelNameTemplate: "modmail-{number}",
+      },
+    ]);
+    const out = await createTicketChannel(
+      ctx({ guilds: { cache: new Map([["g1", g]]) } }),
+      "t1",
+      7,
+    );
+    expect(out).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+    expect(core.setTicketChannel).not.toHaveBeenCalled();
+  });
+
+  it("opens a public thread under the chosen channel in thread mode", async () => {
+    const threadsCreate = vi.fn(async (o: { name: string }) => ({ id: "th1", name: o.name }));
+    const { g } = guild();
+    const fetch = vi.fn(async () => ({
+      type: ChannelType.GuildText,
+      threads: { create: threadsCreate },
+    }));
+    const gg = { ...g, channels: { ...g.channels, fetch } };
+    db.prisma.guildLink.findMany.mockResolvedValue([
+      {
+        guildId: "g1",
+        roleMappings: {},
+        deliveryMode: "THREAD",
+        threadParentId: "p1",
+        channelNameTemplate: "modmail-{number}",
+      },
+    ]);
+    const out = await createTicketChannel(
+      ctx({ guilds: { cache: new Map([["g1", gg]]) } }),
+      "t1",
+      7,
+    );
+    expect(out?.id).toBe("th1");
+    expect(fetch).toHaveBeenCalledWith("p1");
+    expect(threadsCreate.mock.calls[0]![0]).toMatchObject({
+      name: "modmail-7",
+      type: ChannelType.PublicThread,
+    });
+    expect(core.setTicketChannel).toHaveBeenCalledWith("t1", "g1", "th1");
+  });
+
+  it("opens nothing in thread mode when the parent channel is missing", async () => {
+    const { g } = guild();
+    const gg = { ...g, channels: { ...g.channels, fetch: vi.fn(async () => null) } };
+    db.prisma.guildLink.findMany.mockResolvedValue([
+      {
+        guildId: "g1",
+        roleMappings: {},
+        deliveryMode: "THREAD",
+        threadParentId: "gone",
+        channelNameTemplate: "modmail-{number}",
+      },
+    ]);
+    expect(
+      await createTicketChannel(ctx({ guilds: { cache: new Map([["g1", gg]]) } }), "t1", 7),
+    ).toBeNull();
+  });
+
   it("closing removes SendMessages for staff roles and renames; reopening restores both", async () => {
     db.prisma.guildLink.findUnique.mockResolvedValue({ roleMappings: { "r-staff": "STAFF" } });
     const edit = vi.fn(async () => undefined);
     const setName = vi.fn(async (...args: [string]) => void args);
     const ch = {
+      type: ChannelType.GuildText,
       guild: { id: "g1", roles: { cache: new Map([["r-staff", {}]]) } },
       permissionOverwrites: { edit },
       setName,
@@ -278,6 +363,26 @@ describe("ticket channels", () => {
     await setChannelClosed(ch as never, 7, false);
     expect(edit).toHaveBeenLastCalledWith("r-staff", { SendMessages: true });
     expect(setName).toHaveBeenLastCalledWith("modmail-7");
+  });
+
+  it("closing a thread renames, locks and archives it; reopening undoes that", async () => {
+    db.prisma.guildLink.findUnique.mockResolvedValue({
+      closedNameTemplate: "done-{number}",
+      channelNameTemplate: "modmail-{number}",
+    });
+    const calls: string[] = [];
+    const th = {
+      type: ChannelType.PublicThread,
+      guild: { id: "g1", roles: { cache: new Map() } },
+      setName: vi.fn(async (n: string) => void calls.push(`name:${n}`)),
+      setLocked: vi.fn(async (v: boolean) => void calls.push(`lock:${v}`)),
+      setArchived: vi.fn(async (v: boolean) => void calls.push(`archive:${v}`)),
+    };
+    await setChannelClosed(th as never, 7, true);
+    expect(calls).toEqual(["name:done-7", "lock:true", "archive:true"]);
+    calls.length = 0;
+    await setChannelClosed(th as never, 7, false);
+    expect(calls).toEqual(["archive:false", "lock:false", "name:modmail-7"]);
   });
 });
 

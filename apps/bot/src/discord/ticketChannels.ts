@@ -9,17 +9,21 @@
 
 import { setTicketChannel } from "@openmodmail/core";
 import { prisma } from "@openmodmail/database";
+import { renderChannelName } from "@openmodmail/shared";
 import {
   ChannelType,
-  type Guild,
   OverwriteType,
   PermissionFlagsBits,
   type TextChannel,
+  type ThreadChannel,
 } from "discord.js";
-import { closedChannelName, ticketChannelName } from "../logic/channel";
+import { log } from "../log";
 import { parseRoleMappings, staffDiscordRoleIds } from "../logic/permissions";
 import { rememberChannel } from "./channelCache";
 import type { BotContext } from "./context";
+
+/** Where staff talk about one modmail thread: a channel, or a thread inside a channel. */
+export type TicketSurface = TextChannel | ThreadChannel;
 
 const STAFF_ALLOW = [
   PermissionFlagsBits.ViewChannel,
@@ -29,12 +33,16 @@ const STAFF_ALLOW = [
   PermissionFlagsBits.EmbedLinks,
 ];
 
-/** Create `modmail-<n>` in the first linked guild that has a ticket category and save it on the ticket. */
+/**
+ * Open the staff-side surface for a new modmail thread, as the linked server's delivery mode says:
+ * a channel named from its template, a public thread under its chosen channel, or nothing.
+ */
 export async function createTicketChannel(
   ctx: BotContext,
   ticketId: string,
   number: number,
-): Promise<TextChannel | null> {
+  customerName = "",
+): Promise<TicketSurface | null> {
   const links = await prisma.guildLink.findMany({
     where: { workspaceId: ctx.workspaceId },
     orderBy: { id: "asc" },
@@ -42,58 +50,96 @@ export async function createTicketChannel(
   const link =
     links.find((l) => l.ticketCategoryId && ctx.client.guilds.cache.has(l.guildId)) ??
     links.find((l) => ctx.client.guilds.cache.has(l.guildId));
-  if (!link) return null;
+  if (!link || link.deliveryMode === "WEBSITE") return null;
   const guild = ctx.client.guilds.cache.get(link.guildId);
   const me = guild?.members.me;
   if (!guild || !me) return null;
 
-  const staffRoles = staffDiscordRoleIds(parseRoleMappings(link.roleMappings)).filter((id) =>
-    guild.roles.cache.has(id),
-  );
-  const channel = await guild.channels.create({
-    name: ticketChannelName(number),
-    type: ChannelType.GuildText,
-    ...(link.ticketCategoryId && guild.channels.cache.has(link.ticketCategoryId)
-      ? { parent: link.ticketCategoryId }
-      : {}),
-    permissionOverwrites: [
-      { id: guild.id, type: OverwriteType.Role, deny: [PermissionFlagsBits.ViewChannel] },
-      {
-        id: me.id,
-        type: OverwriteType.Member,
-        allow: [...STAFF_ALLOW, PermissionFlagsBits.ManageChannels],
-      },
-      ...staffRoles.map((id) => ({ id, type: OverwriteType.Role, allow: STAFF_ALLOW })),
-    ],
-  });
-  await setTicketChannel(ticketId, guild.id, channel.id);
-  rememberChannel(ticketId, channel.id);
-  return channel;
-}
-
-async function staffRolesFor(guild: Guild): Promise<string[]> {
-  const link = await prisma.guildLink.findUnique({ where: { guildId: guild.id } });
-  return staffDiscordRoleIds(parseRoleMappings(link?.roleMappings)).filter((id) =>
-    guild.roles.cache.has(id),
-  );
+  const name = renderChannelName(link.channelNameTemplate, { number, user: customerName });
+  let surface: TicketSurface;
+  if (link.deliveryMode === "THREAD") {
+    const parent = link.threadParentId
+      ? await guild.channels.fetch(link.threadParentId).catch(() => null)
+      : null;
+    if (parent?.type !== ChannelType.GuildText) {
+      log.warn(`server ${guild.id} is set to threads but has no usable parent text channel`);
+      return null;
+    }
+    surface = await parent.threads.create({
+      name,
+      type: ChannelType.PublicThread,
+      autoArchiveDuration: 10080,
+    });
+  } else {
+    const staffRoles = staffDiscordRoleIds(parseRoleMappings(link.roleMappings)).filter((id) =>
+      guild.roles.cache.has(id),
+    );
+    surface = await guild.channels.create({
+      name,
+      type: ChannelType.GuildText,
+      ...(link.ticketCategoryId && guild.channels.cache.has(link.ticketCategoryId)
+        ? { parent: link.ticketCategoryId }
+        : {}),
+      permissionOverwrites: [
+        { id: guild.id, type: OverwriteType.Role, deny: [PermissionFlagsBits.ViewChannel] },
+        {
+          id: me.id,
+          type: OverwriteType.Member,
+          allow: [...STAFF_ALLOW, PermissionFlagsBits.ManageChannels],
+        },
+        ...staffRoles.map((id) => ({ id, type: OverwriteType.Role, allow: STAFF_ALLOW })),
+      ],
+    });
+  }
+  await setTicketChannel(ticketId, guild.id, surface.id);
+  rememberChannel(ticketId, surface.id);
+  return surface;
 }
 
 export async function fetchTicketChannel(
   ctx: BotContext,
   channelId: string,
-): Promise<TextChannel | null> {
+): Promise<TicketSurface | null> {
   const ch = await ctx.client.channels.fetch(channelId).catch(() => null);
-  return ch && ch.type === ChannelType.GuildText ? ch : null;
+  if (!ch) return null;
+  return ch.type === ChannelType.GuildText || ch.isThread() ? ch : null;
 }
 
-/** Closed: staff can read but not write, channel renamed. Reopened: restore both. */
+/**
+ * Closed: staff can read but not write and the name changes. Reopened: both are restored.
+ * A thread is locked and archived instead, since it has no per-role permissions.
+ */
 export async function setChannelClosed(
-  channel: TextChannel,
+  channel: TicketSurface,
   number: number,
   closed: boolean,
+  customerName = "",
 ): Promise<void> {
-  for (const roleId of await staffRolesFor(channel.guild)) {
-    await channel.permissionOverwrites.edit(roleId, { SendMessages: closed ? false : true });
+  const link = await prisma.guildLink.findUnique({ where: { guildId: channel.guild.id } });
+  const name = renderChannelName(
+    closed
+      ? (link?.closedNameTemplate ?? "closed-{number}")
+      : (link?.channelNameTemplate ?? "modmail-{number}"),
+    { number, user: customerName },
+    closed ? "closed" : "modmail",
+  );
+  if (channel.type !== ChannelType.GuildText) {
+    if (closed) {
+      await channel.setName(name);
+      await channel.setLocked(true);
+      await channel.setArchived(true);
+    } else {
+      await channel.setArchived(false);
+      await channel.setLocked(false);
+      await channel.setName(name);
+    }
+    return;
   }
-  await channel.setName(closed ? closedChannelName(number) : ticketChannelName(number));
+  const staff = staffDiscordRoleIds(parseRoleMappings(link?.roleMappings)).filter((id) =>
+    channel.guild.roles.cache.has(id),
+  );
+  for (const roleId of staff) {
+    await channel.permissionOverwrites.edit(roleId, { SendMessages: !closed });
+  }
+  await channel.setName(name);
 }

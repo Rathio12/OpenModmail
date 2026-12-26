@@ -105,10 +105,12 @@ export async function openTicket(
       select: { number: true },
     });
     const channel = ticket
-      ? await createTicketChannel(ctx, result.ticketId, ticket.number).catch((e: unknown) => {
-          log.error(`could not create channel for ticket ${ticket.number}`, e);
-          return null;
-        })
+      ? await createTicketChannel(ctx, result.ticketId, ticket.number, customer.username).catch(
+          (e: unknown) => {
+            log.error(`could not create channel for ticket ${ticket.number}`, e);
+            return null;
+          },
+        )
       : null;
     if (channel && ticket) {
       await channel.send({ embeds: [formatTicketOpenedEmbed(ticket.number, customer.username)] });

@@ -43,7 +43,7 @@ function ensureChannel(
       select: { discordChannelId: true, customer: { select: { username: true } } },
     });
     if (fresh?.discordChannelId) return fresh.discordChannelId;
-    const channel = await createTicketChannel(ctx, t.id, t.number);
+    const channel = await createTicketChannel(ctx, t.id, t.number, fresh?.customer.username);
     if (!channel) return null;
     await channel.send({
       embeds: [formatTicketOpenedEmbed(t.number, fresh?.customer.username ?? "Customer")],
@@ -101,11 +101,11 @@ async function onMessageCreated(ctx: BotContext, messageId: string): Promise<voi
 async function onTicketState(ctx: BotContext, ticketId: string, closed: boolean): Promise<void> {
   const t = await prisma.ticket.findUnique({
     where: { id: ticketId },
-    select: { number: true, discordChannelId: true },
+    select: { number: true, discordChannelId: true, customer: { select: { username: true } } },
   });
   if (!t?.discordChannelId) return;
   const channel = await fetchTicketChannel(ctx, t.discordChannelId);
-  if (channel) await setChannelClosed(channel, t.number, closed);
+  if (channel) await setChannelClosed(channel, t.number, closed, t.customer.username);
 }
 
 async function onTicketDeleted(

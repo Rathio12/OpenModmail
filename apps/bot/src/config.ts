@@ -14,6 +14,8 @@ export interface BotConfig {
   appUrl: string;
   /** Where the bot can reach the API itself, e.g. http://api:3000 in Docker. */
   apiUrl: string;
+  /** Optional Discord user who gets the icon files by DM whenever new emoji are uploaded. */
+  iconDmUserId: string;
 }
 
 /** Reads env. The token is never logged. DATABASE_URL is consumed by Prisma directly. */
@@ -22,6 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
     token: (env.DISCORD_TOKEN ?? "").trim(),
     redisUrl: (env.REDIS_URL ?? "").trim(),
     appUrl: (env.APP_URL ?? "http://localhost:8080").trim(),
+    iconDmUserId: (env.ICON_DM_USER_ID ?? "").trim(),
     apiUrl: (env.API_INTERNAL_URL ?? `http://localhost:${env.PORT ?? "3000"}`).trim(),
   };
 }

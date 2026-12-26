@@ -8,7 +8,8 @@
  */
 
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
-import { Lock, Paperclip, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
+import { OmIcon } from "../../components/OmIcon";
 import { Button, IconButton, Spinner, Textarea, Tabs, useToast } from "@openmodmail/ui";
 import { uploadFile } from "../../api/tickets";
 import type { AttachmentInput } from "../../api/types";
@@ -116,7 +117,7 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
       id: "note",
       label: (
         <span className="row">
-          <Lock size={12} aria-hidden="true" /> Internal note
+          <OmIcon name="note" size={14} /> Internal note
         </span>
       ),
       disabled: noteBlocked !== null,
@@ -178,7 +179,7 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
         <ul className={styles.chips} role="list" aria-label="Attachments">
           {files.map((f) => (
             <li key={f.url} className={styles.chip}>
-              <Paperclip size={12} aria-hidden="true" />
+              <OmIcon name="attach" size={12} />
               <span className="truncate">{f.filename}</span>
               <IconButton
                 label={`Remove ${f.filename}`}
@@ -195,7 +196,9 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
         <Button
           size="sm"
           variant="ghost"
-          leftIcon={uploading > 0 ? <Spinner size="sm" label="" /> : <Paperclip size={14} />}
+          leftIcon={
+            uploading > 0 ? <Spinner size="sm" label="" /> : <OmIcon name="attach" size={14} />
+          }
           disabled={blocked !== null}
           onClick={() => fileInput.current?.click()}
         >

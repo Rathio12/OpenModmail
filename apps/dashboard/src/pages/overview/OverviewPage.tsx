@@ -8,7 +8,8 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { BarChart3, Inbox, Ticket, UserX, Zap } from "lucide-react";
+import { Ticket } from "lucide-react";
+import { OmIcon } from "../../components/OmIcon";
 import { Avatar, Card, EmptyState, Skeleton } from "@openmodmail/ui";
 import { getOverview, getTrends } from "../../api/admin";
 import { qk } from "../../api/queryKeys";
@@ -117,18 +118,22 @@ function summary(o: Overview | undefined): string {
 function Hero({ o }: { o: Overview | undefined }) {
   const { can, user } = useAuth();
   const actions = [
-    can("tickets.read") && { to: "/inbox", label: "Open the inbox", icon: <Inbox size={16} /> },
+    can("tickets.read") && {
+      to: "/inbox",
+      label: "Open the inbox",
+      icon: <OmIcon name="mail" size={18} />,
+    },
     can("tickets.read") && {
       to: "/tickets?assignee=unassigned&status=active",
       label: "Unassigned threads",
-      icon: <UserX size={16} />,
+      icon: <OmIcon name="user" size={18} />,
     },
     can("analytics.read") && {
       to: "/analytics",
       label: "Analytics",
-      icon: <BarChart3 size={16} />,
+      icon: <OmIcon name="log" size={18} />,
     },
-    { to: "/account/preferences", label: "Quick replies", icon: <Zap size={16} /> },
+    { to: "/account/preferences", label: "Quick replies", icon: <OmIcon name="reply" size={18} /> },
   ].filter((a): a is { to: string; label: string; icon: JSX.Element } => a !== false);
   return (
     <section className={styles.hero}>

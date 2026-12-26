@@ -8,8 +8,13 @@
  */
 
 import { useState } from "react";
+import {
+  MAX_QUICK_REPLIES,
+  parseQuickReplies,
+  quickRepliesFor,
+} from "../../features/tickets/quickReplies";
 import { AboutCard } from "../../components/AboutCard";
-import { Button, Card, Select, Switch, useToast } from "@openmodmail/ui";
+import { Button, Card, Select, Switch, Textarea, useToast } from "@openmodmail/ui";
 import type { ThemePreference, UserPreferences } from "../../api/types";
 import { usePreferences } from "../../auth/usePreferences";
 import { useAuth } from "../../auth/context";
@@ -38,13 +43,17 @@ export default function PreferencesPage() {
   const { preferences, update } = usePreferences();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [quickText, setQuickText] = useState<string | null>(null);
+  const quickShown = quickText ?? quickRepliesFor(preferences.quickReplies).join("\n");
 
-  const save = async (patch: UserPreferences) => {
+  const save = async (patch: UserPreferences): Promise<boolean> => {
     setBusy(true);
     try {
       await update(patch);
+      return true;
     } catch (e) {
       toast.error(errorMessage(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -82,7 +91,7 @@ export default function PreferencesPage() {
               <input
                 id="pref-bg"
                 type="color"
-                value={background ?? "#0b1118"}
+                value={background ?? "#111316"}
                 onChange={(e) => setBackground(e.target.value)}
                 aria-describedby="pref-bg-hint"
               />
@@ -105,6 +114,39 @@ export default function PreferencesPage() {
               disabled={busy}
               onChange={(e) => void save({ sidebarCollapsed: e.target.checked })}
             />
+          </div>
+        </Card>
+        <Card>
+          <h2 className="text-md" style={{ margin: "0 0 var(--space-3)" }}>
+            Quick replies
+          </h2>
+          <div className={styles.form}>
+            <label className="text-sm" htmlFor="pref-quick">
+              One reply per line, up to {MAX_QUICK_REPLIES}
+            </label>
+            <Textarea
+              id="pref-quick"
+              rows={5}
+              value={quickShown}
+              onChange={(e) => setQuickText(e.target.value)}
+            />
+            <p className="text-sm text-muted">
+              They show as chips above the reply box. Only you see your list.
+            </p>
+            <div>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={busy || quickText === null}
+                onClick={() =>
+                  void save({ quickReplies: parseQuickReplies(quickShown) }).then(
+                    (ok) => ok && setQuickText(null),
+                  )
+                }
+              >
+                Save quick replies
+              </Button>
+            </div>
           </div>
         </Card>
         <Card>

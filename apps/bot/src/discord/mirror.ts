@@ -17,7 +17,12 @@ import { log } from "../log";
 import type { BotContext } from "./context";
 import { forgetChannel, rememberChannel } from "./channelCache";
 import { mirrored } from "./dm";
-import { createTicketChannel, fetchTicketChannel, setChannelClosed } from "./ticketChannels";
+import {
+  createTicketChannel,
+  fetchTicketChannel,
+  isExposedThread,
+  setChannelClosed,
+} from "./ticketChannels";
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 
@@ -43,7 +48,7 @@ function ensureChannel(
       select: { discordChannelId: true, customer: { select: { username: true } } },
     });
     if (fresh?.discordChannelId) return fresh.discordChannelId;
-    const channel = await createTicketChannel(ctx, t.id, t.number);
+    const channel = await createTicketChannel(ctx, t.id, t.number, fresh?.customer.username);
     if (!channel) return null;
     await channel.send({
       embeds: [formatTicketOpenedEmbed(t.number, fresh?.customer.username ?? "Customer")],
@@ -92,6 +97,10 @@ async function onMessageCreated(ctx: BotContext, messageId: string): Promise<voi
   if (!mirrored.add(m.id)) return;
   const channel = await fetchTicketChannel(ctx, channelId);
   if (!channel) return;
+  if (isExposedThread(channel)) {
+    log.warn(`not mirroring into thread ${channel.id}: its parent channel is visible to @everyone`);
+    return;
+  }
   await channel.send({
     embeds: [formatMirrorEmbed({ ...m, authorName: m.authorName ?? m.authorUserId })],
     allowedMentions: { parse: [] },
@@ -101,11 +110,11 @@ async function onMessageCreated(ctx: BotContext, messageId: string): Promise<voi
 async function onTicketState(ctx: BotContext, ticketId: string, closed: boolean): Promise<void> {
   const t = await prisma.ticket.findUnique({
     where: { id: ticketId },
-    select: { number: true, discordChannelId: true },
+    select: { number: true, discordChannelId: true, customer: { select: { username: true } } },
   });
   if (!t?.discordChannelId) return;
   const channel = await fetchTicketChannel(ctx, t.discordChannelId);
-  if (channel) await setChannelClosed(channel, t.number, closed);
+  if (channel) await setChannelClosed(channel, t.number, closed, t.customer.username);
 }
 
 async function onTicketDeleted(

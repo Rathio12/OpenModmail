@@ -12,8 +12,10 @@ import { defineConfig } from "vitest/config";
 
 const API = process.env.API_URL ?? "http://localhost:3000";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  // `vite build --mode demo` makes the static demo: sample data in the browser, no API.
+  define: { "import.meta.env.VITE_DEMO": JSON.stringify(mode === "demo" ? "1" : "") },
   server: {
     port: Number(process.env.VITE_PORT ?? 5173),
     proxy: {
@@ -22,4 +24,4 @@ export default defineConfig({
     },
   },
   test: { include: ["src/**/*.test.{ts,tsx}"], css: false },
-});
+}));

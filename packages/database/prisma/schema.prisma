@@ -218,10 +218,11 @@ model Ticket {
   readStates TicketReadState[]
 
   @@unique([workspaceId, number])
-  @@index([workspaceId, status])
+  @@index([workspaceId, status, lastMessageAt])
+  @@index([workspaceId, assigneeId, status, lastMessageAt])
   @@index([workspaceId, lastMessageAt])
   @@index([workspaceId, createdAt])
-  @@index([customerId])
+  @@index([customerId, status])
   @@index([assigneeId])
   @@index([discordChannelId])
 }
@@ -354,6 +355,19 @@ model GuildLink {
   ticketCategoryId   String?
   /// { "<discordRoleId>": "<Role.id>" }
   roleMappings       Json      @default("{}")
+  /// How new modmail threads show up in this server.
+  deliveryMode       DeliveryMode @default(CHANNEL)
+  /// THREAD mode: the staff channel that holds the threads.
+  threadParentId     String?
+  /// Placeholders: {number} (required) and {user}.
+  channelNameTemplate String   @default("modmail-{number}")
+  closedNameTemplate  String   @default("closed-{number}")
+}
+
+enum DeliveryMode {
+  CHANNEL
+  THREAD
+  WEBSITE
 }
 
 model Notification {

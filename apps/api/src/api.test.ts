@@ -175,6 +175,47 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(cleared.statusCode).toBe(200);
   });
 
+  it("saves and validates how a server shows modmail threads", async () => {
+    const owner = await register("owner@example.com");
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    const link = await db.prisma.guildLink.create({
+      data: { workspaceId: ws.id, guildId: "g-200", guildName: "Test Server" },
+    });
+    expect(link).toMatchObject({
+      deliveryMode: "CHANNEL",
+      channelNameTemplate: "modmail-{number}",
+      closedNameTemplate: "closed-{number}",
+      threadParentId: null,
+    });
+    const patch = (b: object) => call(owner, "PATCH", `/guilds/${link.id}`, b);
+
+    const ok = await patch({
+      deliveryMode: "THREAD",
+      threadParentId: "1581807041574473931",
+      channelNameTemplate: "help-{user}-{number}",
+      closedNameTemplate: "done-{number}",
+    });
+    expect(ok.statusCode).toBe(200);
+    const saved = await db.prisma.guildLink.findUniqueOrThrow({ where: { id: link.id } });
+    expect(saved).toMatchObject({
+      deliveryMode: "THREAD",
+      threadParentId: "1581807041574473931",
+      channelNameTemplate: "help-{user}-{number}",
+      closedNameTemplate: "done-{number}",
+    });
+
+    for (const bad of [
+      { deliveryMode: "EMAIL" },
+      { threadParentId: "general" },
+      { channelNameTemplate: "support" },
+      { channelNameTemplate: "{number}-{role}" },
+      { closedNameTemplate: "x".repeat(70) + "{number}" },
+    ]) {
+      expect((await patch(bad)).statusCode, JSON.stringify(bad)).toBe(400);
+    }
+    expect((await patch({ deliveryMode: "WEBSITE", threadParentId: null })).statusCode).toBe(200);
+  });
+
   it("requires authentication and CSRF for cookie sessions", async () => {
     expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
     const owner = await register("owner@example.com");
@@ -291,6 +332,30 @@ describe.skipIf(!enabled)("API integration", () => {
     });
     expect(again.duplicate).toBe(true);
     expect(await db.prisma.message.count()).toBe(1);
+  });
+
+  it("a customer message after a thread is closed starts a new thread", async () => {
+    const owner = await register("owner@example.com");
+    const me = (await call(owner, "GET", "/auth/me")).json();
+    const first = await seedTicket(me.workspace.id);
+    expect((await call(owner, "POST", `/tickets/${first.ticketId}/close`)).statusCode).toBe(200);
+    const next = await core.receiveCustomerMessage({
+      workspaceId: me.workspace.id,
+      customerId: first.customer.id,
+      content: "one more thing",
+      idempotencyKey: "discord:m2",
+    });
+    const notice = await db.prisma.message.findFirst({
+      where: { ticketId: first.ticketId, authorType: "SYSTEM" },
+    });
+    expect(notice?.content).toContain("closed");
+    expect(notice?.deliveryStatus).toBe("PENDING");
+    expect(next.ticketCreated).toBe(true);
+    expect(next.ticketId).not.toBe(first.ticketId);
+    const closed = await db.prisma.ticket.findUniqueOrThrow({ where: { id: first.ticketId } });
+    expect(closed.status).toBe("CLOSED");
+    expect(await db.prisma.message.count({ where: { ticketId: first.ticketId } })).toBe(2);
+    expect(await db.prisma.message.count({ where: { ticketId: next.ticketId } })).toBe(1);
   });
 
   it("viewer role is read-only and cannot escalate", async () => {
@@ -480,5 +545,32 @@ describe.skipIf(!enabled)("API integration", () => {
     );
 
     expect((await set(null)).json().user.preferences.backgroundColor).toBeNull();
+  });
+
+  it("quick replies are validated and kept per user", async () => {
+    const a = await register("owner@example.com", "Owner");
+    const b = await register("second@example.com", "Second");
+    const put = (v: unknown) => call(a, "PATCH", "/auth/preferences", { quickReplies: v });
+    const ok = await put(["Thanks, we are looking into it.", "Can you send a screenshot?"]);
+    expect(ok.json().user.preferences.quickReplies).toHaveLength(2);
+    expect((await put([])).json().user.preferences.quickReplies).toEqual([]);
+    for (const bad of [["x".repeat(301)], [""], Array(9).fill("a")]) {
+      expect((await put(bad)).statusCode, JSON.stringify(bad).slice(0, 30)).toBe(400);
+    }
+    expect((await call(b, "GET", "/auth/me")).json().user.preferences.quickReplies).toBeUndefined();
+  });
+
+  it("upload downloads only serve files inside the upload directory", async () => {
+    const file = "a".repeat(32) + ".txt";
+    const attempts = [
+      "..%2F..%2Fetc%2Fpasswd",
+      "%2e%2e%2f%2e%2e%2fetc%2fpasswd",
+      "x.txt",
+      file, // well formed but missing
+    ];
+    for (const a of attempts) {
+      const res = await app.inject({ method: "GET", url: `/api/v1/uploads/${a}` });
+      expect(res.statusCode, a).toBe(404);
+    }
   });
 });

@@ -13,7 +13,9 @@ import { Button, IconButton, Spinner, Textarea, Tabs, useToast } from "@openmodm
 import { uploadFile } from "../../api/tickets";
 import type { AttachmentInput } from "../../api/types";
 import { errorMessage } from "../../components/QueryState";
+import { usePreferences } from "../../auth/usePreferences";
 import { useSendReply } from "./hooks";
+import { appendReply, quickRepliesFor } from "./quickReplies";
 import styles from "./Conversation.module.css";
 
 interface ComposerProps {
@@ -27,6 +29,8 @@ interface ComposerProps {
 export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps) {
   const toast = useToast();
   const send = useSendReply(ticketId);
+  const { preferences } = usePreferences();
+  const quick = quickRepliesFor(preferences.quickReplies);
   const [mode, setMode] = useState<"reply" | "note">(canReply && !closed ? "reply" : "note");
   const [text, setText] = useState("");
   const [files, setFiles] = useState<AttachmentInput[]>([]);
@@ -73,6 +77,11 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
         onError: (e) => toast.error(errorMessage(e), "Message not sent"),
       },
     );
+  };
+
+  const insertQuick = (reply: string) => {
+    setText((t) => appendReply(t, reply));
+    document.getElementById(`composer-${ticketId}`)?.focus();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -134,7 +143,24 @@ export function Composer({ ticketId, closed, canReply, canNote }: ComposerProps)
           {blocked}
         </p>
       )}
+      {mode === "reply" && blocked === null && quick.length > 0 && (
+        <ul className={styles.quick} role="list" aria-label="Quick replies">
+          {quick.map((r) => (
+            <li key={r}>
+              <button
+                type="button"
+                className={styles.quickBtn}
+                title={r}
+                onClick={() => insertQuick(r)}
+              >
+                {r}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <Textarea
+        id={`composer-${ticketId}`}
         aria-label={mode === "note" ? "Internal note" : "Reply to customer"}
         placeholder={
           mode === "note"

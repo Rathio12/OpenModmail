@@ -16,6 +16,7 @@ export default tseslint.config(
       ".github/modernize/**",
       ".local/**",
       "**/dist/**",
+      "docs/demo/**",
       "**/node_modules/**",
       "**/generated/**",
     ],

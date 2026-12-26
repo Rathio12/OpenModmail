@@ -18,11 +18,11 @@
   --text-primary: #e8eef5;
   --text-secondary: #aebccd;
   --text-muted: #8798ad;
-  --border: #1c2a3a;
+  --border: #272b33;
   --bg-hover: rgb(255 255 255 / 0.06);
   --bg-active: rgb(255 255 255 / 0.1);
-  --accent: #7ba3ff;
-  --accent-subtle: rgb(123 163 255 / 0.16);
+  --accent: #ffc61a;
+  --accent-subtle: rgb(255 198 26 / 0.12);
   background: var(--ink);
   color: var(--text-primary);
   border-right: 1px solid var(--border);

@@ -21,6 +21,7 @@ import {
   Skeleton,
   type BadgeTone,
 } from "@openmodmail/ui";
+import { renderChannelName, templateError } from "@openmodmail/shared";
 import { updateGuild, updateSettings } from "../../api/admin";
 import { qk } from "../../api/queryKeys";
 import type { GuildLink, IntegrationsResponse, WorkspaceSettings } from "../../api/types";
@@ -44,17 +45,40 @@ const TONES: Record<string, BadgeTone> = {
 function GuildCard({ guild, canEdit }: { guild: GuildLink; canEdit: boolean }) {
   const roles = useRolesQuery();
   const [category, setCategory] = useState(guild.ticketCategoryId ?? "");
+  const [mode, setMode] = useState(guild.deliveryMode);
+  const [parentId, setParentId] = useState(guild.threadParentId ?? "");
+  const [openName, setOpenName] = useState(guild.channelNameTemplate);
+  const [closedName, setClosedName] = useState(guild.closedNameTemplate);
   const [rows, setRows] = useState<MappingRow[]>(toRows(guild.roleMappings));
   const [error, setError] = useState<string | null>(null);
   const save = useApiMutation(
     (mapping: Record<string, string>) =>
-      updateGuild(guild.id, { ticketCategoryId: category.trim() || null, roleMappings: mapping }),
+      updateGuild(guild.id, {
+        ticketCategoryId: category.trim() || null,
+        deliveryMode: mode,
+        threadParentId: mode === "THREAD" ? parentId.trim() : null,
+        channelNameTemplate: openName,
+        closedNameTemplate: closedName,
+        roleMappings: mapping,
+      }),
     { success: "Server settings saved", invalidate: [qk.integrations] },
   );
   const submit = () => {
     const r = rowsToMapping(rows);
-    setError(r.error);
-    if (!r.error) save.mutate(r.mapping);
+    const problem =
+      r.error ??
+      (mode === "THREAD" && !/^\d{15,25}$/.test(parentId.trim())
+        ? "Enter the ID of the channel that will hold the threads"
+        : null) ??
+      (mode !== "WEBSITE" && templateError(openName)
+        ? `Open name: ${templateError(openName)}`
+        : null) ??
+      (mode !== "WEBSITE" && templateError(closedName)
+        ? `Closed name: ${templateError(closedName)}`
+        : null);
+    setError(problem);
+    if (problem) return;
+    save.mutate(r.mapping);
   };
   const set = (i: number, patch: Partial<MappingRow>) =>
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -71,17 +95,67 @@ function GuildCard({ guild, canEdit }: { guild: GuildLink; canEdit: boolean }) {
         Server ID <code className={styles.inlineCode}>{guild.guildId}</code>
       </p>
       <div className={styles.form}>
-        <Field
-          label="Modmail category ID"
-          hint="New modmail channels are created under this Discord category. Leave empty for none."
-        >
-          <Input
-            value={category}
-            inputMode="numeric"
+        <Field label="Where new modmail goes">
+          <Select
+            value={mode}
             disabled={!canEdit}
-            onChange={(e) => setCategory(e.target.value)}
-          />
+            onChange={(e) => setMode(e.target.value as GuildLink["deliveryMode"])}
+          >
+            <option value="CHANNEL">A new channel for each thread</option>
+            <option value="THREAD">A thread inside one channel</option>
+            <option value="WEBSITE">Nothing in Discord, answer from the website</option>
+          </Select>
         </Field>
+        {mode === "CHANNEL" && (
+          <Field
+            label="Modmail category ID"
+            hint="New modmail channels are created under this Discord category. Leave empty for none."
+          >
+            <Input
+              value={category}
+              inputMode="numeric"
+              disabled={!canEdit}
+              onChange={(e) => setCategory(e.target.value)}
+            />
+          </Field>
+        )}
+        {mode === "THREAD" && (
+          <Field
+            label="Channel ID for threads"
+            hint="Each modmail thread opens as a public thread in this text channel. Anyone who can see the channel can read it."
+          >
+            <Input
+              value={parentId}
+              inputMode="numeric"
+              disabled={!canEdit}
+              onChange={(e) => setParentId(e.target.value)}
+            />
+          </Field>
+        )}
+        {mode !== "WEBSITE" && (
+          <div className={styles.formRow}>
+            <Field
+              label="Open name"
+              hint={`Example: ${renderChannelName(openName, { number: 12, user: "Sam" })}. Use {number} and {user}.`}
+            >
+              <Input
+                value={openName}
+                disabled={!canEdit}
+                onChange={(e) => setOpenName(e.target.value)}
+              />
+            </Field>
+            <Field
+              label="Closed name"
+              hint={`Example: ${renderChannelName(closedName, { number: 12, user: "Sam" }, "closed")}`}
+            >
+              <Input
+                value={closedName}
+                disabled={!canEdit}
+                onChange={(e) => setClosedName(e.target.value)}
+              />
+            </Field>
+          </div>
+        )}
         <fieldset className={styles.group}>
           <legend>Role mapping</legend>
           <p

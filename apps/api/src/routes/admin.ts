@@ -11,6 +11,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "@openmodmail/database";
 import { PERMISSIONS } from "@openmodmail/permissions";
+import { DELIVERY_MODES, templateError } from "@openmodmail/shared";
 import {
   AppError,
   WEBHOOK_EVENTS,
@@ -484,8 +485,23 @@ export async function adminRoutes(app: FastifyInstance) {
       };
     },
   );
+  const nameTemplate = z
+    .string()
+    .trim()
+    .superRefine((v, ctx) => {
+      const message = templateError(v);
+      if (message) ctx.addIssue({ code: "custom", message });
+    });
   const guildPatch = z.object({
     ticketCategoryId: z.string().nullable().optional(),
+    deliveryMode: z.enum(DELIVERY_MODES).optional(),
+    threadParentId: z
+      .string()
+      .regex(/^\d{15,25}$/, "Use a Discord channel ID")
+      .nullable()
+      .optional(),
+    channelNameTemplate: nameTemplate.optional(),
+    closedNameTemplate: nameTemplate.optional(),
     roleMappings: z.record(z.string(), z.string()).optional(),
   });
   app.patch(

@@ -33,6 +33,8 @@ export interface UserPreferences {
   theme?: ThemePreference;
   /** Own page background as #rrggbb. Null or missing means the theme default. */
   backgroundColor?: string | null;
+  /** Own canned replies, one per chip in the composer. Missing means the defaults. */
+  quickReplies?: string[];
   sidebarCollapsed?: boolean;
   discordDm?: boolean;
   notifications?: Record<string, boolean>;
@@ -385,6 +387,10 @@ export interface GuildLink {
   guildId: string;
   guildName: string | null;
   ticketCategoryId: string | null;
+  deliveryMode: "CHANNEL" | "THREAD" | "WEBSITE";
+  threadParentId: string | null;
+  channelNameTemplate: string;
+  closedNameTemplate: string;
   /** Discord role id -> OpenModmail role id */
   roleMappings: Record<string, string>;
 }

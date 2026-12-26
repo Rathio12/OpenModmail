@@ -26,6 +26,8 @@ interface Stat {
   value: string;
   to?: string;
   hint?: string;
+  /** Draws the number in the danger colour: something here needs a person. */
+  alert?: boolean;
 }
 
 function stats(o: Overview): Stat[] {
@@ -34,6 +36,7 @@ function stats(o: Overview): Stat[] {
     {
       label: "Unassigned",
       value: String(o.unassigned),
+      alert: o.unassigned > 0,
       to: "/tickets?assignee=unassigned&status=active",
     },
     { label: "Pending", value: String(o.pending), to: "/tickets?status=PENDING" },
@@ -60,11 +63,13 @@ function StatCard({ stat }: { stat: Stat }) {
     </>
   );
   return stat.to ? (
-    <Link to={stat.to} className={styles.stat}>
+    <Link to={stat.to} className={styles.stat} data-alert={stat.alert || undefined}>
       {body}
     </Link>
   ) : (
-    <div className={styles.stat}>{body}</div>
+    <div className={styles.stat} data-alert={stat.alert || undefined}>
+      {body}
+    </div>
   );
 }
 

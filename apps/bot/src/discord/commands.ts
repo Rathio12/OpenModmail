@@ -14,7 +14,6 @@ import {
   closeTicket,
   findTicketByChannel,
   postStaffMessage,
-  postSystemMessage,
   reopenTicket,
   unclaimTicket,
   updateTicket,
@@ -88,12 +87,6 @@ async function run(
       return "Thread released.";
     case "close":
       await closeTicket(actor, ticket.id);
-      await postSystemMessage(
-        ctx.workspaceId,
-        ticket.id,
-        "Your modmail thread has been closed. Reply to open a new one.",
-        true,
-      );
       return "Thread closed.";
     case "reopen":
       await reopenTicket(actor, ticket.id);

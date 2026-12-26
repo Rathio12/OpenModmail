@@ -345,11 +345,16 @@ describe.skipIf(!enabled)("API integration", () => {
       content: "one more thing",
       idempotencyKey: "discord:m2",
     });
+    const notice = await db.prisma.message.findFirst({
+      where: { ticketId: first.ticketId, authorType: "SYSTEM" },
+    });
+    expect(notice?.content).toContain("closed");
+    expect(notice?.deliveryStatus).toBe("PENDING");
     expect(next.ticketCreated).toBe(true);
     expect(next.ticketId).not.toBe(first.ticketId);
     const closed = await db.prisma.ticket.findUniqueOrThrow({ where: { id: first.ticketId } });
     expect(closed.status).toBe("CLOSED");
-    expect(await db.prisma.message.count({ where: { ticketId: first.ticketId } })).toBe(1);
+    expect(await db.prisma.message.count({ where: { ticketId: first.ticketId } })).toBe(2);
     expect(await db.prisma.message.count({ where: { ticketId: next.ticketId } })).toBe(1);
   });
 

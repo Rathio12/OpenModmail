@@ -11,6 +11,7 @@ import { Prisma, prisma, type TicketPriority, type TicketStatus } from "@openmod
 import { type Actor, actorRef, authorize, can, systemActor } from "./actor";
 import { AppError, forbidden, notFound } from "./errors";
 import { emitEvent } from "./events";
+import { postSystemMessage } from "./messages";
 import { notifyUsers, usersWithPermission } from "./notifications";
 
 export interface TicketFilters {
@@ -332,7 +333,25 @@ export async function closeTicket(actor: Actor, id: string) {
   authorize(actor, "tickets.close");
   const t = await findTicket(actor, id);
   if (t.status === "CLOSED") return getTicket(actor, id);
-  return applyUpdate(actor, id, { status: "CLOSED", closedAt: new Date() }, "closed", {});
+  const closed = await applyUpdate(
+    actor,
+    id,
+    { status: "CLOSED", closedAt: new Date() },
+    "closed",
+    {},
+  );
+  const ws = await prisma.workspace.findUnique({
+    where: { id: actor.workspaceId },
+    select: { settings: true },
+  });
+  const custom = (ws?.settings as { closeMessage?: string } | null)?.closeMessage;
+  await postSystemMessage(
+    actor.workspaceId,
+    id,
+    custom || "Your modmail thread has been closed. Reply to open a new one.",
+    true,
+  );
+  return closed;
 }
 
 export async function reopenTicket(actor: Actor, id: string, status: TicketStatus = "OPEN") {

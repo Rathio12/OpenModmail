@@ -113,14 +113,13 @@ describe("slash commands", () => {
     expect(core.closeTicket).not.toHaveBeenCalled();
   });
 
-  it("/close closes the ticket and tells the customer", async () => {
+  it("/close closes the thread", async () => {
     const { i, calls } = interaction("close");
     await handleCommand(ctx(), i);
     expect(core.closeTicket).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "discord" }),
       "t1",
     );
-    expect(core.postSystemMessage).toHaveBeenCalledWith("w1", "t1", expect.any(String), true);
     expect(JSON.stringify(calls.editReply)).toContain("Thread closed.");
   });
 

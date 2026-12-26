@@ -494,4 +494,18 @@ describe.skipIf(!enabled)("API integration", () => {
     }
     expect((await call(b, "GET", "/auth/me")).json().user.preferences.quickReplies).toBeUndefined();
   });
+
+  it("upload downloads only serve files inside the upload directory", async () => {
+    const file = "a".repeat(32) + ".txt";
+    const attempts = [
+      "..%2F..%2Fetc%2Fpasswd",
+      "%2e%2e%2f%2e%2e%2fetc%2fpasswd",
+      "x.txt",
+      file, // well formed but missing
+    ];
+    for (const a of attempts) {
+      const res = await app.inject({ method: "GET", url: `/api/v1/uploads/${a}` });
+      expect(res.statusCode, a).toBe(404);
+    }
+  });
 });

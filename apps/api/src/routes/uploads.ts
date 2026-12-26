@@ -10,7 +10,7 @@
 import { randomBytes } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, stat, writeFile } from "node:fs/promises";
-import { extname, join, resolve } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { AppError, authorize } from "@openmodmail/core";
 import { requireActor } from "../app";
@@ -80,7 +80,9 @@ export async function uploadRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const { name } = req.params;
       if (!NAME_RE.test(name)) throw new AppError("not_found", "File not found");
-      const path = join(dir, name);
+      // Belt and braces: whatever the name pattern allows, never leave the upload directory.
+      const path = resolve(dir, name);
+      if (!path.startsWith(dir + sep)) throw new AppError("not_found", "File not found");
       const info = await stat(path).catch(() => null);
       if (!info?.isFile()) throw new AppError("not_found", "File not found");
       return reply

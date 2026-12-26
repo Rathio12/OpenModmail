@@ -128,6 +128,10 @@ Main tables (see `packages/database/prisma/schema.prisma`):
 
 The API is stateless and can run as many replicas: sessions are in PostgreSQL, events are fanned out over Redis pub/sub (each replica pushes them to its own Socket.IO clients), webhook deliveries are claimed with `FOR UPDATE SKIP LOCKED`, and rate-limit counters are kept in Redis when `REDIS_URL` is set. Uploaded files are on a shared volume. The Discord bot is a singleton because the gateway allows one connection per token. See [Kubernetes](docs/installation/kubernetes.md).
 
+## Delivery modes
+
+`Guild` settings choose where staff see a thread: `CHANNEL`, `THREAD` or `WEBSITE`. The bot owns channel and thread creation (`ticketChannels.ts`); core only stores the channel id on the ticket. Closing a thread posts the close message from core (`closeTicket`), so the dashboard, API and `/close` behave the same. A customer message after CLOSED always creates a new ticket.
+
 ## Database load and performance
 
 Design rules that keep the write/reply path from slowing PostgreSQL down:
@@ -136,7 +140,7 @@ Design rules that keep the write/reply path from slowing PostgreSQL down:
 - **Event-driven delivery.** The bot is woken immediately by the `message.created` event. The idle fallback poll runs only every 10 s, claims at most 10 rows via `FOR UPDATE SKIP LOCKED` (index `[deliveryStatus, nextAttemptAt]`), and sends up to 3 DMs concurrently.
 - **Throttled bookkeeping writes.** Session and API-key `lastUsedAt` are written at most once a minute.
 - **Bounded maintenance.** Retention and notification cleanup delete in 500-row chunks (max 40 per run, 50 ms apart), so cascades never hold long locks.
-- **Indexes on the hot reads.** Inbox ordering (`Ticket [workspaceId, lastMessageAt]`), analytics ranges (`Ticket [workspaceId, createdAt]`, `Message [createdAt]`), thread loading (`Message [ticketId, createdAt]`).
+- **Indexes on the hot reads.** Inbox ordering and filters (`Ticket [workspaceId, status, lastMessageAt]`, `[workspaceId, assigneeId, status, lastMessageAt]`, `[customerId, status]`), analytics ranges (`Ticket [workspaceId, createdAt]`, `Message [createdAt]`), thread loading (`Message [ticketId, createdAt]`).
 - **Pool sizing.** Prisma's default pool is `num_cpus * 2 + 1` connections per process. With the API, bot and workers sharing one Postgres, set `?connection_limit=10&pool_timeout=10` on `DATABASE_URL` and keep the sum below `max_connections` (100 by default).
 
 Measured on a throwaway PostgreSQL 16 database with 50,000 tickets and 150,000 messages (`EXPLAIN ANALYZE`): the delivery claim query uses `Message_deliveryStatus_nextAttemptAt_idx` (0.03 ms), the inbox page uses `Ticket_workspaceId_lastMessageAt_idx` (0.03 ms), and loading a ticket thread uses `Message_ticketId_createdAt_idx` (0.08 ms). A 30-day analytics count over a table where most rows match is a sequential scan (about 9 ms), which is what the planner should choose there.

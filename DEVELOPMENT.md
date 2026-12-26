@@ -1,10 +1,10 @@
 # Development Progress
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-26_
 
 ## Completed and verified
 
-- Monorepo (pnpm workspaces, strict TS, ESLint, Prettier, Vitest, `tsx` as the TS runner). 97 tests across 19 files pass.
+- Monorepo (pnpm workspaces, strict TS, ESLint, Prettier, Vitest, `tsx` as the TS runner). 183 tests across 33 files pass.
 - `@openmodmail/database`: Prisma schema + migrations (users, sessions, workspaces, roles, tickets, messages with idempotency keys, delivery outbox, API keys, webhooks, notifications, audit log).
 - `@openmodmail/core`: ticket service, central message service (idempotent, internal notes never deliverable), delivery outbox with leases (`FOR UPDATE SKIP LOCKED`), webhooks (HMAC-signed, retries, SSRF guard), notifications (deduped), staff/roles/teams with `assertOutranks`, API keys, analytics, audit, event bus (Redis), maintenance job (auto-close, retention, purge).
 - `@openmodmail/integrations`: integration registry and catalog.
@@ -13,6 +13,17 @@ _Last updated: 2026-12-21_
 - `apps/dashboard` + `packages/ui`: every page implemented (overview, inbox, tickets, customers, staff, teams, roles, analytics, activity, settings incl. categories/forms, Discord, API keys, webhooks, customization, account). Browser-checked against the real API: all pages load without console or API errors, settings save works.
 - Docker Compose (project `openmail`) built and smoke-tested: all 5 services healthy, nginx proxies API, first registered user becomes Owner.
 - GitHub Pages landing page with SEO metadata, JSON-LD, robots.txt, sitemap.xml.
+
+## Added since the first release candidate
+
+- Delivery modes per server (channel, public thread, website only) with open and closed name templates.
+- A closed thread stays closed: the customer's next DM starts a new thread, and the close message is sent to them.
+- Overview and inbox redesign: quick actions, "Needs you", stat sparklines, category tabs, folded filters, a fuller conversation header.
+- OpenModmail icon set in the dashboard and as Discord application emoji (re-uploaded when the pack changes; optional one-time DM of the files to `ICON_DM_USER_ID`).
+- Static demo of the dashboard built into `docs/demo` for GitHub Pages.
+- Several API replicas behind nginx (`docker-compose.scale.yml`), Kubernetes HPAs, and Settings > Deployment to generate env lines and a Kustomize overlay.
+- Slash commands: claim, unclaim, close, reopen, note, priority, assign, status, tag, info, dashboard.
+- Wiki sources in `wiki/` with an opt-in sync workflow.
 
 ## Known issues / limits
 
@@ -26,6 +37,7 @@ _Last updated: 2026-12-21_
 
 ## Next
 
+0. Not verified live: thread and website-only modes, close/lock/archive, the newer slash commands and the icon DM. `guards.test.ts` failed in 3 full runs and passed in 12 later ones; the cause is not found.
 1. Real-Discord end-to-end test of the bot.
 2. Make the repo public, then enable branch protection and Pages (`PAGES_ENABLED=true`).
 3. README screenshots.

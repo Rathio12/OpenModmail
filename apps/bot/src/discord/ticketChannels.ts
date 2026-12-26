@@ -65,6 +65,12 @@ export async function createTicketChannel(
       log.warn(`server ${guild.id} is set to threads but has no usable parent text channel`);
       return null;
     }
+    if (parent.permissionsFor(guild.roles.everyone)?.has(PermissionFlagsBits.ViewChannel)) {
+      log.warn(
+        `server ${guild.id}: the thread channel is visible to @everyone, so customer messages would be public. Make it staff-only.`,
+      );
+      return null;
+    }
     surface = await parent.threads.create({
       name,
       type: ChannelType.PublicThread,

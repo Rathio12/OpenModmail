@@ -305,6 +305,7 @@ describe("ticket channels", () => {
     const fetch = vi.fn(async () => ({
       type: ChannelType.GuildText,
       threads: { create: threadsCreate },
+      permissionsFor: () => ({ has: () => false }),
     }));
     const gg = { ...g, channels: { ...g.channels, fetch } };
     db.prisma.guildLink.findMany.mockResolvedValue([
@@ -328,6 +329,30 @@ describe("ticket channels", () => {
       type: ChannelType.PublicThread,
     });
     expect(core.setTicketChannel).toHaveBeenCalledWith("t1", "g1", "th1");
+  });
+
+  it("refuses thread mode when @everyone can see the parent channel", async () => {
+    const threadsCreate = vi.fn();
+    const { g } = guild();
+    const fetch = vi.fn(async () => ({
+      type: ChannelType.GuildText,
+      threads: { create: threadsCreate },
+      permissionsFor: () => ({ has: () => true }),
+    }));
+    const gg = { ...g, roles: { ...g.roles, everyone: {} }, channels: { ...g.channels, fetch } };
+    db.prisma.guildLink.findMany.mockResolvedValue([
+      {
+        guildId: "g1",
+        roleMappings: {},
+        deliveryMode: "THREAD",
+        threadParentId: "p1",
+        channelNameTemplate: "modmail-{number}",
+      },
+    ]);
+    expect(
+      await createTicketChannel(ctx({ guilds: { cache: new Map([["g1", gg]]) } }), "t1", 7),
+    ).toBeNull();
+    expect(threadsCreate).not.toHaveBeenCalled();
   });
 
   it("opens nothing in thread mode when the parent channel is missing", async () => {

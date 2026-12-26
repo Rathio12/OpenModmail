@@ -8,6 +8,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- Transcripts: a Download transcript button in the thread details and a /transcript command that replies with a text file.
 - Business hours (Settings > General): a customer who opens a thread outside the schedule gets your offline message. Threads are still created.
 - Threads page exports the filtered list as CSV (up to 2000 rows, spreadsheet formulas neutralised); in the inbox, j and k move between threads and Escape closes one.
 - Inbox category tabs, an open-thread count in the header, and priority and assignee filters folded behind "More filters".

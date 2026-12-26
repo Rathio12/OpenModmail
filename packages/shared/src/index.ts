@@ -30,3 +30,4 @@ export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
 
 export * from "./channelName";
 export * from "./businessHours";
+export * from "./transcript";

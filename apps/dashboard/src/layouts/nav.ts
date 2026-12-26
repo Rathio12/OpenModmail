@@ -7,33 +7,32 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
+import type { ComponentType } from "react";
 import {
   BarChart3,
   Code2,
-  Inbox,
   LayoutDashboard,
   Lock,
   Palette,
   Plug,
-  ScrollText,
-  Settings,
+  Rocket,
   Shield,
   SlidersHorizontal,
-  Ticket,
-  User,
-  UserCog,
-  Users,
   UsersRound,
   Webhook,
-  type LucideIcon,
 } from "lucide-react";
+import { omIcon } from "../components/OmIcon";
 import type { Permission } from "../auth/permissions";
 import { allows } from "../auth/permissions";
 
 export interface NavItem {
   label: string;
   to: string;
-  icon: LucideIcon;
+  icon: ComponentType<{
+    size?: number | string;
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+  }>;
   /** Any of these permissions shows the item. Omit for everyone. */
   permission?: Permission | readonly Permission[];
   /** Match the path exactly (used for "/"). */
@@ -50,15 +49,15 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Workspace",
     items: [
       { label: "Overview", to: "/", icon: LayoutDashboard, end: true },
-      { label: "Inbox", to: "/inbox", icon: Inbox, permission: "tickets.read" },
-      { label: "Threads", to: "/tickets", icon: Ticket, permission: "tickets.read" },
-      { label: "Customers", to: "/customers", icon: Users, permission: "customers.read" },
+      { label: "Inbox", to: "/inbox", icon: omIcon("mail"), permission: "tickets.read" },
+      { label: "Threads", to: "/tickets", icon: omIcon("open"), permission: "tickets.read" },
+      { label: "Customers", to: "/customers", icon: omIcon("user"), permission: "customers.read" },
     ],
   },
   {
     title: "Management",
     items: [
-      { label: "Staff", to: "/staff", icon: UserCog, permission: "staff.read" },
+      { label: "Staff", to: "/staff", icon: omIcon("mod"), permission: "staff.read" },
       { label: "Teams", to: "/teams", icon: UsersRound, permission: "staff.read" },
       { label: "Roles", to: "/roles", icon: Shield, permission: "staff.read" },
     ],
@@ -67,7 +66,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Analytics",
     items: [
       { label: "Analytics", to: "/analytics", icon: BarChart3, permission: "analytics.read" },
-      { label: "Activity logs", to: "/activity", icon: ScrollText, permission: "audit.read" },
+      { label: "Activity logs", to: "/activity", icon: omIcon("log"), permission: "audit.read" },
     ],
   },
   {
@@ -76,7 +75,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         label: "General settings",
         to: "/settings/general",
-        icon: Settings,
+        icon: omIcon("settings"),
         permission: "settings.manage",
       },
       {
@@ -98,6 +97,12 @@ export const NAV_SECTIONS: NavSection[] = [
         permission: "integrations.manage",
       },
       {
+        label: "Deployment",
+        to: "/settings/deployment",
+        icon: Rocket,
+        permission: "settings.manage",
+      },
+      {
         label: "Customization",
         to: "/settings/customization",
         icon: Palette,
@@ -108,7 +113,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Account",
     items: [
-      { label: "Profile", to: "/account/profile", icon: User },
+      { label: "Profile", to: "/account/profile", icon: omIcon("user") },
       { label: "Security", to: "/account/security", icon: Lock },
       { label: "Preferences", to: "/account/preferences", icon: SlidersHorizontal },
     ],

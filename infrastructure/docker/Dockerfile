@@ -50,6 +50,7 @@ LABEL org.opencontainers.image.title="OpenModmail" \
       org.opencontainers.image.url="https://github.com/Rathio12/OpenModmail" \
       org.opencontainers.image.licenses="SEE LICENSE IN LICENSE" \
       org.opencontainers.image.description="Self-hostable Discord modmail and support platform"
-COPY infrastructure/docker/nginx.conf /etc/nginx/conf.d/default.conf
+ENV API_UPSTREAM=http://api:3000 NGINX_RESOLVER=127.0.0.11
+COPY infrastructure/docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=dashboard-build /app/apps/dashboard/dist /usr/share/nginx/html
 EXPOSE 80

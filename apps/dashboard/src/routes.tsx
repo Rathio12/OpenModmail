@@ -41,6 +41,7 @@ const DiscordSettingsPage = lazy(() => import("./pages/settings/DiscordSettingsP
 const ApiSettingsPage = lazy(() => import("./pages/settings/ApiSettingsPage"));
 const WebhooksPage = lazy(() => import("./pages/settings/WebhooksPage"));
 const CustomizationPage = lazy(() => import("./pages/settings/CustomizationPage"));
+const DeploymentPage = lazy(() => import("./pages/settings/DeploymentPage"));
 const ProfilePage = lazy(() => import("./pages/account/ProfilePage"));
 const SecurityPage = lazy(() => import("./pages/account/SecurityPage"));
 const PreferencesPage = lazy(() => import("./pages/account/PreferencesPage"));
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
       { path: "/settings/discord", element: gated("integrations.manage", <DiscordSettingsPage />) },
       { path: "/settings/api", element: gated("integrations.manage", <ApiSettingsPage />) },
       { path: "/settings/webhooks", element: gated("integrations.manage", <WebhooksPage />) },
+      { path: "/settings/deployment", element: gated("settings.manage", <DeploymentPage />) },
       { path: "/settings/customization", element: gated("settings.manage", <CustomizationPage />) },
       { path: "/account/profile", element: <ProfilePage /> },
       { path: "/account/security", element: <SecurityPage /> },

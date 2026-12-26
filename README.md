@@ -164,7 +164,7 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 ## Discord bot
 
 - **DM to thread:** members message the bot; the first message opens a thread, later messages continue it.
-- **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`.
+- **Slash commands:** `/claim`, `/unclaim`, `/close`, `/reopen`, `/note`, `/priority`, `/assign`, `/status`, `/tag`, `/info`, `/dashboard`.
 - **Staff channels:** per-thread channels mirror the conversation for staff who work in Discord. Replies typed there are sent to the member.
 - **Role mapping:** map Discord roles to OpenModmail roles in **Discord integration**.
 - **Branding sync:** the workspace logo and banner are applied to the bot's avatar and banner; the accent colour and logo appear on DM embeds.
@@ -313,6 +313,7 @@ Progress and open work are tracked in [DEVELOPMENT.md](DEVELOPMENT.md) and [TODO
 | Docker installation   | [docs/installation/docker.md](docs/installation/docker.md)                     |
 | Manual installation   | [docs/installation/manual.md](docs/installation/manual.md)                     |
 | Backups and restore   | [docs/installation/backups.md](docs/installation/backups.md)                   |
+| Scaling               | [docs/installation/scaling.md](docs/installation/scaling.md)                   |
 | Environment variables | [docs/configuration/environment.md](docs/configuration/environment.md)         |
 | Discord setup         | [docs/configuration/discord.md](docs/configuration/discord.md)                 |
 | Permissions           | [docs/configuration/permissions.md](docs/configuration/permissions.md)         |

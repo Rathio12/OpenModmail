@@ -12,6 +12,7 @@ import { prisma } from "@openmodmail/database";
 import { ChannelType, Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { loadConfig } from "./config";
 import { loadChannelCache } from "./discord/channelCache";
+import { syncEmojis } from "./discord/emoji";
 import { applyBranding, cancelBranding, startStatus, stopStatus } from "./discord/branding";
 import { handleCategorySelect, handleFormSubmit } from "./discord/categories";
 import { handleCommand, registerGuildCommands } from "./discord/commands";
@@ -81,6 +82,9 @@ async function main(): Promise<void> {
       await syncAllGuilds(ctx, ready);
       await loadChannelCache();
       for (const guild of ready.guilds.cache.values()) await registerGuildCommands(guild);
+      await syncEmojis(ready, ctx.workspaceId).catch((e: unknown) =>
+        log.warn(`emoji sync failed: ${e instanceof Error ? e.message : "unknown"}`),
+      );
       await getEventBus().subscribe((event) => handleEvent(ctx, event));
       stopDelivery = startDeliveryWorker(ctx);
       await applyBranding(ctx);

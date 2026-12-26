@@ -1,3 +1,8 @@
+# Filled in by the nginx image from environment variables at container start (see the Dockerfile).
+# Resolving the API name per request lets nginx spread requests over every replica that
+# Docker DNS returns, and pick up replicas added or removed without a restart.
+resolver ${NGINX_RESOLVER} valid=5s ipv6=off;
+
 server {
   listen 80;
   server_name _;
@@ -16,8 +21,10 @@ server {
   add_header X-Frame-Options DENY always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;
 
+  set $api_upstream ${API_UPSTREAM};
+
   location /api/ {
-    proxy_pass http://api:3000;
+    proxy_pass $api_upstream;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -25,7 +32,7 @@ server {
   }
 
   location /socket.io/ {
-    proxy_pass http://api:3000;
+    proxy_pass $api_upstream;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";

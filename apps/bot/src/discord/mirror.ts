@@ -13,7 +13,9 @@ import { brandEmbed } from "../logic/branding";
 import { formatMirrorEmbed, formatNotification, formatTicketOpenedEmbed } from "../logic/format";
 import { getBranding, scheduleBranding } from "./branding";
 import { wakeDelivery } from "./delivery";
+import { loadConfig } from "../config";
 import { log } from "../log";
+import { threadLink } from "../logic/threadInfo";
 import type { BotContext } from "./context";
 import { forgetChannel, rememberChannel } from "./channelCache";
 import { mirrored } from "./dm";
@@ -51,7 +53,13 @@ function ensureChannel(
     const channel = await createTicketChannel(ctx, t.id, t.number, fresh?.customer.username);
     if (!channel) return null;
     await channel.send({
-      embeds: [formatTicketOpenedEmbed(t.number, fresh?.customer.username ?? "Customer")],
+      embeds: [
+        formatTicketOpenedEmbed(
+          t.number,
+          fresh?.customer.username ?? "Customer",
+          threadLink(loadConfig().appUrl, t.id),
+        ),
+      ],
     });
     const history = await prisma.message.findMany({
       where: { ticketId: t.id },

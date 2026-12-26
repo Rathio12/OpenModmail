@@ -53,7 +53,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!enabled) return;
-    const socket = io({ withCredentials: true });
+    // WebSocket only: behind several API replicas the polling fallback would need sticky sessions.
+    const socket = io({ withCredentials: true, transports: ["websocket"] });
     socketRef.current = socket;
     socket.on("connect", () => {
       setConnected(true);

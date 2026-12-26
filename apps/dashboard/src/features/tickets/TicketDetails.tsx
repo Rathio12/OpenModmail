@@ -9,7 +9,8 @@
 
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, RotateCcw, UserCheck, UserMinus } from "lucide-react";
+import { UserMinus } from "lucide-react";
+import { OmIcon } from "../../components/OmIcon";
 import {
   Avatar,
   Button,
@@ -193,7 +194,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<UserCheck size={14} />}
+                leftIcon={<OmIcon name="claim" size={14} />}
                 loading={a.claim.isPending}
                 onClick={() => run(a.claim, undefined)}
               >
@@ -205,7 +206,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<RotateCcw size={14} />}
+                leftIcon={<OmIcon name="open" size={14} />}
                 loading={a.reopen.isPending}
                 onClick={() => run(a.reopen, undefined)}
               >
@@ -215,7 +216,7 @@ export function TicketDetails({ ticket }: { ticket: Ticket }) {
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<CheckCircle2 size={14} />}
+                leftIcon={<OmIcon name="close" size={14} />}
                 onClick={() => setConfirmClose(true)}
               >
                 Close thread

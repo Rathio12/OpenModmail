@@ -13,13 +13,19 @@ import {
   claimTicket,
   closeTicket,
   findTicketByChannel,
+  getTicket,
   postStaffMessage,
   reopenTicket,
   unclaimTicket,
   updateTicket,
 } from "@openmodmail/core";
 import { prisma } from "@openmodmail/database";
-import { TICKET_PRIORITIES, type TicketPriority } from "@openmodmail/shared";
+import {
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  type TicketPriority,
+  type TicketStatus,
+} from "@openmodmail/shared";
 import {
   type ChatInputCommandInteraction,
   type Guild,
@@ -27,7 +33,9 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
+import { loadConfig } from "../config";
 import { log } from "../log";
+import { changeTags, formatThreadInfo, threadLink } from "../logic/threadInfo";
 import { buildActor } from "./actor";
 import type { BotContext } from "./context";
 import { friendlyError } from "./errors";
@@ -57,6 +65,38 @@ export const COMMAND_DEFINITIONS = [
     .setName("assign")
     .setDescription("Assign this thread to a staff member")
     .addUserOption((o) => o.setName("user").setDescription("Staff member").setRequired(true)),
+  new SlashCommandBuilder()
+    .setName("status")
+    .setDescription("Set the thread status (use /close to close it)")
+    .addStringOption((o) =>
+      o
+        .setName("value")
+        .setDescription("New status")
+        .setRequired(true)
+        .addChoices(
+          ...TICKET_STATUSES.filter((x) => x !== "CLOSED").map((x) => ({
+            name: x.toLowerCase().replace(/_/g, " "),
+            value: x,
+          })),
+        ),
+    ),
+  new SlashCommandBuilder()
+    .setName("tag")
+    .setDescription("Add or remove a tag on this thread")
+    .addStringOption((o) =>
+      o
+        .setName("action")
+        .setDescription("Add or remove")
+        .setRequired(true)
+        .addChoices({ name: "add", value: "add" }, { name: "remove", value: "remove" }),
+    )
+    .addStringOption((o) =>
+      o.setName("tag").setDescription("Tag text").setRequired(true).setMaxLength(40),
+    ),
+  new SlashCommandBuilder().setName("info").setDescription("Show this thread's details"),
+  new SlashCommandBuilder()
+    .setName("dashboard")
+    .setDescription("Get the link to this thread in the dashboard"),
 ].map((c) => c.toJSON());
 
 export async function registerGuildCommands(guild: Guild): Promise<void> {
@@ -116,6 +156,28 @@ async function run(
       await assignTicket(actor, ticket.id, { userId: user.id });
       return `Assigned to <@${target.id}>.`;
     }
+    case "status": {
+      const value = i.options.getString("value", true);
+      if (!(TICKET_STATUSES as readonly string[]).includes(value) || value === "CLOSED")
+        return "Unknown status.";
+      await updateTicket(actor, ticket.id, { status: value as TicketStatus });
+      return `Status set to **${value.toLowerCase().replace(/_/g, " ")}**.`;
+    }
+    case "tag": {
+      const action = i.options.getString("action", true) === "remove" ? "remove" : "add";
+      const tag = i.options.getString("tag", true);
+      const tags = changeTags(ticket.tags, action, tag);
+      await updateTicket(actor, ticket.id, { tags });
+      return action === "add" ? `Tagged **${tag.trim().toLowerCase()}**.` : "Tag removed.";
+    }
+    case "info":
+      return formatThreadInfo(
+        await getTicket(actor, ticket.id),
+        threadLink(loadConfig().appUrl, ticket.id),
+      );
+    case "dashboard":
+      await getTicket(actor, ticket.id);
+      return threadLink(loadConfig().appUrl, ticket.id);
     default:
       return "Unknown command.";
   }

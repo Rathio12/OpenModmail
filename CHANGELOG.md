@@ -8,6 +8,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Added
 
+- Per-server delivery settings: a channel per thread, a public thread inside one channel, or no Discord surface at all, plus name templates for open and closed threads.
 - Discord modmail: customers open threads by direct message; staff reply from Discord thread channels, the dashboard or the HTTP API.
 - Web dashboard: inbox, thread view, staff, teams and role management, analytics, audit log, webhooks, API keys, branding.
 - REST API with OpenAPI docs at `/api/docs`, scoped API keys, and signed webhooks.

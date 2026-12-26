@@ -57,6 +57,16 @@ If the bot is already in your server, give its role **Manage Channels** under **
 
 If you set a modmail category, the bot also needs access to that category.
 
+### Where modmail appears in Discord
+
+Each linked server chooses this under **Settings > Discord integration**:
+
+- **A new channel for each thread** (default): a private channel under the modmail category, named from the open name template. Closing renames it and stops staff roles from writing in it.
+- **A thread inside one channel**: a public Discord thread under the text channel whose ID you enter. Closing renames, locks and archives it, and reopening reverses that. Anyone who can see the parent channel can read the threads, so use a staff-only channel. The bot needs **Create Public Threads**, **Send Messages in Threads** and **Manage Threads** on that channel. With those added, the permission integer is `326417632272`.
+- **Nothing in Discord**: customers still write to the bot by direct message, and staff answer from the dashboard.
+
+Name templates take `{number}` (required, keeps names unique) and `{user}` (the customer's username). `help-{user}-{number}` gives `help-sam-12`. Discord channel names are lowercase, so other characters become dashes.
+
 ## 7. Map Discord roles to OpenModmail roles
 
 Staff permissions in OpenModmail come from roles. To give staff access based on their Discord roles:

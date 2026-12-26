@@ -18,6 +18,7 @@ import type {
   Customer,
   CustomerDetail,
   CustomerListItem,
+  GuildLink,
   IntegrationsResponse,
   Overview,
   Paginated,
@@ -111,7 +112,17 @@ export const listWebhookDeliveries = (id: string) =>
 export const getIntegrations = () => api<IntegrationsResponse>("/integrations");
 export const updateGuild = (
   id: string,
-  b: { ticketCategoryId?: string | null; roleMappings?: Record<string, string> },
+  b: Partial<
+    Pick<
+      GuildLink,
+      | "ticketCategoryId"
+      | "deliveryMode"
+      | "threadParentId"
+      | "channelNameTemplate"
+      | "closedNameTemplate"
+      | "roleMappings"
+    >
+  >,
 ) => api<{ ok: true }>(`/guilds/${enc(id)}`, { method: "PATCH", body: b });
 
 // settings

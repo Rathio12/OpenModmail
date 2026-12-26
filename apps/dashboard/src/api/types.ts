@@ -387,6 +387,10 @@ export interface GuildLink {
   guildId: string;
   guildName: string | null;
   ticketCategoryId: string | null;
+  deliveryMode: "CHANNEL" | "THREAD" | "WEBSITE";
+  threadParentId: string | null;
+  channelNameTemplate: string;
+  closedNameTemplate: string;
   /** Discord role id -> OpenModmail role id */
   roleMappings: Record<string, string>;
 }

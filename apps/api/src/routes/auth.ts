@@ -260,7 +260,12 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   const prefsBody = z.object({
-    theme: z.enum(["dark", "light", "system"]).optional(),
+    theme: z.enum(["dark", "black", "light", "system"]).optional(),
+    backgroundColor: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #101820")
+      .nullable()
+      .optional(),
     sidebarCollapsed: z.boolean().optional(),
     discordDm: z.boolean().optional(),
     notifications: z.record(z.string(), z.boolean()).optional(),

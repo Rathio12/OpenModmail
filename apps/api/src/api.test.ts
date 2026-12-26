@@ -458,4 +458,27 @@ describe.skipIf(!enabled)("API integration", () => {
     );
     expect(new Set(nums.map((t) => t.number)).size).toBe(3);
   });
+
+  it("a personal background colour is validated and only changes the caller's own preferences", async () => {
+    const a = await register("owner@example.com", "Owner");
+    const b = await register("second@example.com", "Second");
+    const set = (v: unknown) => call(a, "PATCH", "/auth/preferences", { backgroundColor: v });
+
+    expect((await set("#101820")).json().user.preferences.backgroundColor).toBe("#101820");
+    for (const bad of ["red", "#fff", "#12345g", "url(x)", 5]) {
+      expect((await set(bad)).statusCode).toBe(400);
+    }
+    expect((await call(a, "PATCH", "/auth/preferences", { theme: "black" })).statusCode).toBe(200);
+
+    // The second account is untouched, and there is no way to name another user.
+    expect(
+      (await call(b, "GET", "/auth/me")).json().user.preferences.backgroundColor,
+    ).toBeUndefined();
+    await call(b, "PATCH", "/auth/preferences", { backgroundColor: "#ffffff", userId: "x" });
+    expect((await call(a, "GET", "/auth/me")).json().user.preferences.backgroundColor).toBe(
+      "#101820",
+    );
+
+    expect((await set(null)).json().user.preferences.backgroundColor).toBeNull();
+  });
 });

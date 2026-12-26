@@ -27,10 +27,12 @@ export interface Paginated<T> {
 }
 
 // ---- auth -------------------------------------------------------------------------------------
-export type ThemePreference = "dark" | "light" | "system";
+export type ThemePreference = "dark" | "black" | "light" | "system";
 
 export interface UserPreferences {
   theme?: ThemePreference;
+  /** Own page background as #rrggbb. Null or missing means the theme default. */
+  backgroundColor?: string | null;
   sidebarCollapsed?: boolean;
   discordDm?: boolean;
   notifications?: Record<string, boolean>;

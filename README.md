@@ -313,6 +313,7 @@ Progress and open work are tracked in [DEVELOPMENT.md](DEVELOPMENT.md) and [TODO
 | Docker installation   | [docs/installation/docker.md](docs/installation/docker.md)                     |
 | Manual installation   | [docs/installation/manual.md](docs/installation/manual.md)                     |
 | Backups and restore   | [docs/installation/backups.md](docs/installation/backups.md)                   |
+| Scaling               | [docs/installation/scaling.md](docs/installation/scaling.md)                   |
 | Environment variables | [docs/configuration/environment.md](docs/configuration/environment.md)         |
 | Discord setup         | [docs/configuration/discord.md](docs/configuration/discord.md)                 |
 | Permissions           | [docs/configuration/permissions.md](docs/configuration/permissions.md)         |

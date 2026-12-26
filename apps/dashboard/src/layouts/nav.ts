@@ -15,6 +15,7 @@ import {
   Lock,
   Palette,
   Plug,
+  Rocket,
   Shield,
   SlidersHorizontal,
   UsersRound,
@@ -94,6 +95,12 @@ export const NAV_SECTIONS: NavSection[] = [
         to: "/settings/webhooks",
         icon: Webhook,
         permission: "integrations.manage",
+      },
+      {
+        label: "Deployment",
+        to: "/settings/deployment",
+        icon: Rocket,
+        permission: "settings.manage",
       },
       {
         label: "Customization",

@@ -252,6 +252,25 @@ docker compose up -d --build</code></pre>
         </div>
       </section>
 
+      <section id="scaling" aria-labelledby="scaling-title">
+        <div class="wrap">
+          <span class="eyebrow">Scaling</span>
+          <h2 id="scaling-title">From one container to a cluster</h2>
+          <p class="section-intro">
+            Compose runs the API behind nginx with as many replicas as you set. The Kubernetes
+            manifests add autoscaling. In the dashboard, <strong>Settings &gt; Deployment</strong>
+            generates the files for your domain and replica count.
+          </p>
+          <div class="buttons">
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/Rathio12/OpenModmail/blob/main/docs/installation/scaling.md"
+              >Read the scaling guide</a
+            >
+          </div>
+        </div>
+      </section>
+
       <section id="docs" aria-labelledby="docs-title">
         <div class="wrap">
           <span class="eyebrow">Docs</span>
@@ -277,6 +296,13 @@ docker compose up -d --build</code></pre>
                 <a
                   href="https://github.com/Rathio12/OpenModmail/blob/main/docs/installation/backups.md"
                   ><strong>Backups</strong><span>Back up and restore your data.</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/Rathio12/OpenModmail/blob/main/docs/installation/scaling.md"
+                  ><strong>Scaling</strong
+                  ><span>Several API replicas, autoscaling, subdomains.</span></a
                 >
               </li>
             </ul>

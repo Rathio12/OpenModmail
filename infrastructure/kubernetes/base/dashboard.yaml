@@ -19,6 +19,9 @@ spec:
         - name: dashboard
           image: openmodmail-dashboard
           ports: [{ name: http, containerPort: 80 }]
+          env:
+            # The nginx config resolves the API by name per request; Docker's resolver does not exist here.
+            - { name: NGINX_RESOLVER, value: kube-dns.kube-system.svc.cluster.local }
           resources:
             requests: { cpu: 50m, memory: 32Mi }
             limits: { memory: 128Mi }

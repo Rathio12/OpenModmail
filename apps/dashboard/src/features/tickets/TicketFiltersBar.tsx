@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { Input, Select } from "@openmodmail/ui";
 import { PRIORITY_META, STATUS_META } from "@openmodmail/ui";
 import { TICKET_PRIORITIES, TICKET_STATUSES } from "@openmodmail/shared";
@@ -28,6 +28,8 @@ export function TicketFiltersBar({ value, onChange, compact }: Props) {
   const { can } = useAuth();
   const staff = useStaffOptions(can("staff.read"));
   const [q, setQ] = useState(value.q);
+  const [more, setMore] = useState(Boolean(value.priority || value.assignee));
+  const extra = !compact || more;
 
   // Keep the box in sync with the URL (e.g. global search), and debounce typing into the URL.
   useEffect(() => setQ(value.q), [value.q]);
@@ -54,48 +56,67 @@ export function TicketFiltersBar({ value, onChange, compact }: Props) {
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
-      <Select
-        size="sm"
-        aria-label="Status"
-        value={value.status}
-        onChange={(e) => onChange({ status: e.target.value as FilterState["status"], page: 1 })}
-      >
-        <option value="">All statuses</option>
-        <option value="active">Active</option>
-        {TICKET_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {STATUS_META[s].label}
-          </option>
-        ))}
-      </Select>
-      <Select
-        size="sm"
-        aria-label="Priority"
-        value={value.priority}
-        onChange={(e) => onChange({ priority: e.target.value as FilterState["priority"], page: 1 })}
-      >
-        <option value="">Any priority</option>
-        {TICKET_PRIORITIES.map((p) => (
-          <option key={p} value={p}>
-            {PRIORITY_META[p].label}
-          </option>
-        ))}
-      </Select>
-      <Select
-        size="sm"
-        aria-label="Assignee"
-        value={value.assignee}
-        onChange={(e) => onChange({ assignee: e.target.value, page: 1 })}
-      >
-        <option value="">Anyone</option>
-        <option value="me">Assigned to me</option>
-        <option value="unassigned">Unassigned</option>
-        {staff.data?.map((s) => (
-          <option key={s.userId} value={s.userId}>
-            {s.user.displayName}
-          </option>
-        ))}
-      </Select>
+      {!compact && (
+        <Select
+          size="sm"
+          aria-label="Status"
+          value={value.status}
+          onChange={(e) => onChange({ status: e.target.value as FilterState["status"], page: 1 })}
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          {TICKET_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {STATUS_META[s].label}
+            </option>
+          ))}
+        </Select>
+      )}
+      {compact && (
+        <button
+          type="button"
+          className={styles.moreToggle}
+          aria-expanded={more}
+          onClick={() => setMore((m) => !m)}
+        >
+          More filters
+          <ChevronDown size={14} className={more ? styles.chevOpen : undefined} />
+        </button>
+      )}
+      {extra && (
+        <>
+          <Select
+            size="sm"
+            aria-label="Priority"
+            value={value.priority}
+            onChange={(e) =>
+              onChange({ priority: e.target.value as FilterState["priority"], page: 1 })
+            }
+          >
+            <option value="">Any priority</option>
+            {TICKET_PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {PRIORITY_META[p].label}
+              </option>
+            ))}
+          </Select>
+          <Select
+            size="sm"
+            aria-label="Assignee"
+            value={value.assignee}
+            onChange={(e) => onChange({ assignee: e.target.value, page: 1 })}
+          >
+            <option value="">Anyone</option>
+            <option value="me">Assigned to me</option>
+            <option value="unassigned">Unassigned</option>
+            {staff.data?.map((s) => (
+              <option key={s.userId} value={s.userId}>
+                {s.user.displayName}
+              </option>
+            ))}
+          </Select>
+        </>
+      )}
     </div>
   );
 }

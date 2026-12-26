@@ -20,8 +20,25 @@
 .filtersCompact .searchBox {
   grid-column: 1 / -1;
 }
-.filtersCompact > :last-child {
+.moreToggle {
   grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.moreToggle:hover {
+  color: var(--text-primary);
+}
+.chevOpen {
+  transform: rotate(180deg);
 }
 @media (max-width: 760px) {
   .filters {

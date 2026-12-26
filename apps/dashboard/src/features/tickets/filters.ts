@@ -19,6 +19,8 @@ export interface FilterState {
   priority: "" | TicketPriority;
   /** "", "me", "unassigned" or a user id. */
   assignee: string;
+  /** "" = every category, otherwise a category id. */
+  category: string;
   page: number;
 }
 
@@ -43,6 +45,7 @@ export function parseFilters(
       ? (priority as TicketPriority)
       : "",
     assignee: params.get("assignee") ?? defaults.assignee ?? "",
+    category: params.get("category") ?? "",
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -57,6 +60,7 @@ export function serializeFilters(
   if (f.status !== (defaults.status ?? "")) p.set("status", f.status || "all");
   if (f.priority) p.set("priority", f.priority);
   if (f.assignee !== (defaults.assignee ?? "")) p.set("assignee", f.assignee || "any");
+  if (f.category) p.set("category", f.category);
   if (f.page > 1) p.set("page", String(f.page));
   return p;
 }
@@ -67,6 +71,7 @@ export function toApiFilters(f: FilterState, pageSize: number): TicketFilters {
     status: f.status === "active" ? ACTIVE_STATUSES : f.status ? [f.status] : undefined,
     priority: f.priority || undefined,
     assignee: f.assignee && f.assignee !== "any" ? f.assignee : undefined,
+    categoryId: f.category || undefined,
     page: f.page,
     pageSize,
   };

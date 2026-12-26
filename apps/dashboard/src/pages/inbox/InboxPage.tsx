@@ -17,6 +17,7 @@ import { useTicketList } from "../../features/tickets/hooks";
 import { TicketFiltersBar } from "../../features/tickets/TicketFiltersBar";
 import { TicketListRow } from "../../features/tickets/TicketListItem";
 import { TicketView } from "../../features/tickets/TicketView";
+import { useCategories } from "../../features/settings/hooks";
 import { useFilterParams } from "../../features/tickets/useFilterParams";
 import styles from "./Inbox.module.css";
 
@@ -33,12 +34,41 @@ export default function InboxPage() {
   const { ticketId } = useParams();
   const { filters, setFilters, search } = useFilterParams(DEFAULTS);
   const list = useTicketList(toApiFilters(filters, PAGE_SIZE));
+  const categories = useCategories();
   const qs = search ? `?${search}` : "";
 
   return (
     <div className={cx(styles.inbox, ticketId && styles.hasTicket)}>
       <section className={styles.listPane} aria-label="Thread list">
         <div className={styles.listHead}>
+          <h1 className={styles.title}>
+            Inbox
+            {list.data && (
+              <span className={styles.count}>
+                {list.data.total}{" "}
+                {filters.status === "active"
+                  ? "open"
+                  : filters.status === "CLOSED"
+                    ? "closed"
+                    : "total"}
+              </span>
+            )}
+          </h1>
+          {categories.data && categories.data.length > 0 && (
+            <div className={styles.cats} role="group" aria-label="Category">
+              {[{ id: "", name: "All" }, ...categories.data].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={cx(styles.cat, filters.category === c.id && styles.catActive)}
+                  aria-pressed={filters.category === c.id}
+                  onClick={() => setFilters({ category: c.id, page: 1 })}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className={styles.tabs} role="group" aria-label="Thread status">
             {STATUS_TABS.map((t) => (
               <button

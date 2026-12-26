@@ -24,6 +24,7 @@ const core = vi.hoisted(() => {
   return {
     AppError,
     findTicketByChannel: vi.fn(),
+    getTicket: vi.fn(),
     postStaffMessage: vi.fn(async () => undefined),
     postSystemMessage: vi.fn(async () => undefined),
     claimTicket: vi.fn(async () => undefined),
@@ -173,6 +174,7 @@ describe("slash commands", () => {
 
   it("/info and /dashboard link to the thread in the dashboard", async () => {
     core.findTicketByChannel.mockResolvedValue(FULL);
+    core.getTicket.mockResolvedValue(FULL);
     const info = interaction("info");
     await handleCommand(ctx(), info.i);
     expect(JSON.stringify(info.calls.editReply)).toContain("/inbox/t1");
@@ -180,6 +182,16 @@ describe("slash commands", () => {
     const link = interaction("dashboard");
     await handleCommand(ctx(), link.i);
     expect(JSON.stringify(link.calls.editReply)).toContain("/inbox/t1");
+  });
+
+  it("/info and /dashboard are refused when the staff member cannot read threads", async () => {
+    core.findTicketByChannel.mockResolvedValue(FULL);
+    core.getTicket.mockRejectedValue(new core.AppError("forbidden", "Missing permission"));
+    for (const name of ["info", "dashboard"]) {
+      const { i, calls } = interaction(name);
+      await handleCommand(ctx(), i);
+      expect(JSON.stringify(calls.editReply)).not.toContain("/inbox/t1");
+    }
   });
 
   it("/claim needs a linked dashboard account", async () => {

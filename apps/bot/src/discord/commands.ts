@@ -13,6 +13,7 @@ import {
   claimTicket,
   closeTicket,
   findTicketByChannel,
+  getTicket,
   postStaffMessage,
   reopenTicket,
   unclaimTicket,
@@ -170,8 +171,12 @@ async function run(
       return action === "add" ? `Tagged **${tag.trim().toLowerCase()}**.` : "Tag removed.";
     }
     case "info":
-      return formatThreadInfo(ticket, threadLink(loadConfig().appUrl, ticket.id));
+      return formatThreadInfo(
+        await getTicket(actor, ticket.id),
+        threadLink(loadConfig().appUrl, ticket.id),
+      );
     case "dashboard":
+      await getTicket(actor, ticket.id);
       return threadLink(loadConfig().appUrl, ticket.id);
     default:
       return "Unknown command.";

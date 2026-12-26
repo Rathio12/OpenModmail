@@ -28,6 +28,13 @@ describe("ticket filters", () => {
     expect(f.status).toBe("");
     expect(toApiFilters(f, 25).status).toBeUndefined();
   });
+  it("keeps the category in the URL and sends it as categoryId", () => {
+    const f = parseFilters(new URLSearchParams("category=c1"));
+    expect(f.category).toBe("c1");
+    expect(serializeFilters(f).toString()).toBe("category=c1");
+    expect(toApiFilters(f, 25).categoryId).toBe("c1");
+    expect(toApiFilters(parseFilters(new URLSearchParams("")), 25).categoryId).toBeUndefined();
+  });
   it("maps to API filters", () => {
     const f = parseFilters(new URLSearchParams("status=active&assignee=me&q=%20x%20"));
     expect(toApiFilters(f, 25)).toMatchObject({

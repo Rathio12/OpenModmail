@@ -32,7 +32,7 @@ export const WORKSPACE = { id: "w1", name: "Pixel Harbor", slug: "pixel-harbor" 
 export const ME = {
   id: "u1",
   email: "demo@example.com",
-  displayName: "Neon",
+  displayName: "Visitor",
   avatarUrl: null,
   discordLinked: false,
   discordUsername: null,
@@ -93,7 +93,7 @@ const person = (id: string, name: string, role: Role, open: number): StaffMember
   openTickets: open,
 });
 export const STAFF: StaffMember[] = [
-  person("u1", "Neon", ROLES[0]!, 3),
+  person("u1", "Visitor", ROLES[0]!, 3),
   person("u2", "Mika", ROLES[2]!, 2),
   person("u3", "Rowan", ROLES[2]!, 1),
 ];

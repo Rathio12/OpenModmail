@@ -9,9 +9,10 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Info } from "lucide-react";
-import { IconButton, PriorityBadge, StatusBadge } from "@openmodmail/ui";
+import { Avatar, IconButton, PriorityBadge, StatusBadge } from "@openmodmail/ui";
 import { useAuth } from "../../auth/context";
 import type { Ticket } from "../../api/types";
+import { timeAgo } from "../../lib/format";
 import { useWatchTicket } from "../../realtime/SocketProvider";
 import { Composer } from "./Composer";
 import { flattenMessages, useMarkRead, useTicketActions, useTicketMessages } from "./hooks";
@@ -51,13 +52,19 @@ export function TicketConversation({ ticket, onToggleDetails, backSlot }: Props)
     <section className={styles.conversation} aria-label={`Thread #${ticket.number}`}>
       <header className={styles.header}>
         {backSlot}
+        <Avatar name={ticket.customer.username} src={ticket.customer.avatarUrl} size="md" />
         <div className={styles.titleBlock}>
           <h2 className={styles.title}>
-            <span className="text-muted">#{ticket.number}</span> {ticket.subject}
+            {ticket.subject}
+            <span className={styles.number}>#{ticket.number}</span>
           </h2>
-          <div className={styles.badges}>
+          <div className={styles.meta}>
+            <span className={styles.customer}>{ticket.customer.username}</span>
+            {ticket.category && <span className={styles.category}>{ticket.category.name}</span>}
             <StatusBadge status={ticket.status} />
             <PriorityBadge priority={ticket.priority} />
+            <span>{ticket.assignee ? ticket.assignee.displayName : "Unassigned"}</span>
+            <span>Opened {timeAgo(ticket.createdAt)}</span>
           </div>
         </div>
         {onToggleDetails && (

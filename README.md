@@ -146,8 +146,8 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/ticket.png"><img src="docs/assets/screenshots/ticket.png" alt="Ticket conversation with internal note, hidden staff name and delivery status"></a><br><sub><b>Thread.</b> Customer messages, staff replies with delivery status, internal notes, and the "Sent as" badge for hidden names.</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/inbox.png"><img src="docs/assets/screenshots/inbox.png" alt="Inbox with filters"></a><br><sub><b>Inbox.</b> Search and filter by status, priority and assignee.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/ticket.png"><img src="docs/assets/screenshots/ticket.png" alt="Thread conversation header and messages"></a><br><sub><b>Thread.</b> Customer, category, status and assignee in the header, with the thread details beside it.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/inbox.png"><img src="docs/assets/screenshots/inbox.png" alt="Inbox with category tabs"></a><br><sub><b>Inbox.</b> Category tabs, status pills, search, and priority and assignee filters.</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/assets/screenshots/overview.png"><img src="docs/assets/screenshots/overview.png" alt="Overview with live statistics"></a><br><sub><b>Overview.</b> Thread counts, recent activity and staff workload.</sub></td>
@@ -155,7 +155,7 @@ The full list, including `SMTP_URL`, `TRUST_PROXY`, `ALLOWED_ORIGINS` and upload
   </tr>
   <tr>
     <td width="50%"><a href="docs/assets/screenshots/staff.png"><img src="docs/assets/screenshots/staff.png" alt="Staff list with roles and linked Discord accounts"></a><br><sub><b>Staff.</b> Roles, teams, hidden names and linked Discord usernames.</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/tickets.png"><img src="docs/assets/screenshots/tickets.png" alt="Tickets table"></a><br><sub><b>Threads.</b> Every conversation in one filterable table.</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/tickets.png"><img src="docs/assets/screenshots/tickets.png" alt="Threads table"></a><br><sub><b>Threads.</b> Every conversation in one filterable table.</sub></td>
   </tr>
 </table>
 

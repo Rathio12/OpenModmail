@@ -64,6 +64,7 @@
           <a href="#how-it-works">How it works</a>
           <a href="#features">Features</a>
           <a href="#quick-start">Quick start</a>
+          <a href="demo/">Demo</a>
           <a href="#docs">Docs</a>
           <a href="#license">License</a>
         </nav>
@@ -82,9 +83,8 @@
                 width="180"
                 height="180"
               />
-              <span class="eyebrow">Open source &middot; Self-hosted</span>
               <h1 id="hero-title">
-                Modmail for <span class="grad-text">Discord</span>, under your control
+                Modmail for <span class="grad-text">Discord</span> on your own server
               </h1>
               <p class="lead">
                 OpenModmail is an open-source, self-hostable modmail and support platform for
@@ -95,6 +95,7 @@
                 <a class="btn btn-primary" href="https://github.com/Rathio12/OpenModmail"
                   >View on GitHub</a
                 >
+                <a class="btn btn-ghost" href="demo/">Try the demo</a>
                 <a class="btn btn-ghost" href="#docs">Read the docs</a>
               </div>
             </div>
@@ -155,10 +156,10 @@
             </li>
             <li>
               <div class="feature-icon" aria-hidden="true">2</div>
-              <h3>Staff channels in Discord</h3>
+              <h3>Channel, thread or website only</h3>
               <p>
-                Each thread is handled in a staff channel, so the team can reply without leaving
-                Discord.
+                Each server chooses whether a thread opens as a private channel, a Discord thread or
+                stays on the website, with name templates for both.
               </p>
             </li>
             <li>
@@ -202,8 +203,11 @@
             </li>
             <li>
               <div class="feature-icon" aria-hidden="true">9</div>
-              <h3>Branding customization</h3>
-              <p>Change the name, logo and appearance so the platform matches your community.</p>
+              <h3>Quick replies and personal themes</h3>
+              <p>
+                Each staff member keeps their own quick replies, theme and background colour. Nobody
+                else sees or changes them.
+              </p>
             </li>
           </ul>
         </div>
@@ -231,6 +235,40 @@ docker compose up -d --build</code></pre>
             <a href="http://localhost:8080"><code>http://localhost:8080</code></a
             >. The first account you register becomes the <strong>Owner</strong>.
           </p>
+        </div>
+      </section>
+
+      <section id="demo" aria-labelledby="demo-title">
+        <div class="wrap">
+          <span class="eyebrow">Demo</span>
+          <h2 id="demo-title">Click through the dashboard</h2>
+          <p class="section-intro">
+            The demo runs in your browser with sample data. Reply to threads, close them, change
+            your theme. Nothing is saved or sent anywhere.
+          </p>
+          <div class="buttons">
+            <a class="btn btn-primary" href="demo/">Open the demo</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="scaling" aria-labelledby="scaling-title">
+        <div class="wrap">
+          <span class="eyebrow">Scaling</span>
+          <h2 id="scaling-title">From one container to a cluster</h2>
+          <p class="section-intro">
+            Compose runs the API behind a load balancer with as many replicas as you set. The
+            Kubernetes manifests add autoscaling. In the dashboard,
+            <strong>Settings &gt; Deployment</strong>
+            generates the files for your domain and replica count.
+          </p>
+          <div class="buttons">
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/Rathio12/OpenModmail/blob/main/docs/installation/scaling.md"
+              >Read the scaling guide</a
+            >
+          </div>
         </div>
       </section>
 

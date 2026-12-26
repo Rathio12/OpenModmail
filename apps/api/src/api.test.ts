@@ -175,6 +175,47 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(cleared.statusCode).toBe(200);
   });
 
+  it("saves and validates how a server shows modmail threads", async () => {
+    const owner = await register("owner@example.com");
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    const link = await db.prisma.guildLink.create({
+      data: { workspaceId: ws.id, guildId: "g-200", guildName: "Test Server" },
+    });
+    expect(link).toMatchObject({
+      deliveryMode: "CHANNEL",
+      channelNameTemplate: "modmail-{number}",
+      closedNameTemplate: "closed-{number}",
+      threadParentId: null,
+    });
+    const patch = (b: object) => call(owner, "PATCH", `/guilds/${link.id}`, b);
+
+    const ok = await patch({
+      deliveryMode: "THREAD",
+      threadParentId: "1581807041574473931",
+      channelNameTemplate: "help-{user}-{number}",
+      closedNameTemplate: "done-{number}",
+    });
+    expect(ok.statusCode).toBe(200);
+    const saved = await db.prisma.guildLink.findUniqueOrThrow({ where: { id: link.id } });
+    expect(saved).toMatchObject({
+      deliveryMode: "THREAD",
+      threadParentId: "1581807041574473931",
+      channelNameTemplate: "help-{user}-{number}",
+      closedNameTemplate: "done-{number}",
+    });
+
+    for (const bad of [
+      { deliveryMode: "EMAIL" },
+      { threadParentId: "general" },
+      { channelNameTemplate: "support" },
+      { channelNameTemplate: "{number}-{role}" },
+      { closedNameTemplate: "x".repeat(70) + "{number}" },
+    ]) {
+      expect((await patch(bad)).statusCode, JSON.stringify(bad)).toBe(400);
+    }
+    expect((await patch({ deliveryMode: "WEBSITE", threadParentId: null })).statusCode).toBe(200);
+  });
+
   it("requires authentication and CSRF for cookie sessions", async () => {
     expect((await app.inject({ method: "GET", url: "/api/v1/tickets" })).statusCode).toBe(401);
     const owner = await register("owner@example.com");

@@ -27,3 +27,5 @@ export type AuthorType = (typeof AUTHOR_TYPES)[number];
 
 export const DELIVERY_STATUSES = ["PENDING", "DELIVERED", "FAILED", "NOT_APPLICABLE"] as const;
 export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
+
+export * from "./channelName";

@@ -354,6 +354,19 @@ model GuildLink {
   ticketCategoryId   String?
   /// { "<discordRoleId>": "<Role.id>" }
   roleMappings       Json      @default("{}")
+  /// How new modmail threads show up in this server.
+  deliveryMode       DeliveryMode @default(CHANNEL)
+  /// THREAD mode: the staff channel that holds the threads.
+  threadParentId     String?
+  /// Placeholders: {number} (required) and {user}.
+  channelNameTemplate String   @default("modmail-{number}")
+  closedNameTemplate  String   @default("closed-{number}")
+}
+
+enum DeliveryMode {
+  CHANNEL
+  THREAD
+  WEBSITE
 }
 
 model Notification {

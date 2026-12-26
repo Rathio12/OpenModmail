@@ -218,10 +218,11 @@ model Ticket {
   readStates TicketReadState[]
 
   @@unique([workspaceId, number])
-  @@index([workspaceId, status])
+  @@index([workspaceId, status, lastMessageAt])
+  @@index([workspaceId, assigneeId, status, lastMessageAt])
   @@index([workspaceId, lastMessageAt])
   @@index([workspaceId, createdAt])
-  @@index([customerId])
+  @@index([customerId, status])
   @@index([assigneeId])
   @@index([discordChannelId])
 }

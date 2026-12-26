@@ -112,7 +112,7 @@ a.stat:hover {
 .bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-solid);
   border-radius: inherit;
 }
 .staffCount {

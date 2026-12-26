@@ -14,31 +14,31 @@
   color-scheme: dark;
 
   /* surfaces */
-  --bg-primary: #0b1118;
-  --bg-secondary: #101823;
-  --bg-tertiary: #16202d;
-  --bg-elevated: #1b2735;
+  --bg-primary: #111316;
+  --bg-secondary: #16181d;
+  --bg-tertiary: #1d2026;
+  --bg-elevated: #23262d;
   --bg-hover: rgb(255 255 255 / 0.05);
   --bg-active: rgb(255 255 255 / 0.09);
   --bg-overlay: rgb(5 6 8 / 0.62);
 
   /* text (AA on every surface above) */
-  --text-primary: #e8eef5;
-  --text-secondary: #aebccd;
-  --text-muted: #8798ad;
+  --text-primary: #eceef1;
+  --text-secondary: #b3b8c2;
+  --text-muted: #8b919d;
   --text-on-accent: #ffffff;
 
   /* borders */
-  --border: #1f2b3a;
-  --border-strong: #2d3b4e;
+  --border: #272b33;
+  --border-strong: #363b45;
 
   /* accent */
-  --accent: #7ba3ff;
-  --accent-hover: #98b8ff;
-  --accent-solid: #2457d6;
-  --accent-solid-hover: #2f66ee;
-  --accent-subtle: rgb(123 163 255 / 0.14);
-  --accent-ring: rgb(123 163 255 / 0.55);
+  --accent: #ffc61a;
+  --accent-hover: #ffd24d;
+  --accent-solid: #ffc61a;
+  --accent-solid-hover: #ffd24d;
+  --accent-subtle: rgb(255 198 26 / 0.12);
+  --accent-ring: rgb(255 198 26 / 0.55);
 
   /* semantic */
   --success: #3dd68c;
@@ -53,10 +53,10 @@
   --info-subtle: rgb(91 181 255 / 0.13);
   --neutral-subtle: rgb(170 177 189 / 0.13);
 
-  /* identity: the airmail stripe and the ink panels */
-  --airmail-red: #e0392e;
-  --airmail-blue: #2457d6;
-  --ink: #0b1622;
+  /* identity: the logo's ink and yellow flap. --on-signal is the text colour on yellow. */
+  --ink: #16181d;
+  --signal: #ffc61a;
+  --on-signal: #16181d;
 
   /* avatar palette */
   --avatar-1: #5565e8;
@@ -74,20 +74,20 @@
 /* True black: OLED-friendly surfaces, same text and accent as dark. */
 [data-theme="black"] {
   --bg-primary: #000000;
-  --bg-secondary: #07090c;
-  --bg-tertiary: #0e1116;
-  --bg-elevated: #12161c;
+  --bg-secondary: #08090b;
+  --bg-tertiary: #101114;
+  --bg-elevated: #15171b;
   --bg-overlay: rgb(0 0 0 / 0.75);
-  --border: #1a2029;
-  --border-strong: #262e3a;
+  --border: #1c1f25;
+  --border-strong: #2a2e36;
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
   --bg-primary: #ffffff;
-  --bg-secondary: #f4f7fa;
-  --bg-tertiary: #e9eef3;
+  --bg-secondary: #f6f6f7;
+  --bg-tertiary: #ececee;
   --bg-elevated: #ffffff;
   --bg-hover: rgb(15 20 30 / 0.05);
   --bg-active: rgb(15 20 30 / 0.09);
@@ -101,12 +101,12 @@
   --border: #dfe2e8;
   --border-strong: #c6cbd4;
 
-  --accent: #2457d6;
-  --accent-hover: #1b47b8;
-  --accent-solid: #2457d6;
-  --accent-solid-hover: #1b47b8;
-  --accent-subtle: rgb(36 87 214 / 0.1);
-  --accent-ring: rgb(36 87 214 / 0.5);
+  --accent: #8a6100;
+  --accent-hover: #6d4c00;
+  --accent-solid: #ffc61a;
+  --accent-solid-hover: #f0b800;
+  --accent-subtle: rgb(255 198 26 / 0.22);
+  --accent-ring: rgb(160 112 0 / 0.6);
 
   --success: #0f7b4a;
   --success-subtle: rgb(15 123 74 / 0.1);

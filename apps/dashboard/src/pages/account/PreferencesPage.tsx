@@ -82,7 +82,7 @@ export default function PreferencesPage() {
               <input
                 id="pref-bg"
                 type="color"
-                value={background ?? "#0b1118"}
+                value={background ?? "#111316"}
                 onChange={(e) => setBackground(e.target.value)}
                 aria-describedby="pref-bg-hint"
               />

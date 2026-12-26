@@ -22,7 +22,7 @@ No release has been published yet. Everything below is on the `main` branch and 
 
 ### Changed
 
-- New logo and banners, a split-screen sign-in, an ink sidebar with an airmail stripe, and a blue accent. The inbox has status tabs and a priority bar on each row.
+- New logo and banners, a plain centred sign-in, an ink sidebar and a yellow accent taken from the logo. The inbox has status tabs and a priority bar on each row.
 - Delivery of replies to Discord is event-driven and sends a few DMs concurrently; the idle poll is 10 seconds.
 - Retention cleanup deletes in bounded batches.
 - Hot-path database indexes for inbox ordering and analytics.

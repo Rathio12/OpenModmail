@@ -50,7 +50,7 @@
 
 .primary {
   background: var(--accent-solid);
-  color: var(--text-on-accent);
+  color: var(--on-signal);
 }
 .primary:hover:not(:disabled) {
   background: var(--accent-solid-hover);

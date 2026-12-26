@@ -7,11 +7,11 @@
  * SPDX-License-Identifier: SEE LICENSE IN LICENSE
  */
 
-/** Quotes a CSV field. Cells that start with a formula character get a leading apostrophe. */
+/** Quotes every field so a semicolon-locale spreadsheet cannot split it. Cells that start with a formula character get a leading apostrophe. */
 export function csvCell(value: string | number | null | undefined): string {
   let s = value == null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  if (/^\s*[=+\-@]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
 }
 
 export function toCsv(header: string[], rows: (string | number | null | undefined)[][]): string {

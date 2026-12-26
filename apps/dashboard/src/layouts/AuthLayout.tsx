@@ -23,7 +23,13 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <img src="/logo.svg" alt="OpenModmail" width={56} height={56} className={styles.logo} />
+        <img
+          src={`${import.meta.env.BASE_URL}logo.svg`}
+          alt="OpenModmail"
+          width={56}
+          height={56}
+          className={styles.logo}
+        />
         <h1 className={styles.title}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         <div className={styles.body}>{children}</div>

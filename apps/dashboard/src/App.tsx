@@ -9,7 +9,7 @@
 
 import { Suspense } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { BrowserRouter, useLocation, useRoutes } from "react-router-dom";
+import { BrowserRouter, HashRouter, useLocation, useRoutes } from "react-router-dom";
 import { ToastProvider } from "@openmodmail/ui";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -29,6 +29,9 @@ function AppRoutes() {
 }
 
 /** Provider stack: query cache -> auth -> theme -> realtime -> toasts -> router. */
+/** The demo is a static site without server rewrites, so it routes by hash. */
+const Router = import.meta.env.VITE_DEMO ? HashRouter : BrowserRouter;
+
 export function App({ queryClient }: { queryClient: QueryClient }) {
   return (
     <QueryClientProvider client={queryClient}>
@@ -36,9 +39,9 @@ export function App({ queryClient }: { queryClient: QueryClient }) {
         <ThemeProvider>
           <SocketProvider>
             <ToastProvider>
-              <BrowserRouter>
+              <Router>
                 <AppRoutes />
-              </BrowserRouter>
+              </Router>
             </ToastProvider>
           </SocketProvider>
         </ThemeProvider>

@@ -43,7 +43,7 @@ const SocketContext = createContext<SocketValue>({
 /** Connects only for signed-in users with workspace access; the session cookie authenticates the socket. */
 export function SocketProvider({ children }: { children: ReactNode }) {
   const { status, hasAccess, user } = useAuth();
-  const enabled = status === "authenticated" && hasAccess;
+  const enabled = status === "authenticated" && hasAccess && !import.meta.env.VITE_DEMO;
   const userId = user?.id ?? null;
   const [connected, setConnected] = useState(false);
   const [presence, setPresence] = useState<readonly PresenceEntry[]>([]);

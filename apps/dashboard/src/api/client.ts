@@ -100,6 +100,10 @@ async function ensureCsrf(): Promise<void> {
 }
 
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (import.meta.env.VITE_DEMO) {
+    const { demoRequest } = await import("../demo/handler");
+    return demoRequest<T>(opts.method ?? "GET", path, opts.query, opts.body);
+  }
   const method = opts.method ?? "GET";
   const isProtected = opts.protectedRequest !== false;
   const headers: Record<string, string> = { accept: "application/json", ...opts.headers };

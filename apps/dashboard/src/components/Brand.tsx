@@ -15,7 +15,15 @@ export const REPO_URL = "https://github.com/Rathio12/OpenModmail";
 export const DOCS_URL = `${REPO_URL}/tree/main/docs`;
 
 export function Logo({ size = 28 }: { size?: number }) {
-  return <img src="/logo.svg" alt="" width={size} height={size} className={styles.logo} />;
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}logo.svg`}
+      alt=""
+      width={size}
+      height={size}
+      className={styles.logo}
+    />
+  );
 }
 
 /** Brand mark + wordmark. `compact` hides the wordmark (collapsed sidebar). */

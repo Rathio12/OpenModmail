@@ -350,6 +350,7 @@ describe.skipIf(!enabled)("API integration", () => {
     const closed = await db.prisma.ticket.findUniqueOrThrow({ where: { id: first.ticketId } });
     expect(closed.status).toBe("CLOSED");
     expect(await db.prisma.message.count({ where: { ticketId: first.ticketId } })).toBe(1);
+    expect(await db.prisma.message.count({ where: { ticketId: next.ticketId } })).toBe(1);
   });
 
   it("viewer role is read-only and cannot escalate", async () => {

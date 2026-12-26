@@ -175,6 +175,35 @@ describe.skipIf(!enabled)("API integration", () => {
     expect(cleared.statusCode).toBe(200);
   });
 
+  it("saves and validates business hours", async () => {
+    const owner = await register("owner@example.com");
+    const day = { open: "09:00", close: "17:00" };
+    const hours = {
+      enabled: true,
+      timezone: "Europe/Berlin",
+      days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null },
+      offlineMessage: "Back on Monday.",
+    };
+    const patch = (businessHours: object) =>
+      call(owner, "PATCH", "/settings", { settings: { businessHours } });
+
+    expect((await patch(hours)).statusCode).toBe(200);
+    const ws = await db.prisma.workspace.findFirstOrThrow();
+    expect((ws.settings as { businessHours: unknown }).businessHours).toMatchObject({
+      timezone: "Europe/Berlin",
+      offlineMessage: "Back on Monday.",
+    });
+
+    for (const bad of [
+      { ...hours, timezone: "Nowhere/City" },
+      { ...hours, days: { ...hours.days, mon: { open: "18:00", close: "09:00" } } },
+      { ...hours, days: { ...hours.days, mon: { open: "9am", close: "5pm" } } },
+      { ...hours, offlineMessage: "x".repeat(1001) },
+    ]) {
+      expect((await patch(bad)).statusCode, JSON.stringify(bad)).toBe(400);
+    }
+  });
+
   it("saves and validates how a server shows modmail threads", async () => {
     const owner = await register("owner@example.com");
     const ws = await db.prisma.workspace.findFirstOrThrow();

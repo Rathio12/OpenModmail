@@ -9,6 +9,7 @@
 
 import type {
   AuthorType,
+  BusinessHours,
   DeliveryStatus,
   MessageSource,
   TicketPriority,
@@ -410,6 +411,7 @@ export interface WorkspaceSettings {
     retentionDays?: number;
     welcomeMessage?: string;
     closeMessage?: string;
+    businessHours?: BusinessHours;
     botStatus?: {
       state: "online" | "idle" | "dnd" | "invisible";
       activity: "custom" | "playing" | "watching" | "listening" | "competing";

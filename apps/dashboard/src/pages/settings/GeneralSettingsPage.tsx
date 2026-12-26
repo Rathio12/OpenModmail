@@ -16,6 +16,7 @@ import { useAuth } from "../../auth/context";
 import { Page, PageHeader } from "../../components/PageHeader";
 import { ErrorBlock } from "../../components/QueryState";
 import { useApiMutation } from "../../lib/useApiMutation";
+import { BusinessHoursCard } from "../../features/settings/BusinessHoursCard";
 import { CategoriesCard } from "../../features/settings/CategoriesCard";
 import { useSettings } from "../../features/settings/hooks";
 import styles from "../../components/shared.module.css";
@@ -138,7 +139,10 @@ export default function GeneralSettingsPage() {
         ) : q.isError ? (
           <ErrorBlock error={q.error} onRetry={() => void q.refetch()} />
         ) : (
-          <GeneralForm data={q.data} />
+          <>
+            <GeneralForm data={q.data} />
+            <BusinessHoursCard initial={q.data.settings.businessHours} />
+          </>
         )}
         <CategoriesCard />
       </div>

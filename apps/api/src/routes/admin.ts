@@ -11,7 +11,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "@openmodmail/database";
 import { PERMISSIONS } from "@openmodmail/permissions";
-import { DELIVERY_MODES, templateError } from "@openmodmail/shared";
+import { DELIVERY_MODES, WEEKDAYS, hoursError, templateError } from "@openmodmail/shared";
 import {
   AppError,
   WEBHOOK_EVENTS,
@@ -402,6 +402,22 @@ export async function adminRoutes(app: FastifyInstance) {
       return ws;
     },
   );
+  const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+  const businessHoursBody = z
+    .object({
+      enabled: z.boolean(),
+      timezone: z.string().min(1).max(64),
+      days: z.object(
+        Object.fromEntries(
+          WEEKDAYS.map((d) => [d, z.object({ open: hhmm, close: hhmm }).nullable()]),
+        ) as Record<
+          (typeof WEEKDAYS)[number],
+          z.ZodNullable<z.ZodObject<{ open: typeof hhmm; close: typeof hhmm }>>
+        >,
+      ),
+      offlineMessage: z.string().max(1000),
+    })
+    .refine((h) => hoursError(h) === null, { message: "Invalid business hours" });
   const settingsBody = z.object({
     name: z.string().trim().min(1).max(60).optional(),
     settings: z
@@ -410,6 +426,7 @@ export async function adminRoutes(app: FastifyInstance) {
         retentionDays: z.number().int().min(0).max(3650).optional(),
         welcomeMessage: z.string().max(1000).optional(),
         closeMessage: z.string().max(1000).optional(),
+        businessHours: businessHoursBody.optional(),
         botStatus: z
           .object({
             state: z.enum(["online", "idle", "dnd", "invisible"]),

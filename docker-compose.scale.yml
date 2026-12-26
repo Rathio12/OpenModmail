@@ -1,0 +1,13 @@
+# Run several API replicas behind the dashboard's nginx, which spreads requests over them.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build
+#
+# Set API_REPLICAS in .env (default 3). The bot stays a single instance: Discord allows one
+# gateway connection per bot, and one process handles a single server comfortably.
+services:
+  api:
+    deploy:
+      replicas: ${API_REPLICAS:-3}
+      resources:
+        limits:
+          memory: ${API_MEMORY_LIMIT:-512M}

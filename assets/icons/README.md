@@ -30,3 +30,7 @@ The main shape follows the text colour; `--om-accent` sets the yellow part.
 `svg/` has the same icons one by one, plus the animated `loading.svg`. Paste them inline, since in an `<img>` the main shape is always black.
 
 Icons: logo, mail, open, close, reply, anon, note, edit, delete, claim, user, mod, block, alert, priority, snooze, tag, log, attach, search, settings, yes, no, loading
+
+## Changes made in this repository
+
+The files here were rebuilt from the original vector shapes. Each glyph is cropped to the same padding, and the Discord emoji have a transparent background with a thin dark outline instead of the dark tile, so they read on both dark and light Discord themes. `om_loading.gif` is rebuilt the same way. The bot uploads these files as application emoji and the dashboard serves `icons.svg` from its public folder.

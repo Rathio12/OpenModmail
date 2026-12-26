@@ -65,7 +65,6 @@ services:
 
   api:
     build: { context: ., dockerfile: infrastructure/docker/Dockerfile, target: api }
-    container_name: openmail-api
     restart: unless-stopped
     environment: *app-env
     volumes:

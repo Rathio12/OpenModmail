@@ -82,7 +82,7 @@ async function main(): Promise<void> {
       await syncAllGuilds(ctx, ready);
       await loadChannelCache();
       for (const guild of ready.guilds.cache.values()) await registerGuildCommands(guild);
-      await syncEmojis(ready).catch((e: unknown) =>
+      await syncEmojis(ready, ctx.workspaceId).catch((e: unknown) =>
         log.warn(`emoji sync failed: ${e instanceof Error ? e.message : "unknown"}`),
       );
       await getEventBus().subscribe((event) => handleEvent(ctx, event));
